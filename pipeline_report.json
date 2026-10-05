@@ -1,0 +1,47 @@
+{
+  "pipeline_summary": {
+    "task": "ECG Signal Analysis Pipeline",
+    "date": "2026-05-16T08:14:57.172414",
+    "config": {
+      "fs": 360.0,
+      "duration": 10.0,
+      "cutoff_low": 0.5,
+      "cutoff_high": 45.0,
+      "wavelet": "db6",
+      "level": 6,
+      "threshold_mode": "soft",
+      "stft_window": 128,
+      "stft_overlap": 64
+    }
+  },
+  "stages": [
+    {
+      "stage": "data_loading",
+      "samples": 3600,
+      "sampling_rate_hz": 360.0
+    },
+    {
+      "stage": "preprocessing",
+      "highpass_cutoff_hz": 0.5,
+      "lowpass_cutoff_hz": 45.0
+    },
+    {
+      "stage": "wavelet_denoising",
+      "wavelet": "db6",
+      "level": 6
+    },
+    {
+      "stage": "stft_analysis",
+      "window_length": 128
+    },
+    {
+      "stage": "heart_rate_estimation",
+      "num_peaks_detected": 11,
+      "mean_hr_bpm": 72.0
+    }
+  ],
+  "results": {
+    "estimated_heart_rate_bpm": 72.0,
+    "num_beats_detected": 11
+  }
+}
