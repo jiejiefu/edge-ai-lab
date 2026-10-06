@@ -14,8 +14,13 @@ ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
 OUTPUT_HTML="$ROOT_DIR/build/html"
 OUTPUT_PDF="$ROOT_DIR/build/pdf"
 CSS_FILE="$ROOT_DIR/tools/series.css"
-rm -rf "$OUTPUT_HTML"
+
+# Stale pages from a renamed or deleted article are removed, but the directory
+# itself is left in place: a previous version did `rm -rf` up front, which meant
+# one bad pandoc invocation left the reader with an empty build directory and no
+# working pages at all. Removing *.html only is enough to catch renames.
 mkdir -p "$OUTPUT_HTML" "$OUTPUT_PDF"
+rm -f "$OUTPUT_HTML"/*.html
 
 # Images are referenced from the articles as assets/fig*.png, so build/html/
 # needs its own copy of assets/ for the relative paths to resolve.
@@ -70,7 +75,7 @@ for md_file in "${MD_FILES[@]}"; do
 
   printf '  %-22s' "$base_name"
 
-  # --css swaps in the series stylesheet (48em column, full-bleed figures).
+  # --css swaps in the series stylesheet (48em column, figures at column width).
   # --mathjax renders the $$…$$ display math in the browser.
   #
   # markdown-implicit_figures matters: by default pandoc promotes the alt text
@@ -78,6 +83,10 @@ for md_file in "${MD_FILES[@]}"; do
   # print the caption twice (once as figcaption, once as the bilingual text that
   # follows). Turning the extension off leaves a plain <p><img></p> and lets the
   # article's own caption lines serve as the caption.
+  #
+  # There is deliberately no --number-lines here: pandoc removed it in 3.x. The
+  # line numbers come from a CSS counter over the per-line <span> elements that
+  # the HTML writer already emits for syntax-highlighted blocks.
   pandoc "$md_file" -s --mathjax \
     -f markdown-implicit_figures \
     --css=series.css \

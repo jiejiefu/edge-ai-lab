@@ -133,17 +133,62 @@ pre code {
   white-space: pre;
 }
 
-/* Code blocks are the one thing that genuinely wants the full viewport: the
- * demo scripts run to hundreds of lines and a wrapped comment destroys the
- * indentation that carries their structure. */
+/* ---------- line numbers ---------- */
+
+/* Pandoc no longer has a --number-lines option (it was removed in 3.x), but the
+ * HTML writer already wraps every line of a syntax-highlighted block in its own
+ * <span id="cb1-N"> so that each line can be linked to. That is exactly the
+ * per-line hook a CSS counter needs, so the numbering costs no build flag and
+ * no post-processing.
+ *
+ * The counter is reset on the <code> element and incremented on each line span.
+ * Digits are right-aligned in a fixed-width gutter so the code does not shift
+ * sideways once the count passes nine, and the negative margin pulls that
+ * gutter back over the block's own padding.
+ *
+ * A block with no language tag gets no highlighter and therefore no line spans,
+ * so it simply shows no numbers. That is the right outcome for a three-line
+ * excerpt of program output, where a number would be noise. */
+pre.sourceCode code {
+  counter-reset: linenumber;
+}
+
+pre.sourceCode code > span {
+  counter-increment: linenumber;
+}
+
+pre.sourceCode code > span::before {
+  content: counter(linenumber);
+  display: inline-block;
+  width: 1.7em;
+  margin-left: -2.2em;
+  margin-right: 0.7em;
+  padding: 0 0.45em 0 0;
+  text-align: right;
+  color: var(--faint);
+  background: var(--code-bg);
+  border-right: 1px solid var(--rule);
+  /* Without this a horizontally scrolled block scrolls its own numbers away,
+   * which defeats the purpose of numbering them. */
+  position: sticky;
+  left: 0;
+}
+
+/* Make room for the gutter inside the block. Sized for a three-digit count,
+ * which is comfortably more than the longest excerpt in the series (95 lines). */
 pre.sourceCode {
-  margin-left: -3rem;
-  margin-right: -3rem;
-  padding-left: 3rem;
-  padding-right: 3rem;
-  border-left: 0;
-  border-right: 0;
-  border-radius: 0;
+  padding-left: 2.7em;
+}
+
+/* The per-line anchors are invisible until hovered, so the numbers read as
+ * clean text rather than a column of links. */
+pre.sourceCode a {
+  color: inherit;
+  text-decoration: none;
+}
+
+pre.sourceCode a:hover {
+  color: var(--accent);
 }
 
 /* ---------- figures ---------- */
@@ -164,6 +209,9 @@ figure {
 }
 
 img {
+  /* border-box so a width:100% figure does not overhang its paragraph by the
+   * one-pixel rule on each side. */
+  box-sizing: border-box;
   max-width: 100%;
   height: auto;
   display: inline-block;
@@ -172,33 +220,28 @@ img {
   background: #fff;
 }
 
-/* An image that is the only content of its paragraph is a figure. Margin goes
- * on the image itself here, since the wrapping paragraph is just a container.
+/* An image that is the only content of its paragraph is a figure.
  *
- * The negative margins are what keep a viewport-width image centred. The body
- * is centred in the viewport, so the body's own midpoint coincides with the
- * viewport's; pulling the left margin in by half the overflow
- * (50% of the body minus half the image) re-centres the image against the
- * viewport while it still sits inside the paragraph. Without this the image
- * stays flush with the text column's left edge and spills off the right. */
+ * Figures stay at the text column width rather than breaking out to the
+ * viewport. At 48em (~806px) a 3-panel figure is still large enough to read its
+ * axis labels — the images are 2223-3157px wide, so this is roughly a third of
+ * native resolution, which keeps the type crisp — and matching the measure of
+ * the text avoids the ragged left edge that a full-bleed figure creates when it
+ * is wider than the paragraph that introduces it. */
 p > img:only-child {
   display: block;
-  margin-top: 2.2em;
-  margin-bottom: 2.2em;
-  width: min(100vw - 4rem, 1400px);
-  max-width: none;
-  margin-left: calc(50% - min(50vw - 2rem, 700px));
-  margin-right: calc(50% - min(50vw - 2rem, 700px));
+  margin: 2.2em 0;
+  width: 100%;
+  max-width: 100%;
 }
 
-/* Break <figure>-wrapped figures out to the viewport width too, and re-centre
- * them the same way. */
+/* Same treatment for <figure>-wrapped figures, in case a future pandoc version
+ * restores the implicit-figure extension. */
 figure img {
   display: block;
-  margin-left: auto;
-  margin-right: auto;
-  width: min(100vw - 4rem, 1400px);
-  max-width: none;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
 }
 
 figcaption {
@@ -249,28 +292,14 @@ th {
 
 /* ---------- narrow screens ---------- */
 
-/* Below this width the breakout buys nothing and the negative margins would
- * push the image past the viewport, so figures fall back to the text column. */
-@media (max-width: 1100px) {
-  figure img,
-  p > img:only-child {
-    width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-  }
-}
-
 @media (max-width: 700px) {
   body {
     padding: 1.5rem 1.25rem 3rem;
     font-size: 1rem;
   }
 
-  pre.sourceCode {
-    margin-left: -1.25rem;
-    margin-right: -1.25rem;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+  pre.numberSource {
+    padding-left: 1.6em;
   }
 
   h1 { font-size: 1.3rem; }
@@ -285,14 +314,12 @@ th {
     font-size: 10.5pt;
   }
 
-  figure img,
-  p > img:only-child {
-    width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-  }
-
   pre, figure, table {
     break-inside: avoid;
+  }
+
+  /* Line numbers are noise on paper, where the code is read as a block. */
+  pre.numberSource code > span:before {
+    content: none;
   }
 }
