@@ -298,14 +298,23 @@ lag = np.argmax(np.correlate(np.convolve(probe, h_ham, "full"), probe, "full")) 
       - (probe.size - 1)
 ```
 
-- **Figure 1**: 窗函數法在 $M = 165$ 下的四種窗。(a) 過渡帶區域放大（60–145 Hz）——原本 20 Hz 的過渡帶只佔 0–500 Hz 軸的 4%，圖內以 inset 顯示完整的 0–500 Hz 頻譜；(b) 群延遲：四種設計完全重合於 $(M-1)/2 = 82.0$，與 `group_delay` 的 82.0000 及白雜訊互相關量得的 82 一致 – assets/fig09_window_method.png
-- **Figure 1**: Four windows at $M = 165$. (a) Zoom on the transition band (60-145 Hz) — 20 Hz of transition is only 4% of a 0-500 Hz axis, so the full band is shown in an inset. (b) Group delay: all four designs coincide exactly at $(M-1)/2 = 82.0$, matching `group_delay`'s 82.0000 and the 82 measured by white-noise cross-correlation – assets/fig09_window_method.png
+![窗函數法在 下的四種窗](assets/fig09_window_method.png)
 
-- **Figure 2**: Parks-McClellan 與窗函數法的三個對照。(a) 實測的「阻帶衰減對抽頭數」曲線，標出達到 -60 dB 所需的抽頭數；(b) `weight=[1, 10]` 的代價——三條通帶曲線畫在 ±0.12 dB 上，0.0174 → 0.0523 dB 的漣波差異一目了然；(c) 等漣波交替：通帶內 17 個漣波極值全部落在 ±0.0088 dB 的界上 – assets/fig09_pm_vs_window.png
-- **Figure 2**: Three comparisons. (a) Measured stopband attenuation against tap count, marking how many taps each method needs for -60 dB. (b) The `weight=[1, 10]` handicap: three passbands on a +-0.12 dB scale, so the 0.0174 -> 0.0523 dB ripple difference is visible. (c) Equiripple alternation: all 17 passband ripple extrema sit on the +-0.0088 dB bound – assets/fig09_pm_vs_window.png
+*Figure 1 — 窗函數法在 $M = 165$ 下的四種窗。(a) 過渡帶區域放大（60–145 Hz）——原本 20 Hz 的過渡帶只佔 0–500 Hz 軸的 4%，圖內以 inset 顯示完整的 0–500 Hz 頻譜；(b) 群延遲：四種設計完全重合於 $(M-1)/2 = 82.0$，與 `group_delay` 的 82.0000 及白雜訊互相關量得的 82 一致*
 
-- **Figure 3**: (a) Hamming 與加權 Parks-McClellan 的脈衝響應疊在一起（單一基線），兩者皆對稱；(b) 對稱殘差 $|h[n] - h[M-1-n]|$：對稱型恆為 0（Type I），反對稱型為 $2h[n]$（Type III）；(c) 四種類型的幅度響應，DC 與 500 Hz 的強制零點落在 -306 至 -330 dB – assets/fig09_impulse.png
-- **Figure 3**: (a) The Hamming and weighted Parks-McClellan impulse responses overplotted on a single baseline — both symmetric. (b) The symmetry residual $|h[n]-h[M-1-n]|$: identically zero for Type I, equal to $2h[n]$ for the antisymmetric Type III. (c) The magnitude responses of all four types, with the forced DC and 500 Hz zeros falling between -306 and -330 dB – assets/fig09_impulse.png
+*Figure 1 — Four windows at $M = 165$. (a) Zoom on the transition band (60-145 Hz) — 20 Hz of transition is only 4% of a 0-500 Hz axis, so the full band is shown in an inset. (b) Group delay: all four designs coincide exactly at $(M-1)/2 = 82.0$, matching `group_delay`'s 82.0000 and the 82 measured by white-noise cross-correlation*
+
+![Parks-McClellan 與窗函數法的三個對照](assets/fig09_pm_vs_window.png)
+
+*Figure 2 — Parks-McClellan 與窗函數法的三個對照。(a) 實測的「阻帶衰減對抽頭數」曲線，標出達到 -60 dB 所需的抽頭數；(b) `weight=[1, 10]` 的代價——三條通帶曲線畫在 ±0.12 dB 上，0.0174 → 0.0523 dB 的漣波差異一目了然；(c) 等漣波交替：通帶內 17 個漣波極值全部落在 ±0.0088 dB 的界上*
+
+*Figure 2 — Three comparisons. (a) Measured stopband attenuation against tap count, marking how many taps each method needs for -60 dB. (b) The `weight=[1, 10]` handicap: three passbands on a +-0.12 dB scale, so the 0.0174 -> 0.0523 dB ripple difference is visible. (c) Equiripple alternation: all 17 passband ripple extrema sit on the +-0.0088 dB bound*
+
+![(a) Hamming 與加權 Parks-McClellan 的脈衝響應疊在一起（單一基線），兩者皆對稱](assets/fig09_impulse.png)
+
+*Figure 3 — (a) Hamming 與加權 Parks-McClellan 的脈衝響應疊在一起（單一基線），兩者皆對稱；(b) 對稱殘差 $|h[n] - h[M-1-n]|$：對稱型恆為 0（Type I），反對稱型為 $2h[n]$（Type III）；(c) 四種類型的幅度響應，DC 與 500 Hz 的強制零點落在 -306 至 -330 dB*
+
+*Figure 3 — (a) The Hamming and weighted Parks-McClellan impulse responses overplotted on a single baseline — both symmetric. (b) The symmetry residual $|h[n]-h[M-1-n]|$: identically zero for Type I, equal to $2h[n]$ for the antisymmetric Type III. (c) The magnitude responses of all four types, with the forced DC and 500 Hz zeros falling between -306 and -330 dB*
 
 ---
 

@@ -4,12 +4,23 @@
 # The article list is discovered from articles/*.md rather than hardcoded, so a
 # new article is picked up automatically. The previous version enumerated
 # articles 01-06 by name and silently skipped 07-12.
+#
+# The HTML output is self-contained: assets/ is copied next to the pages so the
+# <img> tags resolve, and tools/series.css replaces pandoc's 36em default
+# column, which is too narrow for these figures to stay legible.
 set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
 OUTPUT_HTML="$ROOT_DIR/build/html"
 OUTPUT_PDF="$ROOT_DIR/build/pdf"
+CSS_FILE="$ROOT_DIR/tools/series.css"
+rm -rf "$OUTPUT_HTML"
 mkdir -p "$OUTPUT_HTML" "$OUTPUT_PDF"
+
+# Images are referenced from the articles as assets/fig*.png, so build/html/
+# needs its own copy of assets/ for the relative paths to resolve.
+cp -R "$ROOT_DIR/assets" "$OUTPUT_HTML/assets"
+cp "$CSS_FILE" "$OUTPUT_HTML/series.css"
 
 # Sorted, so the build order matches the series order. A while-read loop rather
 # than `mapfile`, which is a bash 4 builtin and unavailable on macOS's bash 3.2.
@@ -59,7 +70,19 @@ for md_file in "${MD_FILES[@]}"; do
 
   printf '  %-22s' "$base_name"
 
-  pandoc "$md_file" -s --mathjax -o "$html_out"
+  # --css swaps in the series stylesheet (48em column, full-bleed figures).
+  # --mathjax renders the $$…$$ display math in the browser.
+  #
+  # markdown-implicit_figures matters: by default pandoc promotes the alt text
+  # of an image that sits alone in a paragraph into a <figcaption>, which would
+  # print the caption twice (once as figcaption, once as the bilingual text that
+  # follows). Turning the extension off leaves a plain <p><img></p> and lets the
+  # article's own caption lines serve as the caption.
+  pandoc "$md_file" -s --mathjax \
+    -f markdown-implicit_figures \
+    --css=series.css \
+    --resource-path="$OUTPUT_HTML:$ROOT_DIR:$ROOT_DIR/articles" \
+    -o "$html_out"
   printf ' html'
   built_html=$((built_html + 1))
 

@@ -309,8 +309,11 @@ p = theme.save(fig, "fig03_convolution.png")
 print(f"Saved: {p}")
 ```
 
-- **Figure 1**: (a) 輸入記錄：5 Hz 目標成分被寬頻雜訊淹沒；(b) IIR 起始瞬態——零初始狀態下輸出需要 23 ms 才進入穩態，與「預載狀態」的輸出疊加比較，證明這只是初始條件的產物；(c) 濾波前後頻譜（同一 `single_sided_mag` 慣例），綠色虛線為頻域乘法的等效結果，與 `lfilter` 完全重合；(d) 兩種設計的頻率響應（`freqz`），在 200 Hz 處分別達 -85.0 dB 與 -76.8 dB；(e) 群延遲（`group_delay`），FIR 恆為 128 samples 的水平線即線性相位，IIR 則從 20.8 掉到 0.09 samples – assets/fig03_convolution.png
-- **Figure 1**: (a) The input record: a 5 Hz target buried in broadband noise. (b) The IIR startup transient — from a zero initial state the output needs 23 ms to reach steady state; overlaid with a warm-start run, which shows the transient is purely an initial-condition artefact. (c) Spectra before and after filtering in one `single_sided_mag` convention; the green dashed curve is the frequency-domain equivalent and coincides with `lfilter`. (d) Frequency responses of both designs (`freqz`), reaching -85.0 dB and -76.8 dB at 200 Hz. (e) Group delay (`group_delay`): the FIR's flat 128-sample line *is* linear phase, while the IIR falls from 20.8 to 0.09 samples – assets/fig03_convolution.png
+![(a) 輸入記錄：5 Hz 目標成分被寬頻雜訊淹沒](assets/fig03_convolution.png)
+
+*Figure 1 — (a) 輸入記錄：5 Hz 目標成分被寬頻雜訊淹沒；(b) IIR 起始瞬態——零初始狀態下輸出需要 23 ms 才進入穩態，與「預載狀態」的輸出疊加比較，證明這只是初始條件的產物；(c) 濾波前後頻譜（同一 `single_sided_mag` 慣例），綠色虛線為頻域乘法的等效結果，與 `lfilter` 完全重合；(d) 兩種設計的頻率響應（`freqz`），在 200 Hz 處分別達 -85.0 dB 與 -76.8 dB；(e) 群延遲（`group_delay`），FIR 恆為 128 samples 的水平線即線性相位，IIR 則從 20.8 掉到 0.09 samples*
+
+*Figure 1 — (a) The input record: a 5 Hz target buried in broadband noise. (b) The IIR startup transient — from a zero initial state the output needs 23 ms to reach steady state; overlaid with a warm-start run, which shows the transient is purely an initial-condition artefact. (c) Spectra before and after filtering in one `single_sided_mag` convention; the green dashed curve is the frequency-domain equivalent and coincides with `lfilter`. (d) Frequency responses of both designs (`freqz`), reaching -85.0 dB and -76.8 dB at 200 Hz. (e) Group delay (`group_delay`): the FIR's flat 128-sample line *is* linear phase, while the IIR falls from 20.8 to 0.09 samples*
 
 ---
 

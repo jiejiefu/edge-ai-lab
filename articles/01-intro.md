@@ -372,14 +372,23 @@ p2 = theme.save(fig, "fig01_reconstruction.png")
 p3 = theme.save(fig, "fig01_windowing.png")
 ```
 
-- **Figure 1**: (a) 時域波形，展示乾淨信號與含噪信號的對比（0–60 ms 窗口，可看到 5 Hz 的三分之一週期與數個 50 Hz 週期）；(b) 全單邊頻譜（dB），5 Hz 與 50 Hz 兩個峰值加上可見的雜訊地板；(c) **同一條**類比訊號在三種取樣率下的頻譜，共用 dB 刻度——$f_s = 60$ Hz 時 50 Hz 折疊到 10 Hz，與真實的 5 Hz 分量難以區分；(d) 900 Hz 干擾者（遠高於 $f_s/2 = 500$ Hz）在取樣後不出現在自己的頻率，而是折疊到 100 Hz，產生一個看似合理卻完全虛構的峰值 – assets/fig01_sampling_aliasing.png
-- **Figure 1**: (a) Time-domain waveform contrasting the clean and noisy records over a 0–60 ms window, showing a third of one cycle of the 5 Hz tone and several of the 50 Hz tone. (b) Full single-sided spectrum in dB, with the two peaks above a visible noise floor. (c) The *same* analogue signal at three sampling rates on a shared dB scale: at $f_s = 60$ Hz the 50 Hz tone folds to 10 Hz and is hard to tell from the genuine 5 Hz component. (d) A 900 Hz interferer, far above $f_s/2 = 500$ Hz, does not appear at its own frequency after sampling but folds to 100 Hz, producing a peak that looks plausible and is entirely fictitious – assets/fig01_sampling_aliasing.png
+![(a) 時域波形，展示乾淨信號與含噪信號的對比（0–60 ms 窗口，可看到 5 Hz 的三分之一週期與數個 50…](assets/fig01_sampling_aliasing.png)
 
-- **Figure 2**: 從 100 Hz 取樣重建 5 Hz 正弦波（每週期 20 個樣本）。(a) 理想 sinc 重建與真值的重疊，殘餘誤差僅 $1.67\times10^{-4}$；(b) 線性插值（$1.21\times10^{-2}$）與零階保持（$3.09\times10^{-1}$）在單一週期上的放大比較——ZOH 的階梯狀波形一眼可辨；(c) 全記錄誤差取對數：三者的差距就是 73 倍與 1846 倍 – assets/fig01_reconstruction.png
-- **Figure 2**: Reconstructing a 5 Hz tone from 100 Hz samples (20 samples per cycle). (a) Ideal sinc reconstruction overlaid on the truth, residual error only $1.67\times10^{-4}$. (b) Linear interpolation ($1.21\times10^{-2}$) and the zero-order hold ($3.09\times10^{-1}$) zoomed on a single cycle, where the ZOH's staircase is unmistakable. (c) Logarithmic error over the whole record: the gaps between the three curves are the 73x and 1846x factors – assets/fig01_reconstruction.png
+*Figure 1 — (a) 時域波形，展示乾淨信號與含噪信號的對比（0–60 ms 窗口，可看到 5 Hz 的三分之一週期與數個 50 Hz 週期）；(b) 全單邊頻譜（dB），5 Hz 與 50 Hz 兩個峰值加上可見的雜訊地板；(c) **同一條**類比訊號在三種取樣率下的頻譜，共用 dB 刻度——$f_s = 60$ Hz 時 50 Hz 折疊到 10 Hz，與真實的 5 Hz 分量難以區分；(d) 900 Hz 干擾者（遠高於 $f_s/2 = 500$ Hz）在取樣後不出現在自己的頻率，而是折疊到 100 Hz，產生一個看似合理卻完全虛構的峰值*
 
-- **Figure 3**: 一個正落在兩個 DFT bin 正中間的單一 tone（396.97 Hz）。(a) 矩形窗：主瓣 2 bins、旁瓣地板 -17.8 dB，洩漏緩慢衰減；(b) 漢寧窗：主瓣加倍但旁瓣地板降到 -41.8 dB。兩個窗都把同一個頻率的能量放在同一個位置，差別只在衰減速度 – assets/fig01_windowing.png
-- **Figure 3**: A single tone placed exactly between two DFT bins (396.97 Hz). (a) Rectangular window: 2-bin main lobe, side-lobe floor -17.8 dB, slow decay. (b) Hann window: double the main lobe but the side-lobe floor drops to -41.8 dB. Both windows put the same frequency's energy in the same place; they differ only in how fast it decays away – assets/fig01_windowing.png
+*Figure 1 — (a) Time-domain waveform contrasting the clean and noisy records over a 0–60 ms window, showing a third of one cycle of the 5 Hz tone and several of the 50 Hz tone. (b) Full single-sided spectrum in dB, with the two peaks above a visible noise floor. (c) The *same* analogue signal at three sampling rates on a shared dB scale: at $f_s = 60$ Hz the 50 Hz tone folds to 10 Hz and is hard to tell from the genuine 5 Hz component. (d) A 900 Hz interferer, far above $f_s/2 = 500$ Hz, does not appear at its own frequency after sampling but folds to 100 Hz, producing a peak that looks plausible and is entirely fictitious*
+
+![從 100 Hz 取樣重建 5 Hz 正弦波（每週期 20 個樣本）](assets/fig01_reconstruction.png)
+
+*Figure 2 — 從 100 Hz 取樣重建 5 Hz 正弦波（每週期 20 個樣本）。(a) 理想 sinc 重建與真值的重疊，殘餘誤差僅 $1.67\times10^{-4}$；(b) 線性插值（$1.21\times10^{-2}$）與零階保持（$3.09\times10^{-1}$）在單一週期上的放大比較——ZOH 的階梯狀波形一眼可辨；(c) 全記錄誤差取對數：三者的差距就是 73 倍與 1846 倍*
+
+*Figure 2 — Reconstructing a 5 Hz tone from 100 Hz samples (20 samples per cycle). (a) Ideal sinc reconstruction overlaid on the truth, residual error only $1.67\times10^{-4}$. (b) Linear interpolation ($1.21\times10^{-2}$) and the zero-order hold ($3.09\times10^{-1}$) zoomed on a single cycle, where the ZOH's staircase is unmistakable. (c) Logarithmic error over the whole record: the gaps between the three curves are the 73x and 1846x factors*
+
+![一個正落在兩個 DFT bin 正中間的單一 tone（396.97 Hz）](assets/fig01_windowing.png)
+
+*Figure 3 — 一個正落在兩個 DFT bin 正中間的單一 tone（396.97 Hz）。(a) 矩形窗：主瓣 2 bins、旁瓣地板 -17.8 dB，洩漏緩慢衰減；(b) 漢寧窗：主瓣加倍但旁瓣地板降到 -41.8 dB。兩個窗都把同一個頻率的能量放在同一個位置，差別只在衰減速度*
+
+*Figure 3 — A single tone placed exactly between two DFT bins (396.97 Hz). (a) Rectangular window: 2-bin main lobe, side-lobe floor -17.8 dB, slow decay. (b) Hann window: double the main lobe but the side-lobe floor drops to -41.8 dB. Both windows put the same frequency's energy in the same place; they differ only in how fast it decays away*
 
 ---
 

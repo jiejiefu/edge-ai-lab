@@ -345,14 +345,23 @@ for n in range(2, N_AR):
     AR_SIG[n] = 1.5 * AR_SIG[n-1] - 0.7 * AR_SIG[n-2] + w[n]
 ```
 
-- **Figure 1**: 64 個樣本上的解析度。(a) 各階 AR(10/16/20/24) 的譜形（各自歸一化到自己的峰值），谷底隨階數加深，而 Welch 的 31.25 Hz 格點在 93.75 與 125 Hz 之間，兩個純音**都不是它的格點**；(b) $p = 20$ 時 Yule-Walker 與 Burg 並列——Burg 把峰放在 97.6 / 109.6 Hz、谷深 **-14.9 dB**，Yule-Walker 只給出一團位於 104.4 / 106.8 Hz 的隆起、谷深 **+0.3 dB** – assets/fig11_short_data.png
-- **Figure 1**: Resolution on 64 samples. (a) The shape of AR(10/16/20/24), each normalised to its own peak: the valley deepens with order while Welch's 31.25 Hz grid puts 93.75 and 125 Hz either side, so **neither tone is even a Welch bin**. (b) Yule-Walker beside Burg at $p=20$: Burg places the peaks at 97.6 / 109.6 Hz with a **-14.9 dB** valley, Yule-Walker only a bulge at 104.4 / 106.8 Hz with a **+0.3 dB** valley – assets/fig11_short_data.png
+![64 個樣本上的解析度](assets/fig11_short_data.png)
 
-- **Figure 2**: 三個模型各自的驗證（皆相對真值峰值以 dB 表示）。(a) AR(2)：模型類別正確，Yule-Walker 與 Burg 的譜形與真值重合到無法區分；(b) MA(1)：只有預測誤差法能回收 $\theta = 0.7$，自相關路線給出的是鏡像 AR 模型（曲線方向完全相反）；(c) ARMA(2,1)：極點與零點都被回收，而純 AR 擬合無法放置零點，其高頻行為與真值系統性偏離 – assets/fig11_ar_process.png
-- **Figure 2**: Validation of all three models, each in dB relative to the true maximum. (a) AR(2): the model class is right, and Yule-Walker and Burg lie on the truth. (b) MA(1): only prediction error recovers $\theta=0.7$; the autocorrelation route returns the mirror AR model, whose curve runs the opposite way. (c) ARMA(2,1): poles and zero both recovered, while an AR-only fit cannot place the zero and departs systematically at high frequency – assets/fig11_ar_process.png
+*Figure 1 — 64 個樣本上的解析度。(a) 各階 AR(10/16/20/24) 的譜形（各自歸一化到自己的峰值），谷底隨階數加深，而 Welch 的 31.25 Hz 格點在 93.75 與 125 Hz 之間，兩個純音**都不是它的格點**；(b) $p = 20$ 時 Yule-Walker 與 Burg 並列——Burg 把峰放在 97.6 / 109.6 Hz、谷深 **-14.9 dB**，Yule-Walker 只給出一團位於 104.4 / 106.8 Hz 的隆起、谷深 **+0.3 dB***
 
-- **Figure 3**: 階數選擇。(a) 四個真實準則（AIC、BIC、MDL、FPE）各自歸一化到最小值，AIC/MDL/FPE 都選 $p=30$，只有帶 $\ln N$ 懲罰的 BIC 停在 $p=4$；(b) **in-sample 誤差從 0.3403 單調降到 0.0106（無法選擇任何階數），held-out 誤差則在 $p=23$ 觸底後於 $p=32$ 反彈 1.71 倍（+4.68 dB）——過擬合變得可見**；(c) $p=4$ 與 $p=32$ 的譜對照，後者追蹤的是記錄裡的噪聲而非純音 – assets/fig11_order_selection.png
-- **Figure 3**: Order selection. (a) Four real criteria, each normalised to its own minimum: AIC, MDL and FPE all pick $p=30$, while only BIC with its $\ln N$ penalty stops at $p=4$. (b) **In-sample error falls monotonically from 0.3403 to 0.0106 — and therefore selects nothing — while held-out error bottoms out at $p=23$ and rebounds by 1.71x (+4.68 dB) at $p=32$: the over-fitting becomes visible.** (c) The spectra at $p=4$ and $p=32$, the latter tracking the noise in the record rather than the tones – assets/fig11_order_selection.png
+*Figure 1 — Resolution on 64 samples. (a) The shape of AR(10/16/20/24), each normalised to its own peak: the valley deepens with order while Welch's 31.25 Hz grid puts 93.75 and 125 Hz either side, so **neither tone is even a Welch bin**. (b) Yule-Walker beside Burg at $p=20$: Burg places the peaks at 97.6 / 109.6 Hz with a **-14.9 dB** valley, Yule-Walker only a bulge at 104.4 / 106.8 Hz with a **+0.3 dB** valley*
+
+![三個模型各自的驗證（皆相對真值峰值以 dB 表示）](assets/fig11_ar_process.png)
+
+*Figure 2 — 三個模型各自的驗證（皆相對真值峰值以 dB 表示）。(a) AR(2)：模型類別正確，Yule-Walker 與 Burg 的譜形與真值重合到無法區分；(b) MA(1)：只有預測誤差法能回收 $\theta = 0.7$，自相關路線給出的是鏡像 AR 模型（曲線方向完全相反）；(c) ARMA(2,1)：極點與零點都被回收，而純 AR 擬合無法放置零點，其高頻行為與真值系統性偏離*
+
+*Figure 2 — Validation of all three models, each in dB relative to the true maximum. (a) AR(2): the model class is right, and Yule-Walker and Burg lie on the truth. (b) MA(1): only prediction error recovers $\theta=0.7$; the autocorrelation route returns the mirror AR model, whose curve runs the opposite way. (c) ARMA(2,1): poles and zero both recovered, while an AR-only fit cannot place the zero and departs systematically at high frequency*
+
+![階數選擇](assets/fig11_order_selection.png)
+
+*Figure 3 — 階數選擇。(a) 四個真實準則（AIC、BIC、MDL、FPE）各自歸一化到最小值，AIC/MDL/FPE 都選 $p=30$，只有帶 $\ln N$ 懲罰的 BIC 停在 $p=4$；(b) **in-sample 誤差從 0.3403 單調降到 0.0106（無法選擇任何階數），held-out 誤差則在 $p=23$ 觸底後於 $p=32$ 反彈 1.71 倍（+4.68 dB）——過擬合變得可見**；(c) $p=4$ 與 $p=32$ 的譜對照，後者追蹤的是記錄裡的噪聲而非純音*
+
+*Figure 3 — Order selection. (a) Four real criteria, each normalised to its own minimum: AIC, MDL and FPE all pick $p=30$, while only BIC with its $\ln N$ penalty stops at $p=4$. (b) **In-sample error falls monotonically from 0.3403 to 0.0106 — and therefore selects nothing — while held-out error bottoms out at $p=23$ and rebounds by 1.71x (+4.68 dB) at $p=32$: the over-fitting becomes visible.** (c) The spectra at $p=4$ and $p=32$, the latter tracking the noise in the record rather than the tones*
 
 ---
 

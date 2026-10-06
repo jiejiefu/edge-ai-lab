@@ -1,0 +1,298 @@
+/* Signal Processing Series — HTML build stylesheet.
+ *
+ * Loaded by tools/build_series.sh via pandoc --css. It replaces pandoc's
+ * default 36em body width, which squeezes the figures down to about a fifth
+ * of their natural size and makes axis labels unreadable.
+ *
+ * Two decisions worth explaining:
+ *
+ * 1. Width is 48em (~806px at a 16.8px body font). Narrower and the figures
+ *    stop being legible; wider and the English body text exceeds a comfortable
+ *    line length and the eye starts losing its place on the return sweep.
+ *    Measured against the figures themselves: they are 2223–3157px wide, so at
+ *    806px a full-width figure still lands near its native resolution.
+ *
+ * 2. Figures break out of the text column. A 3-panel figure at 100% of a 48em
+ *    column is ~806px; the same figure at 100% of the viewport is ~1400px on a
+ *    typical laptop, which is where the axis numbers stop shrinking. The
+ *    negative margins are what let it widen without leaving the page.
+ */
+
+:root {
+  --text: #1a202c;
+  --muted: #4a5568;
+  --faint: #718096;
+  --rule: #e2e8f0;
+  --accent: #2b6cb0;
+  --code-bg: #f7fafc;
+  --page-bg: #fdfdfd;
+}
+
+html {
+  color: var(--text);
+  background-color: var(--page-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 48em;
+  padding: 3rem 2.5rem 6rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+               "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+/* ---------- headings ---------- */
+
+h1, h2, h3, h4 {
+  color: var(--text);
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 2.4em 0 0.7em;
+}
+
+/* Pandoc default is 1.8em, which is oversized once the body is wider and the
+ * articles have nine top-level sections each. */
+h1 {
+  font-size: 1.5rem;
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid var(--rule);
+}
+
+h2 { font-size: 1.22rem; }
+h3 { font-size: 1.08rem; }
+
+h1:first-of-type {
+  margin-top: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- body text ---------- */
+
+p {
+  margin: 0 0 1.1em;
+}
+
+strong { font-weight: 650; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.5em 0;
+}
+
+ul, ol {
+  margin: 0 0 1.1em;
+  padding-left: 1.5em;
+}
+
+li { margin-bottom: 0.35em; }
+
+blockquote {
+  margin: 1.4em 0;
+  padding: 0.2em 0 0.2em 1.1em;
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
+}
+
+/* ---------- code ---------- */
+
+code {
+  font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.86em;
+  background-color: var(--code-bg);
+  padding: 0.12em 0.35em;
+  border-radius: 3px;
+  white-space: pre-wrap;
+}
+
+pre {
+  margin: 1.3em 0;
+  padding: 1em 1.15em;
+  background-color: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.82em;
+  white-space: pre;
+}
+
+/* Code blocks are the one thing that genuinely wants the full viewport: the
+ * demo scripts run to hundreds of lines and a wrapped comment destroys the
+ * indentation that carries their structure. */
+pre.sourceCode {
+  margin-left: -3rem;
+  margin-right: -3rem;
+  padding-left: 3rem;
+  padding-right: 3rem;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+}
+
+/* ---------- figures ---------- */
+
+/* The build runs pandoc with markdown-implicit_figures disabled, so a figure
+ * arrives as <p><img …></p> followed by its bilingual caption paragraphs rather
+ * than as a <figure>/<figcaption> pair. That keeps both language versions of the
+ * caption as readable text instead of one of them being hidden from assistive
+ * technology. Both selectors are covered so a future pandoc change does not
+ * silently break the layout.
+ *
+ * Everything here sticks to long-supported selectors. `:has()` is deliberately
+ * avoided: it needs Safari 15.4+ / Chrome 105+, and the whole rule can be
+ * expressed with :only-child instead. */
+figure {
+  margin: 2.2em 0;
+  text-align: center;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fff;
+}
+
+/* An image that is the only content of its paragraph is a figure. Margin goes
+ * on the image itself here, since the wrapping paragraph is just a container.
+ *
+ * The negative margins are what keep a viewport-width image centred. The body
+ * is centred in the viewport, so the body's own midpoint coincides with the
+ * viewport's; pulling the left margin in by half the overflow
+ * (50% of the body minus half the image) re-centres the image against the
+ * viewport while it still sits inside the paragraph. Without this the image
+ * stays flush with the text column's left edge and spills off the right. */
+p > img:only-child {
+  display: block;
+  margin-top: 2.2em;
+  margin-bottom: 2.2em;
+  width: min(100vw - 4rem, 1400px);
+  max-width: none;
+  margin-left: calc(50% - min(50vw - 2rem, 700px));
+  margin-right: calc(50% - min(50vw - 2rem, 700px));
+}
+
+/* Break <figure>-wrapped figures out to the viewport width too, and re-centre
+ * them the same way. */
+figure img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: min(100vw - 4rem, 1400px);
+  max-width: none;
+}
+
+figcaption {
+  margin-top: 0.8em;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--muted);
+  text-align: left;
+}
+
+/* Caption paragraphs: the two language versions sit either side of a blank
+ * line, so the English one is pulled up against its Chinese counterpart and
+ * kept slightly lighter to mark it as a translation. */
+img:only-child + p > em {
+  margin-top: -0.6em;
+  margin-bottom: 0;
+}
+
+img:only-child + p > em + p > em {
+  margin-top: 0.3em;
+  margin-bottom: 1.4em;
+  color: var(--faint);
+  font-size: 0.94em;
+}
+
+/* ---------- tables ---------- */
+
+table {
+  margin: 1.4em 0;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+th, td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5em 0.7em;
+  text-align: left;
+}
+
+th {
+  font-weight: 650;
+  border-bottom-width: 2px;
+  white-space: nowrap;
+}
+
+/* ---------- narrow screens ---------- */
+
+/* Below this width the breakout buys nothing and the negative margins would
+ * push the image past the viewport, so figures fall back to the text column. */
+@media (max-width: 1100px) {
+  figure img,
+  p > img:only-child {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 1.5rem 1.25rem 3rem;
+    font-size: 1rem;
+  }
+
+  pre.sourceCode {
+    margin-left: -1.25rem;
+    margin-right: -1.25rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  h1 { font-size: 1.3rem; }
+}
+
+/* ---------- print ---------- */
+
+@media print {
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 10.5pt;
+  }
+
+  figure img,
+  p > img:only-child {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  pre, figure, table {
+    break-inside: avoid;
+  }
+}

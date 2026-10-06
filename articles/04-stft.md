@@ -298,11 +298,17 @@ cb.set_label("STFT magnitude (dB, re. unit-amplitude on-bin sinusoid)")
 fig.savefig("assets/fig04_spectrogram.png", dpi=200, bbox_inches="tight")
 ```
 
-- **Figure 1**: 三種窗長的 STFT 時頻圖，共用單一 dB 色標；每個面板標註實際網格尺寸、$\Delta f$、幀移與窗長，並疊加真實瞬時頻率作為參考線 – assets/fig04_spectrogram.png
-- **Figure 1**: STFT spectrograms at three segment lengths on one shared dB scale; each panel annotates the actual grid dimensions, $\Delta f$, the hop size and the window length, and overlays the true instantaneous frequency as a reference – assets/fig04_spectrogram.png
+![三種窗長的 STFT 時頻圖，共用單一 dB 色標](assets/fig04_spectrogram.png)
 
-- **Figure 2**: 同一記錄、同一窗長（256 點 = 256 ms）下，矩形窗與漢寧窗的時頻圖對比，共用同一 dB 色標，顯示主瓣寬度與旁瓣洩漏的取捨 – assets/fig04_window_compare.png
-- **Figure 2**: The same record and the same segment length (256 samples = 256 ms) analysed with a rectangular versus a Hann window, on one shared dB scale, showing the main-lobe-width versus leakage trade-off – assets/fig04_window_compare.png
+*Figure 1 — 三種窗長的 STFT 時頻圖，共用單一 dB 色標；每個面板標註實際網格尺寸、$\Delta f$、幀移與窗長，並疊加真實瞬時頻率作為參考線*
+
+*Figure 1 — STFT spectrograms at three segment lengths on one shared dB scale; each panel annotates the actual grid dimensions, $\Delta f$, the hop size and the window length, and overlays the true instantaneous frequency as a reference*
+
+![同一記錄、同一窗長（256 點 = 256 ms）下，矩形窗與漢寧窗的時頻圖對比，共用同一 dB 色標，顯示主瓣寬度…](assets/fig04_window_compare.png)
+
+*Figure 2 — 同一記錄、同一窗長（256 點 = 256 ms）下，矩形窗與漢寧窗的時頻圖對比，共用同一 dB 色標，顯示主瓣寬度與旁瓣洩漏的取捨*
+
+*Figure 2 — The same record and the same segment length (256 samples = 256 ms) analysed with a rectangular versus a Hann window, on one shared dB scale, showing the main-lobe-width versus leakage trade-off*
 
 ---
 

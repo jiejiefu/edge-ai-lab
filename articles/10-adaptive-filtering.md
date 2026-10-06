@@ -312,14 +312,23 @@ def settle_sample(W, thr=1e-2):            # unambiguous convergence timer
 MU_SWEEP = [0.002, 0.005, 0.01, 0.02, 0.03, 0.06, 0.10, 0.15, 0.21, 0.30, 0.40]
 ```
 
-- **Figure 1**: 三種演算法的收斂，以**量測噪聲地板** $\sigma_v^2 = 10^{-4}$ 為參考線。(a) 全記錄、對數橫軸——三條曲線都收斂到地板上，但只有對數軸才看得出 RLS 在 $n = 65$ 就到了；(b) 前 400 樣本線性放大——在線性全軸上 RLS 的速度完全不可見，並標出理論值 $2M = 10$ 與實測 65 的差距 – assets/fig10_convergence.png
-- **Figure 1**: Convergence of the three algorithms against the **measurement-noise floor** $\sigma_v^2 = 10^{-4}$. (a) The full record on a log x-axis: all three settle onto the floor, but only a log axis shows that RLS is there by $n=65$. (b) A linear zoom on the first 400 samples, where RLS's speed is entirely invisible on a linear full-record axis; the theoretical $2M=10$ and the measured 65 are both marked – assets/fig10_convergence.png
+![三種演算法的收斂，以量測噪聲地板 為參考線](assets/fig10_convergence.png)
 
-- **Figure 2**: 權重估計誤差。(a) 誤差**向量** $\mathbf{w}_{est}-\mathbf{w}^\ast$ 的逐係數長條圖，每個值都標註出來——三種演算法全部落在真值的 0.006 之內，這個量級只有在畫誤差而非估計值時才看得見；(b) $\|\mathbf{w}_n - \mathbf{w}^\ast\|_2$ 的對數收斂軌跡，與 $10^{-2}$ 的收斂門檻線 – assets/fig10_coefficients.png
-- **Figure 2**: Weight-estimate error. (a) The error **vector** $\mathbf{w}_{est}-\mathbf{w}^\ast$ as annotated per-coefficient bars: all three land within 0.006 of the truth, a scale only visible when plotting the error rather than the estimate. (b) The log-scale trace of $\lVert\mathbf{w}_n-\mathbf{w}^\ast\rVert_2$ against the $10^{-2}$ settling threshold – assets/fig10_coefficients.png
+*Figure 1 — 三種演算法的收斂，以**量測噪聲地板** $\sigma_v^2 = 10^{-4}$ 為參考線。(a) 全記錄、對數橫軸——三條曲線都收斂到地板上，但只有對數軸才看得出 RLS 在 $n = 65$ 就到了；(b) 前 400 樣本線性放大——在線性全軸上 RLS 的速度完全不可見，並標出理論值 $2M = 10$ 與實測 65 的差距*
 
-- **Figure 3**: LMS 步長從 0.002 掃到 0.40，跨越兩條穩定性界線。(a) 各 $\mu$ 的 EWMA 收斂曲線（發散者以虛線標出並在 10 處截斷），兩條界線以垂直虛線標示；(b) 穩態地板相對噪聲地板的 dB 對 $\mu$——**可用範圍在 $\mu \approx 0.03$ 就結束**，遠低於兩個教科書極限 0.213 與 0.339 – assets/fig10_stepsize.png
-- **Figure 3**: The LMS step size swept from 0.002 to 0.40, across both stability limits. (a) The EWMA convergence curves per $\mu$ (diverged runs dashed and clipped at 10), with both limits marked. (b) Steady-state floor in dB relative to the noise floor against $\mu$: the **usable range ends near $\mu \approx 0.03$**, far below both textbook limits 0.213 and 0.339 – assets/fig10_stepsize.png
+*Figure 1 — Convergence of the three algorithms against the **measurement-noise floor** $\sigma_v^2 = 10^{-4}$. (a) The full record on a log x-axis: all three settle onto the floor, but only a log axis shows that RLS is there by $n=65$. (b) A linear zoom on the first 400 samples, where RLS's speed is entirely invisible on a linear full-record axis; the theoretical $2M=10$ and the measured 65 are both marked*
+
+![權重估計誤差](assets/fig10_coefficients.png)
+
+*Figure 2 — 權重估計誤差。(a) 誤差**向量** $\mathbf{w}_{est}-\mathbf{w}^\ast$ 的逐係數長條圖，每個值都標註出來——三種演算法全部落在真值的 0.006 之內，這個量級只有在畫誤差而非估計值時才看得見；(b) $\|\mathbf{w}_n - \mathbf{w}^\ast\|_2$ 的對數收斂軌跡，與 $10^{-2}$ 的收斂門檻線*
+
+*Figure 2 — Weight-estimate error. (a) The error **vector** $\mathbf{w}_{est}-\mathbf{w}^\ast$ as annotated per-coefficient bars: all three land within 0.006 of the truth, a scale only visible when plotting the error rather than the estimate. (b) The log-scale trace of $\lVert\mathbf{w}_n-\mathbf{w}^\ast\rVert_2$ against the $10^{-2}$ settling threshold*
+
+![LMS 步長從 0.002 掃到 0.40，跨越兩條穩定性界線](assets/fig10_stepsize.png)
+
+*Figure 3 — LMS 步長從 0.002 掃到 0.40，跨越兩條穩定性界線。(a) 各 $\mu$ 的 EWMA 收斂曲線（發散者以虛線標出並在 10 處截斷），兩條界線以垂直虛線標示；(b) 穩態地板相對噪聲地板的 dB 對 $\mu$——**可用範圍在 $\mu \approx 0.03$ 就結束**，遠低於兩個教科書極限 0.213 與 0.339*
+
+*Figure 3 — The LMS step size swept from 0.002 to 0.40, across both stability limits. (a) The EWMA convergence curves per $\mu$ (diverged runs dashed and clipped at 10), with both limits marked. (b) Steady-state floor in dB relative to the noise floor against $\mu$: the **usable range ends near $\mu \approx 0.03$**, far below both textbook limits 0.213 and 0.339*
 
 ---
 

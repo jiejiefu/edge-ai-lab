@@ -365,14 +365,23 @@ p = theme.save(fig, "fig02_window_comparison.png")
 print(f"Saved: {p}")
 ```
 
-- **Figure 1**: 四種窗函數在**同一 dB 刻度**下的比較。(a) 含噪記錄，300 Hz 以上的中位數雜訊地板為 -40.4 dB 並以虛線標出，四種窗都能找到兩個成分，但深窗的旁瓣低於地板；(b) 去除雜訊後放大 50 Hz 附近，主瓣寬度與旁瓣深度的取捨一目了然；(c) 相干增益與 ENBW 兩個修正量 – assets/fig02_window_comparison.png
-- **Figure 1**: Four windows on **one shared dB scale**. (a) On the noisy record the median noise floor above 300 Hz is -40.4 dB, marked with a dashed line: all four windows find both tones, but the deep windows' side lobes fall below the floor. (b) Noise-free zoom on 50 Hz, where the main-lobe-width versus side-lobe-depth trade-off is directly readable. (c) The two correction constants, coherent gain and ENBW – assets/fig02_window_comparison.png
+![四種窗函數在同一 dB 刻度下的比較](assets/fig02_window_comparison.png)
 
-- **Figure 2**: 零填充的效果。(a) $N = 2048$ 的 DFT，最大 bin 只讀到 0.638（-3.90 dB），因為格點落在主瓣兩側而非峰頂；(b) 同一筆記錄零填充至 $N = 8192$，主瓣形狀完整浮現、真值峰 1.000 可讀，但兩圖標記的主瓣寬度同為 0.977 Hz；(c)(d) 帕塞瓦爾定理：時域與頻域的能量分布總和皆為 1.0000 – assets/fig02_zero_padding.png
-- **Figure 2**: The effect of zero padding. (a) The $N = 2048$ DFT's largest bin reads only 0.638 (-3.90 dB) because the grid lands on the flanks of the lobe rather than its peak. (b) The *same* record zero-padded to $N = 8192$: the lobe's shape emerges and its true peak 1.000 becomes readable, yet the main-lobe width marked on both panels is the same 0.977 Hz. (c)(d) Parseval: the time-domain and frequency-domain energy distributions each sum to 1.0000 – assets/fig02_zero_padding.png
+*Figure 1 — 四種窗函數在**同一 dB 刻度**下的比較。(a) 含噪記錄，300 Hz 以上的中位數雜訊地板為 -40.4 dB 並以虛線標出，四種窗都能找到兩個成分，但深窗的旁瓣低於地板；(b) 去除雜訊後放大 50 Hz 附近，主瓣寬度與旁瓣深度的取捨一目了然；(c) 相干增益與 ENBW 兩個修正量*
 
-- **Figure 3**: 頻率解析度極限。兩個等幅正弦波間隔 1.5 個 bin（0.7324 Hz）時合併為單峰、谷值僅 -1.18 dB；間隔 2.5 個 bin（1.2207 Hz）時谷值 -11.96 dB 勉強可分；間隔 12 個 bin（5.8594 Hz）時谷值 -51.03 dB 乾淨分離 – assets/fig02_resolution.png
-- **Figure 3**: The resolution limit. Two equal tones 1.5 bins (0.7324 Hz) apart merge into a single peak with a -1.18 dB valley; 2.5 bins (1.2207 Hz) apart gives a -11.96 dB valley and is only marginally resolved; 12 bins (5.8594 Hz) apart gives a -51.03 dB valley and a clean split – assets/fig02_resolution.png
+*Figure 1 — Four windows on **one shared dB scale**. (a) On the noisy record the median noise floor above 300 Hz is -40.4 dB, marked with a dashed line: all four windows find both tones, but the deep windows' side lobes fall below the floor. (b) Noise-free zoom on 50 Hz, where the main-lobe-width versus side-lobe-depth trade-off is directly readable. (c) The two correction constants, coherent gain and ENBW*
+
+![零填充的效果](assets/fig02_zero_padding.png)
+
+*Figure 2 — 零填充的效果。(a) $N = 2048$ 的 DFT，最大 bin 只讀到 0.638（-3.90 dB），因為格點落在主瓣兩側而非峰頂；(b) 同一筆記錄零填充至 $N = 8192$，主瓣形狀完整浮現、真值峰 1.000 可讀，但兩圖標記的主瓣寬度同為 0.977 Hz；(c)(d) 帕塞瓦爾定理：時域與頻域的能量分布總和皆為 1.0000*
+
+*Figure 2 — The effect of zero padding. (a) The $N = 2048$ DFT's largest bin reads only 0.638 (-3.90 dB) because the grid lands on the flanks of the lobe rather than its peak. (b) The *same* record zero-padded to $N = 8192$: the lobe's shape emerges and its true peak 1.000 becomes readable, yet the main-lobe width marked on both panels is the same 0.977 Hz. (c)(d) Parseval: the time-domain and frequency-domain energy distributions each sum to 1.0000*
+
+![頻率解析度極限](assets/fig02_resolution.png)
+
+*Figure 3 — 頻率解析度極限。兩個等幅正弦波間隔 1.5 個 bin（0.7324 Hz）時合併為單峰、谷值僅 -1.18 dB；間隔 2.5 個 bin（1.2207 Hz）時谷值 -11.96 dB 勉強可分；間隔 12 個 bin（5.8594 Hz）時谷值 -51.03 dB 乾淨分離*
+
+*Figure 3 — The resolution limit. Two equal tones 1.5 bins (0.7324 Hz) apart merge into a single peak with a -1.18 dB valley; 2.5 bins (1.2207 Hz) apart gives a -11.96 dB valley and is only marginally resolved; 12 bins (5.8594 Hz) apart gives a -51.03 dB valley and a clean split*
 
 ---
 

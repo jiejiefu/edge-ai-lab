@@ -499,11 +499,17 @@ plt.legend()
 plt.savefig("assets/fig05_denoising.png", dpi=200, bbox_inches="tight")
 ```
 
-- **Figure 1**: 六面板去噪分析——(a) 輸入訊號與真值；(b) 硬／軟閾值重建；(c) 殘差誤差 dB 圖與 $\max|\hat{d}_{hard} - \hat{d}_{soft}|$ 軌跡；(d) cD4 帶的係數層視圖（含 $\pm\lambda$ 參考線），硬閾值保留存活係數、軟閾值將其收縮；(e) 340 Hz 爆發的近距離對比；(f) 逐帶存活係數統計 – assets/fig05_denoising.png
-- **Figure 1**: Six-panel denoising analysis — (a) input and ground truth; (b) hard and soft reconstructions; (c) residual error in dB together with the $|\hat{d}_{hard} - \hat{d}_{soft}|$ trace; (d) the coefficient-level view of band cD4 with the $\pm\lambda$ reference lines, where hard keeps survivors and soft shrinks them; (e) close-up on the 340 Hz burst; (f) per-band survivor counts – assets/fig05_denoising.png
+![六面板去噪分析——(a) 輸入訊號與真值](assets/fig05_denoising.png)
 
-- **Figure 2**: (a) 第三層小波包各節點的能量百分比（實測頻帶），疊加 DWT 的四個粗頻帶以顯示哪些節點被合併；(b) 三組雙音案例的「最佳可達隔離度」——每一組都枚舉全部頻帶／節點後取最優，案例 C 中 WPD 改善 4162 倍（72.4 dB），對照案例 A 則完全沒有改善（1.0 倍） – assets/fig05_wp.png
-- **Figure 2**: (a) Energy percentages of the level-3 wavelet packets over their measured bands, with the DWT's four coarse bands overlaid to show which nodes get merged; (b) best-achievable isolation for three two-tone cases — every band and node is searched before choosing, so neither method is cherry-picked: WPD improves case C by 4162× (72.4 dB) and gains nothing at all in the control case A (1.0×) – assets/fig05_wp.png
+*Figure 1 — 六面板去噪分析——(a) 輸入訊號與真值；(b) 硬／軟閾值重建；(c) 殘差誤差 dB 圖與 $\max|\hat{d}_{hard} - \hat{d}_{soft}|$ 軌跡；(d) cD4 帶的係數層視圖（含 $\pm\lambda$ 參考線），硬閾值保留存活係數、軟閾值將其收縮；(e) 340 Hz 爆發的近距離對比；(f) 逐帶存活係數統計*
+
+*Figure 1 — Six-panel denoising analysis — (a) input and ground truth; (b) hard and soft reconstructions; (c) residual error in dB together with the $|\hat{d}_{hard} - \hat{d}_{soft}|$ trace; (d) the coefficient-level view of band cD4 with the $\pm\lambda$ reference lines, where hard keeps survivors and soft shrinks them; (e) close-up on the 340 Hz burst; (f) per-band survivor counts*
+
+![(a) 第三層小波包各節點的能量百分比（實測頻帶），疊加 DWT 的四個粗頻帶以顯示哪些節點被合併](assets/fig05_wp.png)
+
+*Figure 2 — (a) 第三層小波包各節點的能量百分比（實測頻帶），疊加 DWT 的四個粗頻帶以顯示哪些節點被合併；(b) 三組雙音案例的「最佳可達隔離度」——每一組都枚舉全部頻帶／節點後取最優，案例 C 中 WPD 改善 4162 倍（72.4 dB），對照案例 A 則完全沒有改善（1.0 倍）*
+
+*Figure 2 — (a) Energy percentages of the level-3 wavelet packets over their measured bands, with the DWT's four coarse bands overlaid to show which nodes get merged; (b) best-achievable isolation for three two-tone cases — every band and node is searched before choosing, so neither method is cherry-picked: WPD improves case C by 4162× (72.4 dB) and gains nothing at all in the control case A (1.0×)*
 
 ---
 
