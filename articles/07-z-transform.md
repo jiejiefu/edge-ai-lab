@@ -615,6 +615,10 @@ The next article enters statistical signal processing, introducing autocorrelati
 
 The complete executable script is `scripts/07_ztransform_demo.py`, producing `assets/fig07_polezero.png`, `assets/fig07_freqz.png` and `assets/fig07_impulse.png`. It prints, in order: both systems' zeros, poles, moduli, gains and stability verdicts; the Jury cross-check; the $h[0..12]$ sequences and absolute errors for both systems compared three ways across `lfilter`, long division and the residues; both state-space matrices with their eigenvalues and simulation errors; the three-step reconstruction of `butter(4, 20 Hz)` (prototype angles, pre-warped frequency, bilinear poles, $b$ and $a$) with itemised differences; the returned filter's gain at DC, its -3 dB and -6 dB frequencies, its attenuation at 200 Hz and its group delay; System 1's magnitude, phase, group delay and raw-phase jump count; and both impulse responses with their decay/growth factors, envelope ratios and analytic bounds. Changing `B1/A1`, `B2/A2`, `FS` or `ORDER/CUTOFF` reproduces the whole comparison.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[07_solutions.md 練習解答 →](../solutions/07_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/07_solutions.md)
+
 ## 建議練習 Exercises
 
 1. **把雙線性轉換推廣到任意原型，並解釋 Chebyshev 係數的來源。** 以 Chebyshev I 為例：其幅度平方響應為 $|H|^2 = 1/(1 + \varepsilon^2 C_N^2(\Omega/\Omega_c))$，其中 $T_N(x) = \cos(N\arccos x)$ 是 Chebyshev 多項式。取 $N = 4$、$\varepsilon = 0.1$（即 0.1 dB 通帶紋波），用多項式展開求出類比極點，再以本文的預畸變與雙線性轉換得到數位係數，並與 `scipy.signal.cheby1(4, 0.1, 20, fs=1000)` 比對。你應該會看到幾件事：(a) 極點**不再**等角分布於單位圓，而是沿著等橢圓分布——這就是 Chebyshev 濾波器「極點在通過橢圓上」的來源；(b) 分母係數比 Butterworth 大得多（紋波換取停帶衰減）；(c) 通帶內出現紋波而非平坦。最後量測其 -3 dB 點——**注意：Chebyshev 的 $f_c$ 定義為紋波界邊界而非 -3 dB 點**，這與 Butterworth 的約定不同，比較時必須先確認。

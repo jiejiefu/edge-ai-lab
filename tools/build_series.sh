@@ -5,22 +5,35 @@
 # new article is picked up automatically. The previous version enumerated
 # articles 01-06 by name and silently skipped 07-12.
 #
+# Both the articles and the exercise solutions are built. They go to separate
+# output directories, because their link depths differ: a solution page links up
+# into ../articles/ and sideways into ../solutions/, while an article page links
+# down into ../solutions/. Sharing one directory would break one of the two.
+#
 # The HTML output is self-contained: assets/ is copied next to the pages so the
 # <img> tags resolve, and tools/series.css replaces pandoc's 36em default
 # column, which is too narrow for these figures to stay legible.
 set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
-OUTPUT_HTML="$ROOT_DIR/build/html"
+OUTPUT_HTML="$ROOT_DIR/build/articles"
+OUTPUT_SOLUTIONS="$ROOT_DIR/build/solutions"
 OUTPUT_PDF="$ROOT_DIR/build/pdf"
 CSS_FILE="$ROOT_DIR/tools/series.css"
 
-# Stale pages from a renamed or deleted article are removed, but the directory
+# Stale pages from a renamed or deleted document are removed, but the directory
 # itself is left in place: a previous version did `rm -rf` up front, which meant
 # one bad pandoc invocation left the reader with an empty build directory and no
 # working pages at all. Removing *.html only is enough to catch renames.
-mkdir -p "$OUTPUT_HTML" "$OUTPUT_PDF"
-rm -f "$OUTPUT_HTML"/*.html
+mkdir -p "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS" "$OUTPUT_PDF"
+rm -f "$OUTPUT_HTML"/*.html "$OUTPUT_SOLUTIONS"/*.html
+
+# Images are referenced as assets/... from both articles/ and solutions/, so each
+# output directory needs its own copy of assets/ for the relative paths to resolve.
+for out in "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS"; do
+  cp -R "$ROOT_DIR/assets" "$out/assets"
+  cp "$CSS_FILE" "$out/series.css"
+done
 
 # Images are referenced from the articles as assets/fig*.png, so build/html/
 # needs its own copy of assets/ for the relative paths to resolve.
@@ -33,6 +46,11 @@ MD_FILES=()
 while IFS= read -r line; do
   MD_FILES+=("$line")
 done < <(find "$ROOT_DIR/articles" -maxdepth 1 -name '*.md' | sort)
+
+SOL_MD_FILES=()
+while IFS= read -r line; do
+  SOL_MD_FILES+=("$line")
+done < <(find "$ROOT_DIR/solutions" -maxdepth 1 -name '*.md' | sort)
 
 if [ ${#MD_FILES[@]} -eq 0 ]; then
   echo "No articles found in $ROOT_DIR/articles" >&2
@@ -67,6 +85,7 @@ fi
 echo "Building ${#MD_FILES[@]} article(s) into: $ROOT_DIR/build"
 
 built_html=0
+built_sol=0
 built_pdf=0
 for md_file in "${MD_FILES[@]}"; do
   base_name=$(basename "${md_file%.md}")
@@ -110,7 +129,66 @@ for md_file in "${MD_FILES[@]}"; do
   printf '\n'
 done
 
+# --------------------------------------------------------------------------
+# Series index
+#
+# Every article's nav bar links to ../README.md, so the index has to be built as
+# well or that link is the one dead link on every page. It lands at the top of
+# build/ so the relative path resolves from both build/articles/ and
+# build/solutions/ unchanged.
+# --------------------------------------------------------------------------
+if [ -f "$ROOT_DIR/README.md" ]; then
+  printf '  %-22s' "README (index)"
+  pandoc "$ROOT_DIR/README.md" -s --mathjax \
+    -f markdown-implicit_figures \
+    --css=series.css \
+    --resource-path="$ROOT_DIR/build:$ROOT_DIR:$ROOT_DIR/articles" \
+    -o "$ROOT_DIR/build/README.html"
+  printf ' html\n'
+  built_html=$((built_html + 1))
+fi
+
+# --------------------------------------------------------------------------
+# Exercise solutions
+# --------------------------------------------------------------------------
+if [ ${#SOL_MD_FILES[@]} -gt 0 ]; then
+  echo
+  echo "Building ${#SOL_MD_FILES[@]} solution document(s)"
+  built_sol=0
+  for md_file in "${SOL_MD_FILES[@]}"; do
+    base_name=$(basename "${md_file%.md}")
+    printf '  %-22s' "$base_name"
+    # resource-path needs solutions/ as well, since a solution page links both
+    # sideways to its neighbours and up into ../articles/.
+    pandoc "$md_file" -s --mathjax \
+      -f markdown-implicit_figures \
+      --css=series.css \
+      --resource-path="$OUTPUT_SOLUTIONS:$ROOT_DIR:$ROOT_DIR/solutions:$ROOT_DIR/articles" \
+      -o "$OUTPUT_SOLUTIONS/$base_name.html"
+    printf ' html'
+    built_sol=$((built_sol + 1))
+    if [ "$have_xelatex" -eq 0 ]; then
+      printf ' [no xelatex]'
+    elif pandoc "$md_file" -s "${PDF_OPTS[@]}" \
+           --resource-path="$ROOT_DIR:$ROOT_DIR/solutions:$ROOT_DIR/articles" \
+           -o "$OUTPUT_PDF/$base_name.pdf" 2>/dev/null; then
+      printf ' pdf'
+      built_pdf=$((built_pdf + 1))
+    else
+      printf ' [PDF FAILED]'
+    fi
+    printf '\n'
+  done
+fi
+
+# The markdown sources link to each other with .md extensions, which is right for
+# reading the repository but wrong in the output, where the built page is .html.
+# This pass fixes them in the generated HTML only.
 echo
-echo "Done. $built_html HTML, $built_pdf PDF"
-echo "- HTML: $OUTPUT_HTML/*.html"
-echo "- PDF:  $OUTPUT_PDF/*.pdf"
+python3 "$ROOT_DIR/tools/fix_links.py" "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS"
+
+echo
+echo "Done. $built_html article + $built_sol solution HTML, $built_pdf PDF"
+echo "- Articles:  $OUTPUT_HTML/*.html"
+echo "- Solutions: $OUTPUT_SOLUTIONS/*.html"
+echo "- PDF:       $OUTPUT_PDF/*.pdf"

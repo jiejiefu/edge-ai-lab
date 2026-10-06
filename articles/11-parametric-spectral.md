@@ -461,6 +461,10 @@ The next article introduces multirate signal processing — decimation, interpol
 
 All code from this article is consolidated in `scripts/11_parametric_spectral_demo.py`, which produces three figures: `assets/fig11_short_data.png`, `assets/fig11_ar_process.png` and `assets/fig11_order_selection.png`. `yule_walker()` and `burg()` are the only implementations of the two estimators, `_refl_to_ar()` is the mirror recursion they share, and `model_psd()` is the single place a PSD is computed — so the normalisation has exactly one source. The script prints, in order: the Levinson versus `solve_toeplitz` difference, the PSD integration check for all three true models, the resolution measured at each order, the fitted coefficients against truth, and the full criteria-and-held-out-error table for $p = 1..32$. Changing `NOISE_SHORT` shows the effect of SNR on AR resolution directly.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[11_solutions.md 練習解答 →](../solutions/11_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/11_solutions.md)
+
 ## 建議練習
 
 1. **掃描 SNR，找出 AR 解析度的臨界點。** 令 `NOISE_SHORT` 依序取 0.5、0.3、0.2、0.15、0.1、0.05，每次量測 Burg AR(20) 的谷底深度。你會找到一個臨界值：低於它時 10 Hz 的一對純音完全合併（谷底約 0 dB），高於它時谷底迅速加深。這把「AR 能分辨多近的頻率」從一句話變成一個可量測的 SNR 門檻，而且它與第二篇的雷利判準給出的 $2f_s/N$ 完全一致——因為 AR 模型的解析度上限仍然由記錄長度決定，參數化只是讓你更有效率地使用它。

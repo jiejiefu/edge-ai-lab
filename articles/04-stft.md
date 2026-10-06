@@ -399,6 +399,10 @@ python3.10 scripts/04_stft_demo.py
 
 The script prints every number quoted above: the grid dimensions and resolution of each panel, the measured inter-tone null depths, the ridge RMS errors, the ENBW, the scalloping loss and the peak side lobe of each window. It writes `assets/fig04_spectrogram.png` and `assets/fig04_window_compare.png`.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[04_solutions.md 練習解答 →](../solutions/04_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/04_solutions.md)
+
 ## 建議練習 Suggested Exercises
 
 1. **量測解析度不變量 Measuring the resolution invariant.** 修改 `WINDOW_LENGTHS`，加入 `nperseg = 64` 與 `nperseg = 1024`，重新執行並填答下表。注意 `nperseg = 1024` 時時間欄數會降到 5 欄以下，觀察 `shading='nearest'` 與 `shading='gouraud'` 的差別：後者會把這 5 欄畫成平滑漸層。驗證三件事：(1) $\Delta f$ 是否等於 $f_s / L$；(2) $\Delta t \Delta f$ 是否仍為 1.00；(3) 雙音之間的谷底深度是否隨窗長單調下降。解釋為什麼把記錄長度 $N$ 從 2048 加到 8192 **不會**改善 128 點窗的頻率解析度。

@@ -33,6 +33,10 @@ import numpy as np
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_DIR = os.path.join(REPO_ROOT, "assets")
 
+# Exercise-solution figures live in their own subdirectory so that a glob over
+# assets/*.png still means "the figures the articles reference" and nothing else.
+SOLUTION_DIR = os.path.join(ASSET_DIR, "solutions")
+
 # --------------------------------------------------------------------------
 # Colour palette
 # --------------------------------------------------------------------------
@@ -193,13 +197,25 @@ def single_sided_mag(x, fs=1.0):
 
 
 def psd_db(p, floor_db=-120.0):
-    """Power spectral density in dB, floored so log10 never sees zero."""
-    return 10.0 * np.log10(np.maximum(np.asarray(p, dtype=float), 1e-12))
+    """Power spectral density in dB, floored so log10 never sees zero.
+
+    ``floor_db`` is honoured: the clamp is ``10 ** (floor_db / 10)``, which is
+    what keeps the axis limit consistent with the requested floor. An earlier
+    version ignored the argument and hard-coded 1e-12, so passing ``floor_db=-200``
+    silently had no effect.
+    """
+    return 10.0 * np.log10(np.maximum(np.asarray(p, dtype=float),
+                                      10.0 ** (floor_db / 10.0)))
 
 
 def mag_db(mag, floor_db=-120.0):
-    """Magnitude spectrum in dB (20 log10), floored."""
-    return 20.0 * np.log10(np.maximum(np.asarray(mag, dtype=float), 1e-12))
+    """Magnitude spectrum in dB (20 log10), floored.
+
+    See ``psd_db`` for how ``floor_db`` is applied; here it is the amplitude
+    equivalent, ``10 ** (floor_db / 20)``.
+    """
+    return 20.0 * np.log10(np.maximum(np.asarray(mag, dtype=float),
+                                      10.0 ** (floor_db / 20.0)))
 
 
 def default_windows():
@@ -227,24 +243,46 @@ def ripple_peak_to_peak(f, gain_db, band):
 
 
 def transition_width(f, gain_db, level_db=-6.0):
-    """Transition width (Hz) measured between the two level crossings."""
-    below = gain_db <= level_db
-    if not below.any():
+    """Width (Hz) between the first and last crossing of ``level_db``.
+
+    Works for a low-pass (one crossing, so this degenerates to nothing useful —
+    use it for band-pass and band-stop, where the width is the distance between
+    the two edges) and for a band-pass, where it is the distance between the
+    rising and falling edges.
+
+    The previous version returned ``f1 - f0 + ...``, i.e. the length of the grid
+    interval containing the crossing plus a partial interval, which on a fine
+    grid collapses to the grid spacing and carries no information about the
+    filter. Each crossing is now interpolated properly and the width is the
+    span between the outermost two.
+    """
+    above = gain_db > level_db
+    if above.all() or not above.any():
         return np.nan
-    i = int(np.argmax(below))
-    if i == 0:
+
+    crossings = []
+    for i in np.flatnonzero(np.diff(above)):
+        f0, f1 = f[i], f[i + 1]
+        g0, g1 = gain_db[i], gain_db[i + 1]
+        if g1 == g0:                      # exactly on the level
+            crossings.append(f1)
+            continue
+        crossings.append(f0 + (level_db - g0) * (f1 - f0) / (g1 - g0))
+
+    if len(crossings) < 2:
         return np.nan
-    f0, f1 = f[i - 1], f[i]
-    g0, g1 = gain_db[i - 1], gain_db[i]
-    if g1 == g0:
-        return float(f1 - f0)
-    return float(f1 - f0 + (g0 - level_db) * (f1 - f0) / (g0 - g1))
+    return float(crossings[-1] - crossings[0])
 
 
-def save(fig, filename, *, close=True) -> str:
-    """Save a figure into the repository's assets/ directory."""
-    os.makedirs(ASSET_DIR, exist_ok=True)
-    path = os.path.join(ASSET_DIR, filename)
+def save(fig, filename, *, subdir=None, close=True) -> str:
+    """Save a figure into the repository's assets/ directory.
+
+    ``subdir="solutions"`` routes it to assets/solutions/ instead, which is what
+    the exercise-solution scripts use.
+    """
+    target = os.path.join(ASSET_DIR, subdir) if subdir else ASSET_DIR
+    os.makedirs(target, exist_ok=True)
+    path = os.path.join(target, filename)
     fig.savefig(path)
     if close:
         plt.close(fig)
@@ -254,3 +292,21 @@ def save(fig, filename, *, close=True) -> str:
 def banner(text: str) -> None:
     """Print a section banner matching the figure-generation flow."""
     print(f"\n{'=' * 68}\n{text}\n{'=' * 68}")
+
+
+def exercise(n: int, title: str) -> None:
+    """Banner for one exercise solution, so a run reads as a numbered set."""
+    print(f"\n{'-' * 68}\nExercise {n}: {title}\n{'-' * 68}")
+
+
+def table(rows, headers) -> None:
+    """Print a fixed-width table. Used so a solution's stdout matches the
+    numbers quoted in its markdown, rather than the two drifting apart."""
+    rows = [tuple(str(c) for c in r) for r in rows]
+    widths = [max(len(str(h)), *(len(r[i]) for r in rows)) if rows else len(str(h))
+              for i, h in enumerate(headers)]
+    line = "  ".join(f"{h:<{w}}" for h, w in zip(headers, widths))
+    print(line)
+    print("  ".join("-" * w for w in widths))
+    for r in rows:
+        print("  ".join(f"{c:<{w}}" for c, w in zip(r, widths)))

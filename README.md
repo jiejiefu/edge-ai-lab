@@ -21,12 +21,25 @@ A paper-style signal processing series, bilingual (Chinese primary, English seco
 | 11 | [11-parametric-spectral.md](articles/11-parametric-spectral.md) | 參數化譜估計 Parametric Spectral Estimation | fig11_short_data, fig11_ar_process, fig11_order_selection |
 | 12 | [12-multirate.md](articles/12-multirate.md) | 多速率訊號處理 Multirate Signal Processing | fig12_decimation, fig12_rate_conversion, fig12_filterbank |
 
+## 練習解答 Exercise Solutions
+
+每篇的三道練習都有完整解答，附可執行的程式碼與 37 張量測圖：
+
+Every article's three exercises have full worked solutions, with runnable code
+and 37 measured figures. See [solutions/README.md](solutions/README.md).
+
+```bash
+for f in solutions/[01]*.py; do python3.10 "$f"; done
+```
+
 ## 目錄結構 Directory Structure
 
 ```
 signal-processing/
 ├── articles/          # 12 articles: 01-intro.md → 12-multirate.md
-├── assets/            # 30 generated PNG figures
+├── assets/            # 30 article PNG figures
+│   └── solutions/     # 37 exercise-solution figures
+├── solutions/         # 12 solution documents (NN_solutions.md) + their scripts
 ├── scripts/
 │   ├── theme.py       # shared visual theme + DSP helpers (imported by all demos)
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
@@ -53,6 +66,7 @@ python3.10 scripts/01_intro_demo.py
 python3.10 scripts/12_multirate_demo.py
 
 # 構建 HTML/PDF（需 pandoc + xelatex + CJK 字型）Build HTML/PDF
+# Builds the 12 articles, the 12 solution documents and the series index.
 bash tools/build_series.sh
 ```
 

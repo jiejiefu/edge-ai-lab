@@ -679,6 +679,10 @@ python3.10 scripts/05_wavelets_demo.py
 
 The script prints every number quoted above: both $\hat{\sigma}$ estimates, the per-band survivor counts and percentages, the full hard/soft metric table including the bias/noise decomposition, the explicit failure case with `max|hard - soft| = 0.0`, the measured level-3 packet and DWT bands, the normalised energy percentages, and all three separation cases with the band each method selected. It writes `assets/fig05_denoising.png` and `assets/fig05_wp.png`.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[05_solutions.md 練習解答 →](../solutions/05_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/05_solutions.md)
+
 ## 建議練習 Suggested Exercises
 
 1. **親手重現那個「什麼都沒發生」的實驗 Reproducing the empty experiment.** 先跑一次舊版寫法（用 `coeffs[-1]` 估 $\sigma$），並把測試訊號換回單一穩態正弦：`clean = np.sin(2 * np.pi * 5 * t)`，其餘參數不變。印出 `np.max(np.abs(hard - soft))`。確認結果**精確為 0.0**，並解釋為何：(1) 兩個估計式給出的 $\lambda$（1.1343 與 1.2099）都超過 $\max|cD1| = 0.6149$；(2) 這個「刪光細節帶」的行為其實**是正確的**，因為該訊號的細節帶本來就沒有訊號；(3) 因此這個實驗的缺陷不在程式，而在**訊號設計與問題不相容**。接著逐步把噪聲標準差從 0.30 降到 0.05，觀察存活係數數量與 NSNR 如何變化，找出「細節帶開始有訊號」的臨界點。

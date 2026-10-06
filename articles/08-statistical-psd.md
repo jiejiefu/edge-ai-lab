@@ -524,6 +524,10 @@ The next article returns to filter design, systematically introducing FIR design
 
 The complete executable script is `scripts/08_statistical_psd_demo.py`, producing `assets/fig08_psd_comparison.png`, `assets/fig08_colored_noise.png` and `assets/fig08_sinewave_psd.png`. It prints, in order: the unit convention and the two analytic references with their integration check; the $K$ and dB ripple of the three estimators at matched resolution; the table of relative standard deviations over 200 realisations against $1/\sqrt{K}$; the multitaper's orthonormality, eigenvalues, bandwidth and measured fluctuation; the consistency check at three `nperseg` values; the probe tone's scalloping loss, ENBW, single-bin reading and integrated power; the AR(1) PSD and ACF against the closed form and theory; the two tone peaks and the noise floor; the coherence values; and the invocation count of `bartlett_psd`. Changing `N_REALISATIONS`, `NW`, `K_TAPERS`, `NP_A` or `AR_A` reproduces the whole comparison.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[08_solutions.md 練習解答 →](../solutions/08_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/08_solutions.md)
+
 ## 建議練習 Exercises
 
 1. **找出週期圖不一致性的「轉折點」。** 本文用 200 次實現量到 $K=1$ 時相對起伏恆為 1。但這對**非高斯**過程不成立：對均勻分布的獨立樣本，$\hat{S}$ 的 $\chi^2_2$ 假設失效，方差會不同。(a) 產生 $10^4$ 個樣本的三種記錄（高斯、均勻 $U(-1,1)$、拉普拉斯），用 `nperseg = 256` 的週期圖量出相對標準差，比較三者的差異；(b) 對均勻資料改用「刪除一個樣本後再取 DFT」的 DC-修正版本（`scaling='spectrum'` 配合手動正規化），看起伏是否改變，並說明為什麼高階統計量會影響單一 bin 的方差；(c) 把 $N$ 由 256 增加到 65536，重複 (a)——你應該會確認**高斯情形下起伏不變**（這是不一致性的定義），而**非高斯情形下的偏差會隨 $N$ 趨於某個非零極限**，因為估計量的偏差不隨資料量消失。

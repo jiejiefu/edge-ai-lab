@@ -7,12 +7,18 @@ primary, English secondary). Each article is paired with a numbered Python demo
 script that generates its figures and prints every measurement the article
 quotes.
 
+Every article's three exercises also have a worked solution: `solutions/NN_solutions.md`
+with `solutions/NN_solutions_demo.py`, which prints the numbers the solution
+quotes and writes to `assets/solutions/`.
+
 ## Directory Structure
 
 ```
 signal-processing/
 ├── articles/          # 12 articles: 01-intro.md → 12-multirate.md
-├── assets/            # 30 generated PNG figures
+├── assets/            # 30 article PNG figures
+│   └── solutions/     # 37 exercise-solution figures
+├── solutions/         # 12 solution documents + their scripts, README.md
 ├── scripts/
 │   ├── theme.py       # shared visual theme + DSP helpers
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
@@ -48,7 +54,9 @@ signal-processing/
   Results → Discussion → Conclusion → Appendix (exercises, then
   `## 參考文獻 References`)
 - **Exercises**: a flat list, items 1–3 Chinese then 4–6 as English versions of
-  the same three
+  the same three. Every article links to its solutions file just above the list.
+- **Solutions**: same bilingual rule. Per exercise: 做法 / 量測結果 / 為什麼 /
+  陷阱, then the English Method / Measured results / Why / Pitfalls.
 - **Formulas**: LaTeX in `$$…$$` on its own lines, never inline mid-sentence
 - **Figures**: English labels (DSP convention); captions bilingual
 - **Code**: Python with NumPy, SciPy, Matplotlib, PyWavelets
@@ -86,7 +94,10 @@ pip install -r requirements.txt
 # archived files in scripts/experiments/ are skipped.
 for f in scripts/[01]*.py; do python3.10 "$f"; done
 
-# Build HTML for all 12 articles
+# Exercise-solution figures (separate from the article figures)
+for f in solutions/[01]*.py; do python3.10 "$f"; done
+
+# Build HTML for the 12 articles, the 12 solution documents and the index
 bash tools/build_series.sh
 ```
 
@@ -142,6 +153,20 @@ quoted numbers that the code contradicted.
 - `06c293d` original scaffolding (6-article series)
 - `a1649b6` baseline snapshot of the pre-rewrite 12-article state
 - later commits: the full rewrite
+
+## The solutions were themselves an audit
+
+Writing the solutions surfaced a defect in 11 of the 36 exercises: a stated
+prediction that measurement contradicts. The solutions report the measured value
+and say so rather than quietly reproducing the article's number. Two more
+surfaced real bugs in code, both now fixed:
+
+- `theme.transition_width()` returned the grid step instead of the interpolated
+  crossing, so it reported a width of order one frequency step
+- `theme.psd_db()` / `theme.mag_db()` accepted a `floor_db` argument and
+  silently ignored it, hard-coding `1e-12`
+
+`solutions/README.md` lists the notable cases.
 
 ## Known Limitations
 

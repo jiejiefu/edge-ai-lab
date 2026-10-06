@@ -492,6 +492,10 @@ The next article introduces parametric spectral estimation — AR, MA and ARMA m
 
 All code from this article is consolidated in `scripts/10_adaptive_filtering_demo.py`, which produces three figures: `assets/fig10_convergence.png`, `assets/fig10_coefficients.png` and `assets/fig10_stepsize.png`. It prints, in order: the eigenvalues of the input autocorrelation matrix and the condition number, both stability limits, the settling sample and final error of all three algorithms, the max/median ratio of the unaveraged $e[n]^2$, and the full 11-point step-size sweep. Changing `A_POLE` shows the effect of $\kappa$ directly: setting it to 0 returns to the white-noise case and the LMS/RLS gap disappears with it.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[10_solutions.md 練習解答 →](../solutions/10_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/10_solutions.md)
+
 ## 建議練習
 
 1. **把 $\kappa$ 掃描一遍，畫出「收斂樣本數對 $\kappa$」的曲線。** 令 `A_POLE` 依序取 0.0, 0.3, 0.5, 0.7, 0.8, 0.9，每個值都量測 LMS、NLMS、RLS 的收斂樣本（門檻 $\|\mathbf{w}-\mathbf{w}^\ast\|_2 < 10^{-2}$）。你會看到 LMS 的收斂樣本數隨 $\kappa$ **近似線性**增長（$\kappa$ 從 1.17 增到約 361 時，收斂樣本從約 10 增到數百），而 RLS 幾乎不變——這就是「RLS 把 $\mathbf{R}$ 正規化掉」的實證。同時注意 `MU_BOUND = 2/lambda_max` 隨 $\kappa$ 下降：$A_POLE = 0.9$ 時 LMS 的可用 $\mu$ 會小到不可用，這時只有 NLMS 與 RLS 是可行的選擇。

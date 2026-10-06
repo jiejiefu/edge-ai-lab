@@ -524,6 +524,10 @@ This article turns multirate processing from a set of formulas and operations in
 
 All code from this article is consolidated in `scripts/12_multirate_demo.py`, which produces three figures: `assets/fig12_decimation.png`, `assets/fig12_rate_conversion.png` and `assets/fig12_filterbank.png`. `freq_response_at()` and `tone_amplitude()` are the **only implementations of amplitude measurement** (so every number is measured with the same ruler), `alias_fold()` is the single source of the phasor fold, `periodic_mag()` draws a decimated spectrum across the shared frequency axis, and `pr_filter_bank()` is the only filter-bank implementation. The script prints, in order: the two cutoff formulas side by side, the point-by-point anti-alias filter response, the fold and phasor analysis for naive and proper decimation, the amplitude table for rational conversion, the power bookkeeping of zero-stuffing and the interpolation kernel, the composite filter design with its **0.000e+00 point-by-point verification**, and finally the bank's delay, gain, MSE and ulp count. Adding a higher-frequency entry to `COMPONENTS` makes the anti-alias filter visibly do work; setting `UP` to 1 verifies the claim in Exercise 2 that the old formula is correct only when $L=1$.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[12_solutions.md 練習解答 →](../solutions/12_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/12_solutions.md)
+
 ## 建議練習
 
 1. **掃描降取樣倍數 $M$，驗證相量預測的正負號。** 令 $M$ 依序取 2、3、4、5、6，每次量測直接降取樣後 50 Hz 的振幅，並與腳本用 `alias_fold()` 算出的解析值比較。餘數 $r = f - \mathrm{round}(f/f_s')f_s'$ 的符號會隨 $M$ 跳動，而實測值緊緊跟上：

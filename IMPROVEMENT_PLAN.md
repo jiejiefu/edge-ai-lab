@@ -72,6 +72,54 @@ addressed.
 
 ---
 
+## Exercise solutions (added after the rewrite)
+
+Every one of the 36 exercises now has a worked solution in `solutions/`, with a
+runnable script that prints every number the solution quotes and writes a figure
+to `assets/solutions/`. The solutions are bilingual on the same convention as the
+articles, and each exercise is structured as 做法 / 量測結果 / 為什麼 / 陷阱
+followed by the English Method / Measured results / Why / Pitfalls.
+
+**Writing them was itself an audit.** Eleven of the 36 exercises stated a numeric
+prediction that measurement contradicts, and two more contained a factual error.
+In every case the solution reports what was measured and says so explicitly.
+
+| Article / exercise | The exercise predicted | Measured |
+|---|---|---|
+| 01 / 3 | $e^{j0.9n}u[n]$ has an ROC containing the unit circle | $\lvert z\rvert < 1$ **excludes** it, so that sequence has no DTFT either. The article's own body text had this right; the exercise contradicted the body and has been corrected. |
+| 02 / 2 | a 0.3 Hz pair needs $N = 65536$ to separate | it separates at $N = 16384$ (16.4 s, −29.3 dB); 65536 is 4x more observation than needed |
+| 03 / 1 | rolling the coefficients restores linear phase | a circular roll does not. A pure causal delay does (+1 sample → 128.999 samples, p-p 0.0298) |
+| 03 / 3 | at $N = 512$ with a 257-tap kernel the error spreads across the record | the tail wraps exactly once and the error still sits in samples 0–255. Every sample is wrong only once $N < M-1$ |
+| 04 / 3 | amplitude ripple appears at *high* overlap | for a Hann window it appears at *low* overlap; $R \ge 0.75$ is exactly flat, and the safe set is not monotone in $R$ |
+| 05 / 2 | the MSE-optimal $\lambda/\sigma$ is "clearly below 1" | 3.131 (hard), 1.707 (soft) |
+| 05 / 3 | `get_level(3, 'greedy')` selects the best tree | pywt 1.8 accepts only `natural` and `freq`; the best basis is hand-implemented |
+| 06 / 2 | the detector finds 13 of 13 beats with the ectopic one | 12 of 13; the ectopic beat is lost to the expanding threshold |
+| 07 / 1 | the Chebyshev denominator is "much larger" than Butterworth's | 4.9 % larger, and the stopband is 1.40 dB *worse* at the same 20 Hz label |
+| 10 / 2 | $\mathrm{trace}(\lvert P - P^{\mathsf{T}}\rvert)$ measures the symmetry loss | identically zero, because `trace` takes the diagonal of a skew-symmetric matrix |
+| 10 / 3 | raising $\sigma_v$ 100x offsets the two dB curves by $20\log_{10}100$ | $20\log_{10}100 = 40$ dB, and misadjustment is a ratio so the correct prediction is 0 dB; measured −0.04 to +0.34 dB |
+| 11 / 1 | the AR SNR threshold "agrees exactly" with the $2f_s/N$ Rayleigh criterion | it resolves 3.68x finer. Rayleigh predicts the $1/N$ scaling, not the constant |
+| 11 / 3 | at $p = 60$ on $N = 64$, $\lvert k_m\rvert$ approaches 1 and the guard refuses | $\max\lvert k_m\rvert$ saturates at 0.888 and is identical for every $p$ from 32 to 63 |
+| 12 / 1 | the reachable 50 Hz amplitude range is $[1.3, 1.7]$ | 1.7 is impossible; the triangle inequality caps the phasor sum at 1.5. Measured [0.5067, 1.5083] against the analytic [0.5, 1.5] |
+
+Two further items were reported rather than silently fixed, because the fix
+belongs in the article rather than in a solution: article 09's exercise 2 asks
+for a $\beta$ at which two stopband figures coincide, and no such $\beta$ exists;
+article 06's exercise 3 needs `wfdb`, which is not installed, so its solution runs
+a labelled synthetic stand-in and marks the real-record path untested.
+
+## Build
+
+`build_series.sh` now builds three things into `build/`: `articles/` (12 pages),
+`solutions/` (13 pages including the index), and `pdf/`. They are separate
+directories because their link depths differ — a solution page links sideways to
+its neighbours and up into the articles, an article links down into its solution.
+
+`tools/fix_links.py` rewrites the intra-series `.md` links to `.html` in the
+generated pages only, so the sources stay navigable on GitHub while the build
+resolves. A link is rewritten only when its target was actually built, so a
+genuinely missing page still shows up as broken rather than being repointed at
+nothing.
+
 ## Verified current state
 
 Re-run these rather than trusting the numbers above.
@@ -86,7 +134,12 @@ Re-run these rather than trusting the numbers above.
 | Figures present but unreferenced | none |
 | Dangling internal links | none |
 | Navigation chain | 01→12 unbroken |
-| Figures | 30, all regenerated |
+| Article figures | 30, all regenerated |
+| Solution figures | 37, all regenerated and all referenced |
+| Solution documents | 12 markdown + 12 scripts, all run clean |
+| Bilingual sections in solutions | every exercise balanced zh/en |
+| Dangling `.md` links | none, articles or solutions |
+| Internal `.md` links rewritten at build | 153 |
 
 ---
 

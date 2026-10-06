@@ -528,6 +528,10 @@ The series began with the Fourier transform, progressed through convolution filt
 
 The complete executable script is `scripts/06_end_to_end_demo.py`, producing `assets/fig06_pipeline.png` and **`pipeline_report.json`, written to the repository root via `theme.REPO_ROOT` and therefore independent of the CWD**. It prints, in order: the full `CONFIG`; beat generation with the true HRV statistics; the noise budget with both SNR definitions; the cascade's -3 dB and -40 dB edges and transition widths; the group delay at three frequencies; the delay compensation and the SNR after each stage; the wavelet $\hat{\sigma}$, threshold and energy removed; the STFT resolution, ENBW and QRS-band power fraction; the detector's candidate/group/beat counts with its error and margin; the RR statistics and heart rate; and finally the JSON path and the SHA-256 digest. Changing any parameter in `CONFIG` reproduces the whole comparison.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[06_solutions.md 練習解答 →](../solutions/06_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/06_solutions.md)
+
 ## 建議練習 Exercises
 
 1. **把去噪收益做到有意義，並證明門檻是瓶頸所在。** 把通用門檻 $\lambda = \hat{\sigma}\sqrt{2\ln N}$ 換成三種替代方案：(a) 僅在 level 4–6 的高頻層施加門檻，低頻層原樣保留；(b) 以 SURE 最小化風險決定 $\lambda$；(c) 以本文量到的 $\hat{\sigma}$ 為基礎，把 $\lambda$ 乘上 0.5 / 1 / 2 三個係數掃描。對每種設定記錄 SNR 改善與 R 峰幅度損失，然後畫出「SNR 改善」對「R 峰損失」的散點圖。先檢查本文通用門檻所在的那一點（+0.73 dB / -0.58 dB）是否落在**被 (a) 支配**的位置：若高頻層門檻能在 R 峰損失不變的前提下給出明顯更大的 SNR 改善，該點就被支配。（若 (a) 反而更差，通常表示 level 4 仍落在 QRS 能量帶內，應把分界上移到 level 5。）這個實驗說明「小波去噪」不是一個方法，而是門檻策略的選擇。

@@ -491,6 +491,10 @@ The next article introduces adaptive filters — LMS and RLS — for signals who
 
 All code from this article is consolidated in `scripts/09_fir_design_demo.py`, which produces three figures: `assets/fig09_window_method.png`, `assets/fig09_pm_vs_window.png` and `assets/fig09_impulse.png`. Inside the script, `measure()` is the single source of every table value, `fir_type()` does the classification, and `ideal_lowpass()` / `windowed_lowpass()` build real designs of all four types. Changing `CUTOFF`, `TRANSITION` or `NTAPS` re-measures the whole comparison.
 
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[09_solutions.md 練習解答 →](../solutions/09_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/09_solutions.md)
+
 ## 建議練習
 
 1. **量測「達到同一阻帶衰減所需的抽頭數」，並找出窗函數法曲線的平台位置。** 沿用腳本的 `_atten()` 迴圈，把目標從 -60 dB 改為 -40、-50、-70、-80 dB，對四種窗與 Parks-McClellan 各掃描一次。預期結果是：每條窗函數曲線都會在接近其**遠端地板**處出現水平平台（海明約在 -67 dB、漢寧約在 -116 dB、布萊克曼約在 -125 dB），因為在那個區間內增加抽頭只會讓過渡帶變窄，而規格邊緣仍舊太靠近斜坡。把目標設在平台之上時，抽頭數會呈現階躍式下降——這解釋了為什麼「多加 40 個抽頭完全沒有改善」是窗函數法常見的挫折。Parks-McClellan 的曲線則沒有平台，因為 minimax 解在整個阻帶上是等漣波的。
