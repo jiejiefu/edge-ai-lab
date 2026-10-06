@@ -8,7 +8,7 @@ A paper-style signal processing series, bilingual (Chinese primary, English seco
 
 | # | 檔案 File | 主題 Topic | 圖表 Figures |
 |---|-----------|-----------|--------------|
-| 01 | [01-intro.md](articles/01-intro.md) | 訊號處理入門 Intro to Signal Processing | fig01_intro_overview, fig01_windowing |
+| 01 | [01-intro.md](articles/01-intro.md) | 訊號處理入門 Intro to Signal Processing | fig01_sampling_aliasing, fig01_reconstruction, fig01_windowing |
 | 02 | [02-fft.md](articles/02-fft.md) | 頻域分析與傅立葉變換 FFT & Frequency Domain | fig02_window_comparison, fig02_zero_padding, fig02_resolution |
 | 03 | [03-convolution.md](articles/03-convolution.md) | 濾波與卷積 Filtering & Convolution | fig03_convolution |
 | 04 | [04-stft.md](articles/04-stft.md) | 時頻分析與 STFT Time-Frequency Analysis | fig04_spectrogram, fig04_window_compare |
@@ -27,9 +27,12 @@ A paper-style signal processing series, bilingual (Chinese primary, English seco
 signal-processing/
 ├── articles/          # 12 articles: 01-intro.md → 12-multirate.md
 ├── assets/            # 30 generated PNG figures
-├── scripts/           # 12 figure generation scripts (Python)
+├── scripts/
+│   ├── theme.py       # shared visual theme + DSP helpers (imported by all demos)
+│   ├── 01_intro_demo.py … 12_multirate_demo.py
+│   └── experiments/   # archived standalone scripts and media, not part of the series
 ├── templates/         # markdown-article-template.md
-├── tools/             # build_series.sh (Pandoc HTML/PDF build)
+├── tools/             # build_series.sh (Pandoc HTML/PDF build, all 12 articles)
 ├── requirements.txt   # Python dependencies
 ├── README.md          # This file
 └── CLAUDE.md          # Project context & status tracker
@@ -41,19 +44,40 @@ signal-processing/
 # 安裝依賴 Install dependencies
 pip install -r requirements.txt
 
-# 生成所有圖表 Generate all figures (python3.10 recommended)
-for f in scripts/*_demo.py; do python3.10 "$f"; done
+# 生成所有圖表 Generate all figures
+# The glob is anchored to the numbered scripts so archived experiments are skipped.
+for f in scripts/[01]*.py; do python3.10 "$f"; done
 
 # 或單獨執行 Run individual scripts
 python3.10 scripts/01_intro_demo.py
 python3.10 scripts/12_multirate_demo.py
 
-# 構建 HTML/PDF（需 pandoc + xelatex）Build HTML/PDF
+# 構建 HTML/PDF（需 pandoc + xelatex + CJK 字型）Build HTML/PDF
 bash tools/build_series.sh
 ```
+
+Every script prints the measurements that the corresponding article quotes, so
+article text can be checked against regenerated output. Each script also writes
+to `assets/` resolved from its own location, so it works from any directory.
+
+## 視覺樣式 Visual Style
+
+All figures share one theme, defined in `scripts/theme.py`:
+
+- One typography scale, grid weight and savefig policy
+- Semantic colours that mean the same thing in every article — green is always a
+  known ground truth, red is always an error or a spurious feature, blue is
+  always the measured data
+- A single perceptual colormap for all 2-D magnitude data, so colour carries the
+  same intuition from one figure to the next
+- `single_sided_mag()`, the one amplitude-spectrum convention used by every
+  script, which makes magnitudes comparable across articles
+
+Figure labels are in English throughout, following DSP convention; article text
+and captions are bilingual.
 
 ## 技術棧 Tech Stack
 
 - **Python 3.10+** with NumPy, SciPy, Matplotlib, PyWavelets
-- **Pandoc** (optional, for HTML/PDF export)
-- **XeLaTeX** (optional, for PDF with CJK support)
+- **Pandoc** (optional, for HTML export)
+- **XeLaTeX** with a CJK font (optional, for PDF export)

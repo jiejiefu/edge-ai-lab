@@ -1,47 +1,86 @@
 {
   "pipeline_summary": {
-    "task": "ECG Signal Analysis Pipeline",
-    "date": "2026-05-16T08:14:57.172414",
+    "task": "ECG signal analysis pipeline (synthetic, MIT-BIH rate)",
     "config": {
       "fs": 360.0,
       "duration": 10.0,
+      "hr_nominal_bpm": 72.0,
       "cutoff_low": 0.5,
       "cutoff_high": 45.0,
+      "order": 4,
       "wavelet": "db6",
       "level": 6,
       "threshold_mode": "soft",
-      "stft_window": 128,
-      "stft_overlap": 64
+      "stft_window": 48,
+      "stft_overlap": 24,
+      "peak_fraction": 0.35,
+      "refractory_s": 0.25
     }
   },
   "stages": [
     {
-      "stage": "data_loading",
+      "stage": "data_generation",
       "samples": 3600,
-      "sampling_rate_hz": 360.0
+      "sampling_rate_hz": 360.0,
+      "beats_ground_truth": 12
     },
     {
-      "stage": "preprocessing",
+      "stage": "band_pass",
+      "order": 4,
       "highpass_cutoff_hz": 0.5,
-      "lowpass_cutoff_hz": 45.0
+      "lowpass_cutoff_hz": 45.0,
+      "group_delay_samples_at_15hz": 4,
+      "bandwidth_3db_hz": 44.484,
+      "bandwidth_40db_hz": 105.146
     },
     {
       "stage": "wavelet_denoising",
       "wavelet": "db6",
-      "level": 6
+      "level": 6,
+      "threshold_mode": "soft",
+      "noise_sigma": 0.009707,
+      "threshold": 0.039282,
+      "coefficients_thresholded": 2351
     },
     {
       "stage": "stft_analysis",
-      "window_length": 128
+      "window": "hann",
+      "nperseg": 48,
+      "noverlap": 24,
+      "df_hz": 7.5,
+      "frame_advance_ms": 66.67,
+      "enbw_hz": 11.25
     },
     {
-      "stage": "heart_rate_estimation",
-      "num_peaks_detected": 11,
-      "mean_hr_bpm": 72.0
+      "stage": "r_peak_detection",
+      "envelope_ms": 61.111111111111114,
+      "peak_fraction": 0.35,
+      "refractory_ms": 250.0,
+      "beats_detected": 12,
+      "max_detection_error_samples": 5
     }
   ],
   "results": {
-    "estimated_heart_rate_bpm": 72.0,
-    "num_beats_detected": 11
-  }
+    "snr_input_db": -5.296,
+    "snr_after_bandpass_db": 1.825,
+    "snr_after_denoising_db": 2.551,
+    "heart_rate_bpm": 71.566,
+    "heart_rate_ground_truth_bpm": 71.395,
+    "num_beats_detected": 12,
+    "num_beats_ground_truth": 12,
+    "rr_ms": {
+      "mean": 838.384,
+      "sdnn": 26.318,
+      "rmssd": 33.896,
+      "pnn50_percent": 10.0,
+      "min": 797.222,
+      "max": 888.889
+    },
+    "r_peak_amplitude_dn": 0.78894
+  },
+  "run_metadata": {
+    "run_timestamp": null,
+    "note": "Excluded from results_digest on purpose: the wall-clock stamp is the only non-deterministic field. Set SP_PIPELINE_RUN_STAMP to record one."
+  },
+  "results_digest": "cec80ce3a7075e35564a297195da9ec3abdb00f5b2cbaac40a3e5f53cb440858"
 }

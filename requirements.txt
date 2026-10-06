@@ -1,6 +1,20 @@
+# Signal Processing Series — runtime dependencies
+#
+# Floors are set at the version where each API the series actually uses
+# became available, verified against the scripts:
+#
+#   matplotlib >= 3.9   the figures use constrained_layout and the modern
+#                       keyword spellings; 3.8 and earlier behave differently
+#   scipy >= 1.9        remez/firwin/freqz gained the `fs=` keyword in 1.9,
+#                       which articles 09 and 12 depend on
+#   scipy.signal.stft still accepts `noverlap=` as used in article 04
+#   pywavelets >= 1.3   wavedec/waverec/threshold/WaveletPacket
+#   numpy >= 1.21       2.x is what the figures are generated against
+
 numpy>=1.21
-scipy>=1.7
-matplotlib>=3.4
-pywavelets>=1.3
-pandas>=1.3
-pyyaml>=5.4
+scipy>=1.9
+matplotlib>=3.9
+PyWavelets>=1.3
+
+# Optional, only needed for one exercise in article 06:
+#   pip install wfdb   # reading the real MIT-BIH record

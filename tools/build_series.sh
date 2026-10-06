@@ -1,38 +1,84 @@
 #!/usr/bin/env bash
+# Build every article in the series to HTML and PDF with Pandoc.
+#
+# The article list is discovered from articles/*.md rather than hardcoded, so a
+# new article is picked up automatically. The previous version enumerated
+# articles 01-06 by name and silently skipped 07-12.
 set -euo pipefail
 
-# Build the six-series in HTML and PDF using Pandoc (if available)
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
 OUTPUT_HTML="$ROOT_DIR/build/html"
 OUTPUT_PDF="$ROOT_DIR/build/pdf"
 mkdir -p "$OUTPUT_HTML" "$OUTPUT_PDF"
 
-MD_FILES=(
-  "$ROOT_DIR/articles/01-intro.md"
-  "$ROOT_DIR/articles/02-fft.md"
-  "$ROOT_DIR/articles/03-convolution.md"
-  "$ROOT_DIR/articles/04-stft.md"
-  "$ROOT_DIR/articles/05-wavelets.md"
-  "$ROOT_DIR/articles/06-end-to-end.md"
+# Sorted, so the build order matches the series order. A while-read loop rather
+# than `mapfile`, which is a bash 4 builtin and unavailable on macOS's bash 3.2.
+MD_FILES=()
+while IFS= read -r line; do
+  MD_FILES+=("$line")
+done < <(find "$ROOT_DIR/articles" -maxdepth 1 -name '*.md' | sort)
+
+if [ ${#MD_FILES[@]} -eq 0 ]; then
+  echo "No articles found in $ROOT_DIR/articles" >&2
+  exit 1
+fi
+
+if ! command -v pandoc >/dev/null 2>&1; then
+  echo "[WARN] pandoc not found. Install pandoc to build HTML/PDF."
+  echo "       Articles to build: ${#MD_FILES[@]}"
+  exit 0
+fi
+
+# A CJK font is required for the Chinese body text; without these XeLaTeX falls
+# back to a font with no Han glyphs and the PDF comes out as boxes.
+PDF_OPTS=(
+  --pdf-engine=xelatex
+  --pdf-engine-opt="-mainfont='Noto Serif CJK TC'"
+  --pdf-engine-opt="-CJKmainfont='Noto Serif CJK TC'"
+  --pdf-engine-opt="-V geometry:margin=2.2cm"
 )
-BASE_NAMES=(01-intro 02-fft 03-convolution 04-stft 05-wavelets 06-end-to-end)
 
-echo "Starting series build (HTML & PDF) in: $ROOT_DIR"
+# XeLaTeX is a separate install from pandoc. Detect it up front so a missing
+# engine is reported once, rather than as twelve identical failures.
+have_xelatex=1
+command -v xelatex >/dev/null 2>&1 || have_xelatex=0
+if [ "$have_xelatex" -eq 0 ]; then
+  echo "[WARN] xelatex not found. Building HTML only."
+  echo "       Install MacTeX (https://tug.org/mactex/) for PDF output."
+  echo
+fi
 
-for idx in "${!MD_FILES[@]}"; do
-  md_file="${MD_FILES[$idx]}"
-  base_name="${BASE_NAMES[$idx]}"
+echo "Building ${#MD_FILES[@]} article(s) into: $ROOT_DIR/build"
+
+built_html=0
+built_pdf=0
+for md_file in "${MD_FILES[@]}"; do
+  base_name=$(basename "${md_file%.md}")
   html_out="$OUTPUT_HTML/$base_name.html"
   pdf_out="$OUTPUT_PDF/$base_name.pdf"
-  echo "- Rendering $md_file -> $html_out | $pdf_out"
-  if command -v pandoc >/dev/null 2>&1; then
-    pandoc "$md_file" -s -o "$html_out" --mathjax
-    pandoc "$md_file" -s --pdf-engine=xelatex -o "$pdf_out"
+
+  printf '  %-22s' "$base_name"
+
+  pandoc "$md_file" -s --mathjax -o "$html_out"
+  printf ' html'
+  built_html=$((built_html + 1))
+
+  # The figures are referenced as assets/... from within articles/, so the
+  # resource path has to include the repository root as well.
+  if [ "$have_xelatex" -eq 0 ]; then
+    printf ' [no xelatex]'
+  elif pandoc "$md_file" -s "${PDF_OPTS[@]}" \
+         --resource-path="$ROOT_DIR:$ROOT_DIR/articles" \
+         -o "$pdf_out"; then
+    printf ' pdf'
+    built_pdf=$((built_pdf + 1))
   else
-    echo "  [WARN] pandoc not found. Skipping HTML/PDF generation for $md_file."
+    printf ' [PDF FAILED]'
   fi
+  printf '\n'
 done
 
-echo "Series build completed. Outputs (if Pandoc present):"
+echo
+echo "Done. $built_html HTML, $built_pdf PDF"
 echo "- HTML: $OUTPUT_HTML/*.html"
 echo "- PDF:  $OUTPUT_PDF/*.pdf"
