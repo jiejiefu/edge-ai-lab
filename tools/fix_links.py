@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rewrite intra-series .md links to .html in the built HTML.
+"""Rewrite intra-series .md links and image paths in the built HTML.
 
 The markdown sources link to each other as .md, which is what you want when
 reading the repository on GitHub. In the built output those targets do not exist:
@@ -9,6 +9,13 @@ articles/01-intro.md becomes build/articles/01-intro.html. So the source keeps
 A link is rewritten only when the target it names was actually built, so a
 genuinely missing page still shows up as a broken link rather than being
 silently repointed at nothing.
+
+Images are referenced as assets/... in the markdown, because that path is right
+when reading a document in articles/ or solutions/ inside the repository. The
+build keeps a single shared copy at build/assets rather than one per output
+directory, so pages one level deeper (build/articles/, build/solutions/) get
+their <img src="assets/..."> rewritten to ../assets/.... A page at the build root
+(README.html) already sees build/assets and is left alone.
 """
 from __future__ import annotations
 
@@ -17,10 +24,22 @@ import re
 import sys
 
 HREF = re.compile(r'(href=")([^"]+?)\.md((?:#[^"]*)?")')
+IMG_SRC = re.compile(r'(<img\b[^>]*?\bsrc=")assets/')
 
 
-def rewrite(html_path: str, extra_roots: list[str]) -> tuple[int, list[str]]:
-    """Rewrite .md hrefs to .html. Returns (rewritten count, unresolved targets)."""
+def asset_prefix_for(html_path: str) -> str:
+    """Return the relative prefix pointing at the nearest ancestor assets/ dir."""
+    directory = os.path.dirname(os.path.abspath(html_path))
+    if os.path.isdir(os.path.join(directory, "assets")):
+        return "assets/"
+    if os.path.isdir(os.path.join(os.path.dirname(directory), "assets")):
+        return "../assets/"
+    return "assets/"
+
+
+def rewrite(html_path: str, extra_roots: list[str],
+            asset_prefix: str) -> tuple[int, list[str]]:
+    """Rewrite .md hrefs and image srcs. Returns (rewritten count, unresolved)."""
     src = open(html_path, encoding="utf-8").read()
     unresolved: list[str] = []
 
@@ -38,6 +57,7 @@ def rewrite(html_path: str, extra_roots: list[str]) -> tuple[int, list[str]]:
         return m.group(0)
 
     out = HREF.sub(repl, src)
+    out = IMG_SRC.sub(lambda m: m.group(1) + asset_prefix, out)
     if out != src:
         open(html_path, "w", encoding="utf-8").write(out)
     return len(HREF.findall(src)), unresolved
@@ -59,7 +79,7 @@ def main(argv: list[str]) -> int:
             if not name.endswith(".html"):
                 continue
             path = os.path.join(directory, name)
-            n, unresolved = rewrite(path, roots)
+            n, unresolved = rewrite(path, roots, asset_prefix_for(path))
             total += n
             for u in unresolved:
                 problems.append(f"{os.path.basename(directory)}/{name} -> {u}")

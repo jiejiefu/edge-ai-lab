@@ -10,9 +10,11 @@
 # into ../articles/ and sideways into ../solutions/, while an article page links
 # down into ../solutions/. Sharing one directory would break one of the two.
 #
-# The HTML output is self-contained: assets/ is copied next to the pages so the
-# <img> tags resolve, and tools/series.css replaces pandoc's 36em default
-# column, which is too narrow for these figures to stay legible.
+# The HTML output is self-contained: one shared copy of assets/ is placed at
+# build/assets and fix_links.py rewrites each page's <img src="assets/..."> to
+# ../assets/..., so both output directories resolve the same tree without a
+# second 24 MB copy. tools/series.css replaces pandoc's 36em default column,
+# which is too narrow for these figures to stay legible.
 set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
@@ -30,10 +32,13 @@ LANG_HEAD="$ROOT_DIR/tools/lang_head.html"
 mkdir -p "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS" "$OUTPUT_PDF"
 rm -f "$OUTPUT_HTML"/*.html "$OUTPUT_SOLUTIONS"/*.html
 
-# Images are referenced as assets/... from both articles/ and solutions/, so each
-# output directory needs its own copy of assets/ for the relative paths to resolve.
+# Both articles/ and solutions/ reference assets/..., but they are built one
+# directory below build/, so a single shared copy at build/assets is enough once
+# fix_links.py has prefixed their <img> tags with ../. Older builds left a full
+# copy inside each output directory; remove those so the size actually drops.
+rm -rf "$ROOT_DIR/build/assets" "$OUTPUT_HTML/assets" "$OUTPUT_SOLUTIONS/assets"
+cp -R "$ROOT_DIR/assets" "$ROOT_DIR/build/assets"
 for out in "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS"; do
-  cp -R "$ROOT_DIR/assets" "$out/assets"
   cp "$CSS_FILE" "$out/series.css"
 done
 # The series index lives at build/README.html, one level above the article and
