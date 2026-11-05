@@ -11,7 +11,5 @@ venv/
 # OS
 .DS_Store
 
-# Large binary experiment artifacts (moved to scripts/experiments/, kept out of history)
-scripts/experiments/*.mp4
-scripts/experiments/*.gif
-scripts/experiments/.ipynb_checkpoints/
+# Private experiments, kept locally only and never committed
+scripts/experiments/
