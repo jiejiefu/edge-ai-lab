@@ -1,4 +1,5 @@
 ---
+title_en: "FIR Filter Design Methods: Exercise Solutions (Part 9)"
 title: "FIR 濾波器設計方法：練習解答（系列第九篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -15,7 +16,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：自適應濾波 解答 →](10_solutions.md)**
 
-# 練習解答 Solutions — FIR 濾波器設計方法
+> **← [Series index](README.md) | [Next: Part 10 solutions →](10_solutions.md)**
+
 
 本篇是[第九篇正文](../articles/09-fir-design.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/09_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -510,7 +512,7 @@ so the cancellation of $H(0)$ disappears and the cancellation of $H(\pi)$ appear
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

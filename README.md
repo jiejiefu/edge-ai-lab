@@ -21,6 +21,36 @@ A paper-style signal processing series, bilingual (Chinese primary, English seco
 | 11 | [11-parametric-spectral.md](articles/11-parametric-spectral.md) | 參數化譜估計 Parametric Spectral Estimation | fig11_short_data, fig11_ar_process, fig11_order_selection |
 | 12 | [12-multirate.md](articles/12-multirate.md) | 多速率訊號處理 Multirate Signal Processing | fig12_decimation, fig12_rate_conversion, fig12_filterbank |
 
+## 雙語 HTML 與語言切換 Bilingual HTML and Language Toggle
+
+每篇文章只有一份雙語 Markdown 原始碼；HTML 由同一份來源產生，右上角的
+`EN` / `中文` 按鈕可即時切換語言，不需要另開英文版頁面。預設顯示中文；
+`?lang=en` 可直接開啟英文，選擇會記在 `localStorage` 的 `dsp-lang`，列印時
+只輸出當前語言。
+
+There is one bilingual Markdown source per article. The HTML is generated from
+that source, and the top-right `EN` / `中文` button switches languages in place;
+there is no separate English page. Chinese is the default, `?lang=en` opens
+English directly, the choice is stored in `localStorage` under `dsp-lang`, and
+printing shows only the current language.
+
+Authoring rules:
+
+- Front matter: `title` is Chinese, `title_en` is English; the filter injects a
+  bilingual title pair and hides Pandoc's original title block.
+- Level-1 headings use `# English 中文`; level-2 and deeper use
+  `## 中文 English`.
+- Body paragraphs are Chinese first, English immediately after. Tables, lists,
+  blockquotes and figure captions follow the same order.
+- Display math follows its surrounding prose. If both views need the formula,
+  repeat it after each language; each copy is hidden in the other view.
+- References are shared and remain visible in both views.
+
+The HTML build uses `tools/lang_filter.lua` for classification and
+`tools/lang_head.html` for pre-paint language initialisation; the stylesheet is
+`tools/series.css`. PDF output is still bilingual in one file, because the
+filter is applied to HTML only.
+
 ## 練習解答 Exercise Solutions
 
 每篇的三道練習都有完整解答，附可執行的程式碼與 37 張量測圖：
@@ -45,7 +75,8 @@ signal-processing/
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
 │   └── experiments/   # archived standalone scripts and media, not part of the series
 ├── templates/         # markdown-article-template.md
-├── tools/             # build_series.sh (Pandoc HTML/PDF build, all 12 articles)
+├── tools/             # build_series.sh, lang_filter.lua, lang_head.html, series.css
+├── build/             # generated HTML/PDF (not source)
 ├── requirements.txt   # Python dependencies
 ├── README.md          # This file
 └── CLAUDE.md          # Project context & status tracker
@@ -65,8 +96,9 @@ for f in scripts/[01]*.py; do python3.10 "$f"; done
 python3.10 scripts/01_intro_demo.py
 python3.10 scripts/12_multirate_demo.py
 
-# 構建 HTML/PDF（需 pandoc + xelatex + CJK 字型）Build HTML/PDF
+# 構建雙語 HTML（需 pandoc）；PDF 另外需要 xelatex + CJK 字型
 # Builds the 12 articles, the 12 solution documents and the series index.
+# HTML gets the language toggle; PDF stays bilingual in one file.
 bash tools/build_series.sh
 ```
 

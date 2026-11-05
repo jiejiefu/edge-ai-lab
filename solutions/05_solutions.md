@@ -1,4 +1,5 @@
 ---
+title_en: "Advanced Wavelet Techniques: Exercise Solutions (Part 5)"
 title: "深入小波技術：練習解答（系列第五篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -15,7 +16,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：實務案例與可再現性 解答 →](06_solutions.md)**
 
-# 練習解答 Solutions — 深入小波技術
+> **← [Series index](README.md) | [Next: Part 6 solutions →](06_solutions.md)**
+
 
 本篇是[第五篇正文](../articles/05-wavelets.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/05_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -659,7 +661,7 @@ On top of that, the output dimension of the best tree grows exponentially with d
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

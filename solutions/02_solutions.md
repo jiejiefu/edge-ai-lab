@@ -1,4 +1,5 @@
 ---
+title_en: "Frequency-Domain Analysis and the Fourier Transform: Exercise Solutions (Part 2)"
 title: "頻域分析與傅立葉變換：練習解答（系列第二篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -13,7 +14,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：第三篇解答 →](03_solutions.md)**
 
-# 練習解答 Solutions — 頻域分析與傅立葉變換
+> **← [Series index](README.md) | [Next: Part 3 solutions →](03_solutions.md)**
+
 
 本篇是[第二篇正文](../articles/02-fft.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/02_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -484,7 +486,7 @@ The gap converges as the record grows. The mean of $K$ independent exponential v
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

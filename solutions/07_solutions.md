@@ -1,4 +1,5 @@
 ---
+title_en: "The Z-Transform and Digital System Analysis: Exercise Solutions (Part 7)"
 title: "Z 轉換與數位系統分析：練習解答（系列第七篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -15,7 +16,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：統計訊號處理與 PSD 解答 →](08_solutions.md)**
 
-# 練習解答 Solutions — Z 轉換與數位系統分析
+> **← [Series index](README.md) | [Next: Part 8 solutions →](08_solutions.md)**
+
 
 本篇是[第七篇正文](../articles/07-z-transform.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/07_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -667,7 +669,7 @@ phase only **after** being integrated.
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

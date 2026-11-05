@@ -1,4 +1,5 @@
 ---
+title_en: "The Z-Transform and Digital System Analysis (Part 7)"
 title: "Z 轉換與數位系統分析（系列第七篇）"
 author: "Signal Processing Team"
 date: "2026-05-16"
@@ -13,6 +14,8 @@ tags:
 ---
 
 > **← [上一篇：實務案例與可再現性](06-end-to-end.md) | [系列目錄](../README.md) | [下一篇：統計訊號處理與 PSD →](08-statistical-psd.md)**
+
+> **← [Previous: Case Study and Reproducibility](06-end-to-end.md) | [Series index](../README.md) | [Next: Statistical Signal Processing and PSD →](08-statistical-psd.md)**
 
 # Abstract 摘要
 
@@ -609,7 +612,7 @@ The next article enters statistical signal processing, introducing autocorrelati
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章的完整可執行腳本為 `scripts/07_ztransform_demo.py`，產生三張圖：`assets/fig07_polezero.png`、`assets/fig07_freqz.png`、`assets/fig07_impulse.png`。腳本依序印出：兩個系統的零點、極點、模長、增益與穩定性判定；Jury 判據的交叉驗證；兩個系統以 `lfilter`、長除法、留數法三方比對的 $h[0..12]$ 與絕對誤差；兩者的狀態空間矩陣、特徵值與模擬誤差；`butter(4, 20 Hz)` 的三步重建（原型角度、預畸變頻率、雙線性極點、$b$ 與 $a$）與逐項差異；回傳濾波器的 $f_s/2$ 增益、-3 dB 與 -6 dB 頻點、200 Hz 衰減與群延遲；系統 1 的幅度、相位、群延遲與原始相位的跳變次數；以及兩個系統的脈衝響應衰減/增長倍數、包絡比值與其解析上界。修改 `B1/A1`、`B2/A2`、`FS` 或 `ORDER/CUTOFF` 即可重現整組比較。
 
@@ -632,10 +635,6 @@ The complete executable script is `scripts/07_ztransform_demo.py`, producing `as
 3. **推翻相位穿越次數的「預測式」。** 先用最直覺的猜測：4 階 Butterworth 的相位從 0 走到 $-N\pi$，所以應穿越 $\lfloor (N-1)/2 \rfloor = 1$ 次。然後對 $N = 1, 2, 3, 4, 6, 8$ 各設計一個純 Butterworth 低通（`butter(N, 20, fs=1000)`），用 `freqz` 在 8192 點上算出 $\arg H$，統計相鄰取樣點之間原始相位跳變超過 180° 的次數。你會量到 **0、0、1、1、4、22**——**猜測在 $N \geq 6$ 時失效**。接著用 `group_delay` 畫出 $\tau_g(\omega)$，找出跳變集中發生的頻率區段，並證明該處的 $\tau_g$ 極大（相位在此變化最劇烈，因此同樣的 $\phi$ 掃描量會反覆穿越邊界）。最後改用 FIR：`firwin(65, 20, fs=1000)`（相對次數 $M - N = 64$），統計跳變次數，你會得到 **59** 次而非 $\lfloor 64/2 \rfloor = 32$——同樣是相位非單調造成的。再回到第三篇：`butter(4, 20, fs=1000)` 的群延遲為 21.35 / 29.49 / 4.57 samples 於 5 / 20 / 45 Hz，請解釋為何這三個數字無法由「$-d\phi/d\omega$ 的平均值」直接算出，以及第六篇 ECG 的 13.9 ms 殘餘定位誤差為何正是這個非線性的後果。
 
    **Refute the "formula" for the number of phase crossings.** Start from the most natural guess: a 4th-order Butterworth's phase sweeps from 0 to $-N\pi$, so it should cross $\lfloor (N-1)/2 \rfloor = 1$ time. Then design pure Butterworth low-passes of orders $N = 1, 2, 3, 4, 6, 8$ (`butter(N, 20, fs=1000)`), evaluate $\arg H$ on 8192 points with `freqz`, and count adjacent sample pairs whose phase jumps by more than 180°. You will measure **0, 0, 1, 1, 4, 22** — **the guess fails from $N \geq 6$ onwards.** Next plot $\tau_g(\omega)$ with `group_delay`, locate the band where the jumps concentrate, and show that $\tau_g$ is extreme there (the phase changes most steeply, so the same total sweep crosses the boundary repeatedly). Finally switch to an FIR, `firwin(65, 20, fs=1000)` with relative degree $M - N = 64$, and count: you get **59**, not $\lfloor 64/2 \rfloor = 32$, again because the phase is non-monotone. Return to Article 03: the Butterworth's group delay is 21.35 / 29.49 / 4.57 samples at 5 / 20 / 45 Hz; explain why these three numbers cannot be obtained from an "average of $-d\phi/d\omega$", and why the 13.9 ms residual localisation error of Article 06's ECG is a consequence of exactly this non-linearity.
-
-4. **Generalise the bilinear transform to any prototype and explain Chebyshev's coefficients.** For Chebyshev I, $|H|^2 = 1/(1 + \varepsilon^2 C_N^2(\Omega/\Omega_c))$ with $T_N(x) = \cos(N\arccos x)$. Take $N = 4$ and $\varepsilon = 0.1$ (0.1 dB passband ripple), expand to find the analogue poles, apply the pre-warp and bilinear transform above, and compare against `scipy.signal.cheby1(4, 0.1, 20, fs=1000)`. Three things should emerge: (a) the poles are **no longer** equally spaced around the unit circle but distributed along a passing ellipse — the origin of the "poles lie on an ellipse" statement about Chebyshev filters; (b) the denominator coefficients are much larger (ripple bought at the price of stopband); (c) the passband ripples instead of being flat. Finally measure the -3 dB point — **note that Chebyshev's $f_c$ is defined at the ripple limit, not at -3 dB**, which differs from Butterworth's convention and must be checked before comparing the two.
-5. **Find the example where the ROC decides the system.** Take $H(z) = 1/(1 - 0.5z^{-1})$ and compute the inverse Z-transform for ROC $|z| > 0.5$ and for ROC $|z| < 0.5$ (remembering the residue exponent is $n-1$), checking the causal version against `scipy.signal.lfilter` and the anti-causal one against a power-series expansion in **negative** powers of $z^{-1}$. You should obtain $h[n] = 0.5^n u[n]$ and $h[n] = -(-0.5)^n u[-n-1]$. Plot both frequency responses (using the ROC to decide whether they exist) and answer why the two pole-zero plots are identical while their engineering properties — causality, phase — are entirely different. Finally add a zero at $z = -1$ (numerator becomes $1 + z^{-1}$), watch how the anti-causal response changes, and check whether it remains minimum phase.
-6. **Refute the "formula" for the number of phase crossings.** Start from the most natural guess: a 4th-order Butterworth's phase sweeps from 0 to $-N\pi$, so it should cross $\lfloor (N-1)/2 \rfloor = 1$ time. Then design pure Butterworth low-passes of orders $N = 1, 2, 3, 4, 6, 8$ (`butter(N, 20, fs=1000)`), evaluate $\arg H$ on 8192 points with `freqz`, and count adjacent sample pairs whose phase jumps by more than 180°. You will measure **0, 0, 1, 1, 4, 22** — **the guess fails from $N \geq 6$ onwards.** Next plot $\tau_g(\omega)$ with `group_delay`, locate the band where the jumps concentrate, and show that $\tau_g$ is extreme there (the phase changes most steeply, so the same total sweep crosses the boundary repeatedly). Finally switch to an FIR, `firwin(65, 20, fs=1000)` with relative degree $M - N = 64$, and count: you get **59**, not $\lfloor 64/2 \rfloor = 32$, again because the phase is non-monotone. Return to Article 03: the Butterworth's group delay is 21.35 / 29.49 / 4.57 samples at 5 / 20 / 45 Hz; explain why these three numbers cannot be obtained from an "average of $-d\phi/d\omega$", and why the 13.9 ms residual localisation error of Article 06's ECG is a consequence of exactly this non-linearity.
 
 ## 參考文獻 References
 

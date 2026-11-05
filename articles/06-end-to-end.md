@@ -1,4 +1,5 @@
 ---
+title_en: "Case Study and Reproducibility (Part 6)"
 title: "實務案例與可再現性（系列第六篇）"
 author: "Signal Processing Team"
 date: "2026-04-23"
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：深入小波技術](05-wavelets.md) | [系列目錄](../README.md) | [下一篇：Z 轉換與數位系統分析 →](07-z-transform.md)**
+
+> **← [Previous: Advanced Wavelets](05-wavelets.md) | [Series index](../README.md) | [Next: The Z-Transform and Digital System Analysis →](07-z-transform.md)**
 
 # Abstract 摘要
 
@@ -522,7 +525,7 @@ The series began with the Fourier transform, progressed through convolution filt
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章的完整可執行腳本為 `scripts/06_end_to_end_demo.py`，產生圖 `assets/fig06_pipeline.png` 與 **`pipeline_report.json`（寫入 repository 根目錄，以 `theme.REPO_ROOT` 解析，因此與 CWD 無關）**。腳本依序印出：完整 `CONFIG`、心搏生成與真值 HRV 統計、雜訊預算與兩種 SNR、級聯的 -3/-40 dB 邊界與過渡帶、三個頻點的群延遲、延遲補償量與各階段 SNR、小波的 $\hat{\sigma}$ 與門檻與能量移除比例、STFT 的解析度與 ENBW 與 QRS 帶功率比例、偵測的候選/分組/心搏數與誤差與餘裕、RR 統計與心率，最後是 JSON 路徑與 SHA-256 摘要。修改 `CONFIG` 中任一參數即可重現整組比較。
 
@@ -545,12 +548,6 @@ The complete executable script is `scripts/06_end_to_end_demo.py`, producing `as
 3. **換上真實的 MIT-BIH 記錄，並保留全部量測。** 安裝 `wfdb`，以 `wfdb.rdrecord('100', pn_dir='mitdb')` 讀取記錄 100，取得 `fs = 360 Hz` 的 `d_signal[:, 0]` 與 `d_signal[:, 1]`（CM5 與 V5 兩個導程），並以 `wfdb.rdann('100', 'atr', pn_dir='mitdb')` 取得真值 R 波標註。把本文的合成信號換成第一導程的前 10 秒（3600 樣本），其餘管線完全不動。重點在於觀察三件事：(a) 真實基線漂移不是單一 0.2 Hz 正弦，去通之後 ST 段是否出現殘餘漂移；(b) 真實 R 峰幅度在整段中的變異遠大於本文的 4% 抖動，自適應門檻的 $\alpha = 0.35$ 是否仍然合適；(c) 用 `wfdb` 標註計算真值 RR 序列的 SDNN 與本文偵測結果比較，這是本文 HRV 面板在真實資料上的第一個可信對照。
 
    **Swap in the real MIT-BIH record, keeping every measurement.** Install `wfdb`, read record 100 with `wfdb.rdrecord('100', pn_dir='mitdb')` to obtain the two leads `d_signal[:, 0]` and `d_signal[:, 1]` (CM5 and V5) at $f_s = 360$ Hz, and the ground-truth R peaks with `wfdb.rdann('100', 'atr', pn_dir='mitdb')`. Substitute the first 10 s (3600 samples) of lead 1 for the synthetic signal and change nothing else. Three things to watch: (a) real baseline wander is not a single 0.2 Hz sinusoid, so check whether residual drift remains at the ST segment after high-pass filtering; (b) the real R-peak amplitude varies far more than this article's 4% jitter, so check whether the adaptive threshold's $\alpha = 0.35$ is still appropriate; (c) compute the ground-truth RR sequence's SDNN from the `wfdb` annotations and compare it with the detector's output — the first trustworthy cross-check of this article's HRV panel against real data.
-
-4. **Make the denoising gain meaningful, and show the threshold is the bottleneck.** Replace the universal threshold $\lambda = \hat{\sigma}\sqrt{2\ln N}$ with three alternatives: (a) threshold only the high-frequency levels 4–6 and leave the low ones untouched; (b) choose $\lambda$ by minimising the SURE risk; (c) sweep $\lambda$ at 0.5x, 1x and 2x the value measured here. For each setting record the SNR improvement and the R-peak amplitude loss, then scatter one against the other. First check whether the universal-threshold point found in this article (+0.73 dB at -0.58 dB) is **dominated** by (a): if thresholding only the high bands gives a markedly larger SNR gain at unchanged R-peak loss, the point is dominated. (If (a) turns out worse, level 4 usually still lies inside the QRS band and the split should move up to level 5.) The experiment shows that "wavelet denoising" is not one method but a choice of threshold strategy.
-
-5. **Make the detector actually meet an ectopic beat.** Insert a premature ventricular contraction between beats 6 and 7: shorten that RR to 0.55x, widen the QRS by 2x, raise its amplitude by 30%, and follow it with a compensatory pause at 1.45x RR. Re-run the detection. You should find 13 beats, two points in the HRV panel clearly outside the SDNN band, and the minimum inter-peak interval (287 samples = 797 ms) still far above the refractory period, so the PVC is **not** killed by the refractory window. Then sweep `peak_fraction` from 0.35 down to 0.15 and up to 0.60, and watch where the threshold starts missing the PVC's low-amplitude QRS and where it starts mistaking T waves for R peaks — which is why the adaptive threshold's $\alpha$ must be measured rather than guessed.
-
-6. **Swap in the real MIT-BIH record, keeping every measurement.** Install `wfdb`, read record 100 with `wfdb.rdrecord('100', pn_dir='mitdb')` to obtain the two leads `d_signal[:, 0]` and `d_signal[:, 1]` (CM5 and V5) at $f_s = 360$ Hz, and the ground-truth R peaks with `wfdb.rdann('100', 'atr', pn_dir='mitdb')`. Substitute the first 10 s (3600 samples) of lead 1 for the synthetic signal and change nothing else. Three things to watch: (a) real baseline wander is not a single 0.2 Hz sinusoid, so check whether residual drift remains at the ST segment after high-pass filtering; (b) the real R-peak amplitude varies far more than this article's 4% jitter, so check whether the adaptive threshold's $\alpha = 0.35$ is still appropriate; (c) compute the ground-truth RR sequence's SDNN from the `wfdb` annotations and compare it with the detector's output — the first trustworthy cross-check of this article's HRV panel against real data.
 
 ## 參考文獻 References
 

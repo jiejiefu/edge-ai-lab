@@ -1,4 +1,5 @@
 ---
+title_en: "Statistical Signal Processing and PSD Estimation: Exercise Solutions (Part 8)"
 title: "統計訊號處理與 PSD 估計：練習解答（系列第八篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -15,7 +16,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：FIR 濾波器設計 解答 →](09_solutions.md)**
 
-# 練習解答 Solutions — 統計訊號處理與 PSD 估計
+> **← [Series index](README.md) | [Next: Part 9 solutions →](09_solutions.md)**
+
 
 本篇是[第八篇正文](../articles/08-statistical-psd.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/08_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -988,7 +990,7 @@ then squared**, so it must tend to 0 as $p/q\to 0$.
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

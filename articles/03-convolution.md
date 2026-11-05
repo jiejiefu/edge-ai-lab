@@ -1,4 +1,5 @@
 ---
+title_en: "Filtering and Convolution (Part 3)"
 title: "濾波與卷積（系列第三篇）"
 author: "Signal Processing Team"
 date: "2026-04-23"
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：頻域分析與 FFT](02-fft.md) | [系列目錄](../README.md) | [下一篇：時頻分析與 STFT →](04-stft.md)**
+
+> **← [Previous: Frequency-Domain Analysis and the FFT](02-fft.md) | [Series index](../README.md) | [Next: Time-Frequency Analysis and the STFT →](04-stft.md)**
 
 # Abstract 摘要
 
@@ -403,7 +406,7 @@ The next article introduces time-frequency analysis, for signals where the assum
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章的完整可執行腳本為 `scripts/03_convolution_demo.py`，產生圖 `assets/fig03_convolution.png`。腳本依序印出：兩種濾波器的設計結果與 $|H|$ 量測、八個頻點的群延遲、互相關量測的延遲、起始瞬態的建立時間、卷積定理的數值誤差，以及直接與 FFT 卷積的耗時對照。修改 `CUTOFF`、`ORDER`、`FIR_TAPS` 三個參數即可重現整組比較。
 
@@ -413,19 +416,19 @@ The complete executable script for this chapter is `scripts/03_convolution_demo.
 
 > **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/03_solutions.md)
 
-## 建議練習
+## 建議練習 Suggested Exercises
 
 1. **驗證線性相位的充要條件**：取一個 FIR 濾波器，把最後一個係數加上 $0.01$ 破壞對稱性，用 `group_delay` 量測其 1–400 Hz 的群延遲。你應該會看到原本平坦的 128 samples 曲線變成帶有漲落，量值可用腳本的印出值比較。接著把係數整體平移（roll）數個樣本，觀察平坦性如何恢復——這說明線性相位取決於係數的**對齊**而非其數值。
 
+   **Verify the condition for linear phase**: take an FIR filter and add $0.01$ to its last coefficient to break symmetry, then measure the group delay from 1 to 400 Hz with `group_delay`. The previously flat 128-sample curve acquires ripple; compare the magnitude against the script's printed spread of $2.0\times10^{-10}$. Then roll the coefficients by a few samples and watch flatness return — linear phase depends on coefficient *alignment*, not on coefficient values.
+
 2. **找出 IIR 與 FIR 的取捨平衡點**：固定截止頻率 20 Hz，不斷增加 FIR 抽頭數（65、129、257、513、1025），每次都用 `freqz` 量測 200 Hz 處的衰減與 `group_delay` 量測延遲，畫出「衰減量」對「延遲」的曲線。你應該會看到衰減隨抽頭數以對數方式改善，而延遲則線性增長——這說明「階數」在 FIR 中是一個必須付費的資源。
+
+   **Locate the IIR/FIR trade-off frontier**: hold the cutoff at 20 Hz and increase the FIR length (65, 129, 257, 513, 1025 taps), measuring the attenuation at 200 Hz with `freqz` and the delay with `group_delay` each time. Plot attenuation against delay: stopband rejection improves logarithmically with length while delay grows linearly, showing that *order* is a resource an FIR must pay for.
 
 3. **親手製造循環卷積的錯誤**：把腳本中的補零長度從 $N + M - 1$ 改成 $N$，比較兩者輸出的前 20 個樣本，並在圖上標出誤差的分布。你會看到誤差恰好集中在前 $M-1$ 個樣本（即尾巴被折回的部分），而其餘部分完全相同。接著把 $N$ 減半（例如用 512 筆資料配 257 抽頭的核），觀察錯誤如何擴散到整段記錄——因為此時尾巴繞回不止一圈。
 
-4. **Verify the condition for linear phase**: take an FIR filter and add $0.01$ to its last coefficient to break symmetry, then measure the group delay from 1 to 400 Hz with `group_delay`. The previously flat 128-sample curve acquires ripple; compare the magnitude against the script's printed spread of $2.0\times10^{-10}$. Then roll the coefficients by a few samples and watch flatness return — linear phase depends on coefficient *alignment*, not on coefficient values.
-
-5. **Locate the IIR/FIR trade-off frontier**: hold the cutoff at 20 Hz and increase the FIR length (65, 129, 257, 513, 1025 taps), measuring the attenuation at 200 Hz with `freqz` and the delay with `group_delay` each time. Plot attenuation against delay: stopband rejection improves logarithmically with length while delay grows linearly, showing that *order* is a resource an FIR must pay for.
-
-6. **Break circular convolution on purpose**: change the zero-padding length from $N + M - 1$ to $N$ and compare the first 20 output samples, marking where the error lives. It sits exactly in the first $M-1$ samples — the part of the tail that wrapped — while the rest is identical. Then halve the record (512 samples with a 257-tap kernel) and watch the error spread across the whole record, because the tail now wraps more than once.
+   **Break circular convolution on purpose**: change the zero-padding length from $N + M - 1$ to $N$ and compare the first 20 output samples, marking where the error lives. It sits exactly in the first $M-1$ samples — the part of the tail that wrapped — while the rest is identical. Then halve the record (512 samples with a 257-tap kernel) and watch the error spread across the whole record, because the tail now wraps more than once.
 
 ## 參考文獻 References
 

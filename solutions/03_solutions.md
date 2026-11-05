@@ -1,4 +1,5 @@
 ---
+title_en: "Filtering and Convolution: Exercise Solutions (Part 3)"
 title: "濾波與卷積：練習解答（系列第三篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -13,7 +14,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：第四篇解答 →](04_solutions.md)**
 
-# 練習解答 Solutions — 濾波與卷積
+> **← [Series index](README.md) | [Next: Part 4 solutions →](04_solutions.md)**
+
 
 本篇是[第三篇正文](../articles/03-convolution.md)三道練習的完整解答。每一道都附上可直接執行的
 程式碼（`solutions/03_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -439,7 +441,7 @@ The padding length that makes the two algorithms agree exactly is $N + M - 1 = 1
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

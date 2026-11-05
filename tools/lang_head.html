@@ -1,0 +1,13 @@
+<script>
+(function () {
+  try {
+    var p = new URLSearchParams(location.search);
+    var q = p.get('lang');
+    var saved = null;
+    try { saved = localStorage.getItem('dsp-lang'); } catch (e) {}
+    var lang = (q === 'en' || q === 'zh') ? q : (saved === 'en' ? 'en' : 'zh');
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  } catch (e) {}
+})();
+</script>

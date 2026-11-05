@@ -1,4 +1,5 @@
 ---
+title_en: "Time-Frequency Analysis and the STFT: Exercise Solutions (Part 4)"
 title: "時頻分析與 STFT：練習解答（系列第四篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -13,7 +14,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：第五篇解答 →](05_solutions.md)**
 
-# 練習解答 Solutions — 時頻分析與 STFT
+> **← [Series index](README.md) | [Next: Part 5 solutions →](05_solutions.md)**
+
 
 本篇是[第四篇正文](../articles/04-stft.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/04_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -485,7 +487,7 @@ $R = 0$ is the degenerate case: with $H = L$ the gain is $w[n]$ itself, swinging
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

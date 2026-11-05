@@ -1,5 +1,6 @@
 ---
 title: "時頻分析與 STFT（系列第四篇）"
+title_en: "Time-Frequency Analysis and the STFT (Part 4)"
 author: "Signal Processing Team"
 date: "2026-04-23"
 layout: article
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：濾波與卷積](03-convolution.md) | [系列目錄](../README.md) | [下一篇：深入小波技術 →](05-wavelets.md)**
+>
+> **← [Previous: Filtering and Convolution](03-convolution.md) | [Series index](../README.md) | [Next: Advanced Wavelets →](05-wavelets.md)**
 
 # Abstract 摘要
 
@@ -177,10 +180,19 @@ A larger ENBW admits more frequencies, spending resolution on bands that were ne
 「扇貝損失」（scalloping loss）指載波未落在 bin 中心時因主瓣形狀造成的幅度讀值誤差，是選窗時不可忽略的代價。
 
 > **與第二篇的數值對齊**：本文原草稿曾把 Blackman 的旁瓣衰減寫成 -74 dB。實測 `scipy.signal.blackman`（三項式 Blackman，即 $0.42 - 0.5\cos + 0.08\cos 2\pi n/L$）為 **-58.2 dB**，與第二篇表格中的 -58 dB 一致。-74 dB 對應的是四項式 Blackman-Harris 窗，或是濾波器設計中的阻帶衰減指標，不是這個窗的旁瓣峰值。本表已統一採用實測值。
->
-> **Reconciliation with Article 02**: an earlier draft of this article quoted -74 dB for the Blackman side lobe. Measured on `scipy.signal.blackman` — the three-term form $0.42 - 0.5\cos + 0.08\cos 2\pi n/L$ — the value is **-58.2 dB**, matching the -58 dB tabulated in Article 02. The -74 dB figure belongs to the four-term Blackman-Harris window, or to a filter-design stopband specification, not to this window's peak side lobe.
 
-The table below is measured by `scripts/04_stft_demo.py`. The measurement drives a carrier placed exactly between two DFT bins — the worst case for leakage — normalises by the coherent gain, and reads the highest side lobe outside the null-to-null main lobe. The scalloping loss is the amplitude-reading error caused by the main-lobe shape when the carrier does not land on a bin centre; it is a real cost of window selection and is often ignored.
+The table below is measured by `scripts/04_stft_demo.py`. The measurement drives a carrier placed exactly between two DFT bins — the worst case for leakage — normalises by the coherent gain, and reads the highest side lobe outside the null-to-null main lobe.
+
+| Window | Main lobe (bins) | Side-lobe peak (dB) | ENBW (bins) | Scalloping loss (dB) | Typical use |
+|--------|------------------|---------------------|-------------|----------------------|-------------|
+| Rectangular | 2.0 | -13.4 | 1.00 | 3.96 | Transients where frequency resolution comes first |
+| Hanning | 3.1 | -32.3 | 1.50 | 1.42 | General analysis, the default choice |
+| Hamming | 3.2 | -42.3 | 1.36 | 1.76 | Speech processing with good side-lobe suppression |
+| Blackman | 3.5 | -58.2 | 1.73 | 1.10 | Precision measurements needing very low leakage |
+
+The **scalloping loss** is the amplitude-reading error caused by the main-lobe shape when the carrier does not land on a bin centre; it is a real cost of window selection and is often ignored.
+
+> **Reconciliation with Article 02**: an earlier draft of this article quoted -74 dB for the Blackman side lobe. Measured on `scipy.signal.blackman` — the three-term form $0.42 - 0.5\cos + 0.08\cos 2\pi n/L$ — the value is **-58.2 dB**, matching the -58 dB tabulated in Article 02. The -74 dB figure belongs to the four-term Blackman-Harris window, or to a filter-design stopband specification, not to this window's peak side lobe.
 
 ---
 
@@ -330,6 +342,12 @@ fig.savefig("assets/fig04_spectrogram.png", dpi=200, bbox_inches="tight")
 
 Figure 1's three panels share **one dB colour scale**, which is essential: if each panel were autoscaled independently, colour would no longer represent absolute amplitude and cross-panel comparison would be meaningless. The measured values (all printed by the script) are:
 
+| nperseg | Grid (frequency × time) | $\Delta f$ (Hz) | Hop (ms) | Window (ms) | 40 Hz null (dB) | 150 Hz null (dB) | Ridge RMS error (Hz) | Hop energy in 60–130 Hz | $\Delta t\Delta f$ |
+|---------|-------------------------|-----------------|----------|-------------|-----------------|------------------|----------------------|-------------------------|--------------------|
+| 128 | 65 × 61 | 7.81 | 32 | 128 | **-11.4** | **-12.0** | 10.24 | 42.6 % | 1.00 |
+| 256 | 129 × 29 | 3.91 | 64 | 256 | **-48.7** | **-37.3** | 19.87 | 34.6 % | 1.00 |
+| 512 | 257 × 13 | 1.95 | 128 | 512 | **-55.5** | **-39.7** | 22.62 | 24.2 % | 1.00 |
+
 The **frequency resolution** story is quantitative: the 20 Hz-separated doublet has an inter-tone null of only -11.4 dB in the 40 Hz band and -12.0 dB in the 150 Hz band at `nperseg = 128` — one merged feature, not two resolvable ridges. At `nperseg = 256` the null drops to -48.7 dB, and at 512 to -55.5 dB, and the two ridges separate cleanly.
 
 The **time resolution** story is measured as the error of the STFT ridge (the per-frame peak frequency) against the true instantaneous frequency: RMS error rises from 10.24 Hz to 22.62 Hz as the segment grows from 128 to 512, a factor of about 2.2. With a true sweep rate of 917 Hz/s, a length-$T$ window sweeps 917 × $T$ Hz of frequency across the transition — 117 Hz for a 128 ms window, 469 Hz for a 512 ms window — so the long window averages the entire hop away.
@@ -343,9 +361,16 @@ The **$\Delta t \Delta f$ invariant** holds exactly: all three rows report 1.00.
 | 矩形 (boxcar) | 1.00 | 3.91 | 3.93 | **-13.4** |
 | 漢寧 (hann) | 1.50 | 5.86 | 1.42 | **-32.3** |
 
-矩形窗面板整體呈現被抬高的背景——那是 -13.4 dB 的旁瓣底，佔滿了整個時頻平面；漢寧窗面板的背景乾淨得多，因為旁瓣降到 -32.3 dB。代價有兩項：漢寧窗的主瓣更寬（ENBW 1.50 對 1.00 bins，即 5.86 對 3.91 Hz），以及扇貝損失較大（3.93 對 1.42 dB）。此外，`:74 dB` 的 Blackman 旁瓣值在本次實測為 **-58.2 dB**，與第二篇一致（見理論背景的對齊說明）。
+矩形窗面板整體呈現被抬高的背景——那是 -13.4 dB 的旁瓣底，佔滿了整個時頻平面；漢寧窗面板的背景乾淨得多，因為旁瓣降到 -32.3 dB。代價有兩項：漢寧窗的主瓣更寬（ENBW 1.50 對 1.00 bins，即 5.86 對 3.91 Hz），以及扇貝損失較大（3.93 對 1.42 dB）。此外，-74 dB 的 Blackman 旁瓣值在本次實測為 **-58.2 dB**，與第二篇一致（見理論背景的對齊說明）。
 
-Figure 2 compares windows at a fixed `nperseg = 256` ($\Delta f = 3.91$ Hz) on one shared dB scale. The rectangular-window panel has a visibly raised background — that is the -13.4 dB side-lobe floor filling the whole time-frequency plane — while the Hann panel is much cleaner because its side lobes sit at -32.3 dB. The price is paid twice: the Hann main lobe is wider (ENBW 1.50 vs. 1.00 bins, i.e. 5.86 vs. 3.91 Hz) and its scalloping loss is larger (3.93 vs. 1.42 dB).
+Figure 2 compares windows at a fixed `nperseg = 256` ($\Delta f = 3.91$ Hz) on one shared dB scale.
+
+| Window | ENBW (bins) | ENBW (Hz) | Scalloping loss (dB) | Side-lobe peak (dB) |
+|--------|-------------|-----------|----------------------|---------------------|
+| Rectangular (boxcar) | 1.00 | 3.91 | 3.93 | **-13.4** |
+| Hann | 1.50 | 5.86 | 1.42 | **-32.3** |
+
+The rectangular-window panel has a visibly raised background — that is the -13.4 dB side-lobe floor filling the whole time-frequency plane — while the Hann panel is much cleaner because its side lobes sit at -32.3 dB. The price is paid twice: the Hann main lobe is wider (ENBW 1.50 vs. 1.00 bins, i.e. 5.86 vs. 3.91 Hz) and its scalloping loss is larger (3.93 vs. 1.42 dB).
 
 ---
 
@@ -360,6 +385,16 @@ Figure 2 compares windows at a fixed `nperseg = 256` ($\Delta f = 3.91$ Hz) on o
 **實務建議。** 實務流程建議分三步：(1) 先以窗長等於待分辨事件時長的 2–4 倍做探索，確認事件在時間軸上可見；(2) 若關鍵是頻率解析度（例如分辨相鄰的兩個諧波），把窗長加倍，並接受 $\Delta t$ 同加倍；(3) 若關鍵是兩個相近頻率能否分開，直接量測兩者之間的谷底深度是否低於 -20 dB，而不是憑主瓣寬度估算。圖 1 中「128 點時谷底僅 -11.4 dB」就是一個明確的反例：此時兩個 20 Hz 間隔的正弦在時頻圖上是同一個 blob，任何宣稱能分辨它們的後續處理都是無效的。
 
 **通往下一篇。** 固定窗長是 STFT 唯一的結構性缺陷。下一篇的小波變換改用一組具有「等 Q 值」的小波原子：低頻用長窗、高頻用短窗，讓解析度隨頻率改變，而不是全平面鎖死於單一 $\Delta t\Delta f$。代價是分析不再對平移不變、基函數選擇也不再唯一——這也是小波理論比 STFT 更難的部分。
+
+**Two axes, one parameter — the fundamental limit of the STFT.** The data in Figure 1 nail down a common misconception: frequency resolution wants a long window, event localisation wants a short one, and $\Delta t\Delta f = 1$ says the two always cancel. Any STFT setting claiming "high time and high frequency resolution at once" must be quietly shortening the effective window somewhere — by zero-padding to a denser bin grid, or by a tracking algorithm that refines around detected peaks. Zero padding adds interpolation points; it does not change the actual length of any time frame, so it does not improve resolution.
+
+**75% overlap is a pragmatic choice, not a source of resolution.** Overlap affects only the sampling density along the time axis and the total cost; neither $\Delta t$ nor $\Delta f$ changes. The benefit of 75% ($R = L/4$) is minimal amplitude ripple at frame boundaries (COLA), and it matches the `librosa` default. The real cost comes from the window's ENBW and side lobes, not from the overlap ratio.
+
+**Showing a spectrogram in dB is not an aesthetic preference.** A linear magnitude crushes the region you most need to see: the 40–50 dB side-lobe and noise floors below the ridge are invisible on a linear scale, and those are exactly what tell you whether the window is good and what the dynamic range is. This article uses "0 dB = a unit-amplitude sinusoid centred on a bin" as the common reference, so panels with different segment lengths can share one colour scale — something three independent (autoscaled) colorbars cannot do.
+
+**Practical guidance.** A practical workflow has three steps: (1) start with a window 2–4× the duration of the event you need to resolve, and confirm the event is visible on the time axis; (2) if frequency resolution is the key (e.g. separating two adjacent harmonics), double the segment length and accept that $\Delta t$ doubles too; (3) if the question is whether two close frequencies can be separated, measure the null depth between them directly and check that it is below -20 dB, rather than estimating from the main-lobe width. The "only -11.4 dB at 128 points" result in Figure 1 is a clear counter-example: the two 20 Hz-spaced sinusoids are one blob in the time-frequency plane, and any downstream processing that claims to separate them is invalid.
+
+**Toward the next article.** A fixed window is the STFT's only structural defect. The next article's wavelet transform replaces it with a set of constant-Q atoms: long windows at low frequencies, short windows at high frequencies, so resolution varies with frequency instead of being frozen to a single $\Delta t\Delta f$ across the whole plane. The price is that the analysis is no longer shift-invariant and the choice of basis is no longer unique — which is also why wavelet theory is harder than the STFT.
 
 ---
 
@@ -407,15 +442,15 @@ The script prints every number quoted above: the grid dimensions and resolution 
 
 1. **量測解析度不變量 Measuring the resolution invariant.** 修改 `WINDOW_LENGTHS`，加入 `nperseg = 64` 與 `nperseg = 1024`，重新執行並填答下表。注意 `nperseg = 1024` 時時間欄數會降到 5 欄以下，觀察 `shading='nearest'` 與 `shading='gouraud'` 的差別：後者會把這 5 欄畫成平滑漸層。驗證三件事：(1) $\Delta f$ 是否等於 $f_s / L$；(2) $\Delta t \Delta f$ 是否仍為 1.00；(3) 雙音之間的谷底深度是否隨窗長單調下降。解釋為什麼把記錄長度 $N$ 從 2048 加到 8192 **不會**改善 128 點窗的頻率解析度。
 
+   **Measuring the resolution invariant.** Modify `WINDOW_LENGTHS` to add `nperseg = 64` and `nperseg = 1024`, re-run, and fill in the table below. Note that at `nperseg = 1024` the number of time columns drops below 5, and observe the difference between `shading='nearest'` and `shading='gouraud'`: the latter renders those 5 columns as a smooth gradient. Verify three things: (1) whether $\Delta f$ equals $f_s / L$; (2) whether $\Delta t \Delta f$ is still 1.00; (3) whether the null depth between the two tones falls monotonically as the segment lengthens. Explain why raising the record length $N$ from 2048 to 8192 does **not** improve the frequency resolution of a 128-point window.
+
 2. **找出「谷底夠深」的最小窗長 Finding the minimum usable window length.** 撰寫一個函式 `resolve(f_a, f_b, nperseg, thresh_db=-20)`，對兩個指定頻率（$\Delta = 5$、10、20、40 Hz）計算 STFT 後，量測兩者之間最深谷底相對於較弱峰值的深度；回傳使谷底低於 -20 dB 的最小 `nperseg`。用它畫出「最小可行窗長 vs. 頻率間隔」的曲線，並與理論值 $\Delta f \approx 3 \cdot f_s/L$（漢寧窗零點對主瓣寬度約 2 bins，分辨兩個等幅正弦需約 3 bins）比較。最後說明：如果目標是分辨相鄰的兩個諧波（間隔僅 $f_0/N$），所需窗長為何？由此推論 STFT 對諧波-rich 訊號的限制。
+
+   **Finding the minimum usable window length.** Write a function `resolve(f_a, f_b, nperseg, thresh_db=-20)` that computes the STFT for two given frequencies ($\Delta = 5$, 10, 20, 40 Hz) and measures the depth of the deepest null between them relative to the weaker of the two peaks; return the smallest `nperseg` for which that null falls below -20 dB. Use it to plot "minimum usable segment length vs. frequency spacing" and compare against the theoretical value $\Delta f \approx 3 \cdot f_s/L$ (the null-to-null main lobe of a Hann window is about 2 bins, and resolving two equal-amplitude sinusoids takes about 3 bins). Finally, state what segment length would be required if the goal is to resolve two adjacent harmonics (separated by only $f_0/N$), and deduce from that the limitation the STFT imposes on harmonic-rich signals.
 
 3. **重疊率、ENBW 與計算量 Overlap, ENBW and cost.** 固定 `nperseg = 256`，將 `OVERLAP_FRAC` 從 0 依序設為 0.25、0.50、0.75、0.875、0.9375，記錄每種設定下的時間欄數、$\Delta f$、幀移，以及兩個等幅正弦之間的谷底深度。(1) 論證谷底深度與重疊率**無關**（這是本篇的理論預測，實測應吻合）。(2) 找出重疊率高到什麼程度時會出現幅度起伏（違反 COLA），並說明為何 `librosa` 選擇 $R = L/4$。(3) 計算若要對一小時的錄音（$f_s = 16$ kHz）做即時 STFT，75% 重疊與 50% 重疊的運算量相差幾倍，並討論為何即時系統傾向選較高重疊率（即使犧牲效率）。
 
-4. **Measuring the resolution invariant.** Modify `WINDOW_LENGTHS` to add `nperseg = 64` and `nperseg = 1024`, re-run, and fill in the table below. Note that at `nperseg = 1024` the number of time columns drops below 5, and observe the difference between `shading='nearest'` and `shading='gouraud'`: the latter renders those 5 columns as a smooth gradient. Verify three things: (1) whether $\Delta f$ equals $f_s / L$; (2) whether $\Delta t \Delta f$ is still 1.00; (3) whether the null depth between the two tones falls monotonically as the segment lengthens. Explain why raising the record length $N$ from 2048 to 8192 does **not** improve the frequency resolution of a 128-point window.
-
-5. **Finding the minimum usable window length.** Write a function `resolve(f_a, f_b, nperseg, thresh_db=-20)` that computes the STFT for two given frequencies ($\Delta = 5$, 10, 20, 40 Hz) and measures the depth of the deepest null between them relative to the weaker of the two peaks; return the smallest `nperseg` for which that null falls below -20 dB. Use it to plot "minimum usable segment length vs. frequency spacing" and compare against the theoretical value $\Delta f \approx 3 \cdot f_s/L$ (the null-to-null main lobe of a Hann window is about 2 bins, and resolving two equal-amplitude sinusoids takes about 3 bins). Finally, state what segment length would be required if the goal is to resolve two adjacent harmonics (separated by only $f_0/N$), and deduce from that the limitation the STFT imposes on harmonic-rich signals.
-
-6. **Overlap, ENBW and cost.** Fix `nperseg = 256`, set `OVERLAP_FRAC` successively from 0 to 0.25, 0.50, 0.75, 0.875 and 0.9375, and for each setting record the number of time columns, $\Delta f$, the hop size, and the null depth between two equal-amplitude sinusoids. (1) Argue that the null depth is **independent** of the overlap ratio (this is this article's theoretical prediction, and the measurement should agree). (2) Find the overlap ratio at which amplitude ripple begins to appear (violating COLA), and explain why `librosa` chooses $R = L/4$. (3) Compute how many times the computational cost differs between 75 % overlap and 50 % overlap for a real-time STFT over one hour of recording ($f_s = 16$ kHz), and discuss why real-time systems tend to prefer the higher overlap ratio even at the cost of efficiency.
+   **Overlap, ENBW and cost.** Fix `nperseg = 256`, set `OVERLAP_FRAC` successively from 0 to 0.25, 0.50, 0.75, 0.875 and 0.9375, and for each setting record the number of time columns, $\Delta f$, the hop size, and the null depth between two equal-amplitude sinusoids. (1) Argue that the null depth is **independent** of the overlap ratio (this is this article's theoretical prediction, and the measurement should agree). (2) Find the overlap ratio at which amplitude ripple begins to appear (violating COLA), and explain why `librosa` chooses $R = L/4$. (3) Compute how many times the computational cost differs between 75 % overlap and 50 % overlap for a real-time STFT over one hour of recording ($f_s = 16$ kHz), and discuss why real-time systems tend to prefer the higher overlap ratio even at the cost of efficiency.
 
 ## 參考文獻 References
 

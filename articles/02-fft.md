@@ -1,4 +1,5 @@
 ---
+title_en: "Frequency-Domain Analysis and the Fourier Transform (Part 2)"
 title: "頻域分析與傅立葉變換（系列第二篇）"
 author: "Signal Processing Team"
 date: "2026-04-23"
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：訊號處理入門](01-intro.md) | [系列目錄](../README.md) | [下一篇：濾波與卷積 →](03-convolution.md)**
+
+> **← [Previous: Introduction to Signal Processing](01-intro.md) | [Series index](../README.md) | [Next: Filtering and Convolution →](03-convolution.md)**
 
 # Abstract 摘要
 
@@ -157,7 +160,13 @@ The common explanation "the tone is not on a bin centre" describes the symptom, 
 
 If $x[0] \neq x[N-1]$ — which is essentially always true for a real record — the extended waveform has a **jump** at $n = N-1 \to 0$. A discontinuity in time transforms into a $1/f$ tail in frequency, which is precisely the defining series of white noise and the reason the rectangular window's side lobes decay at only about -6 dB/octave.
 
-The general rule follows from the order of continuity of the periodic extension at the boundary: a jump gives $1/f$ (-6 dB/octave), continuity of the value but a jump in the derivative gives $1/f^2$ (-12 dB/octave), and continuity of the value and slope (both tapering to zero) gives $1/f^3$ (-18 dB/octave).
+The general rule follows from the order of continuity of the periodic extension at the boundary:
+
+| Periodic-extension property | Spectral asymptotics | Roll-off |
+|-----------------------------|----------------------|----------|
+| Jump present ($w[0] \neq w[N-1]$) | $1/f$ | -6 dB/octave |
+| Value continuous but first derivative jumps | $1/f^2$ | -12 dB/octave |
+| First derivative continuous but second jumps (value and slope both vanish) | $1/f^3$ | -18 dB/octave |
 
 This is exactly what the measurements show: the rectangular, Hamming and flat-top windows have periodic extensions that are *discontinuous*, and their measured roll-offs are -5.77, -5.77 and -5.76 dB/octave against a theoretical -6; the Hann and Blackman extensions are continuous with vanishing slope, and their measured roll-offs are -18.12 and -16.83 dB/octave against a theoretical -18. Bartlett's slope is discontinuous, and its -11.16 dB/octave matches the theoretical -12.
 
@@ -465,7 +474,7 @@ The next article applies this Fourier machinery to filtering in both domains —
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章所有程式碼整合在 `scripts/02_fft_demo.py` 中，共產生三張圖：`assets/fig02_window_comparison.png`、`assets/fig02_zero_padding.png`、`assets/fig02_resolution.png`。腳本內的 `window_metrics()` 與 `scalloping()` 兩個函式是所有表格數值的來源，修改 `N` 或窗的定義即可重新量測整張表。
 
@@ -475,19 +484,19 @@ All code from this article is consolidated in `scripts/02_fft_demo.py`, which pr
 
 > **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/02_solutions.md)
 
-## 建議練習
+## 建議練習 Suggested Exercises
 
 1. **量測一個可調的窗函數家族**：先把 `window_metrics()` 擴充成可接受 `beta` 參數（`get_window(('kaiser', beta), N)`），再量測 Kaiser 窗在 $\beta = 0,\ 2,\ 6,\ 12$ 時的主瓣寬度、旁瓣峰值與衰減率。預期結果是衰減率隨 $\beta$ 由約 -5.8 dB/octave 改善到約 -18 dB/octave，而主瓣寬度由 2.00 bins 增寬到約 7.9 bins——這正是「主瓣寬度換旁瓣衰減」的連續版本。仔細觀察 $\beta$ 增大時窗的端點值 $w[0]$ 如何趨近 0：端點值越小，週期延拓越接近連續且斜率歸零，衰減率就越接近 -18 dB/octave 的理論值。最後令 $\beta = 0$（等同矩形窗），確認衰減率退回約 -6 dB/octave。
 
+   **Measure a tunable window family**: extend `window_metrics` to take a `beta` argument (`get_window(('kaiser', beta), N)`), then measure the Kaiser window for $\beta = 0,\ 2,\ 6,\ 12$ and record the main-lobe width, peak side lobe and roll-off. The expected progression is a roll-off improving from about -5.8 dB/octave to about -18 dB/octave while the main lobe widens from 2.00 bins to about 7.9 bins — the continuous version of "buy side-lobe depth with main-lobe width". Watch the endpoint value $w[0]$ approach 0 as $\beta$ grows: the smaller it is, the closer the periodic extension is to being continuous with vanishing slope, and the closer the roll-off gets to the theoretical -18 dB/octave. Finally set $\beta = 0$ (the rectangular window) and confirm the roll-off falls back to about -6 dB/octave.
+
 2. **用零填充騙過自己**：取兩條間隔 0.3 Hz 的正弦波（低於 $\Delta f$），分別計算 $N = 2048$ 與 $N = 8192$ 的頻譜。確認無論填充多少倍都無法產生兩個峰——因為記錄本身根本沒有那樣的解析度。然後把 $N$ 增加到 65536，觀察兩峰終於分離，並計算所需的觀測時間。
+
+   **Fool yourself with zero padding**: take two tones 0.3 Hz apart (below $\Delta f$) and compute their spectra at $N = 2048$ and $N = 8192$. No amount of padding produces two peaks, because the record itself lacks the resolution. Then raise $N$ to 65,536 and watch the pair finally separate — and compute how much observation time that required.
 
 3. **驗證 ENBW 的物理意義**：產生單位功率密度的白噪聲，分別用矩形窗與漢寧窗處理後計算每個 bin 的平均功率。你應該量到漢寧窗的每 bin 功率約為矩形窗的 1.5 倍。再改用布萊克曼窗，驗證其比值接近 1.727。這就是「ENBW = 等效矩形濾波器帶寬」的實測意義。
 
-4. **Measure a tunable window family**: extend `window_metrics` to take a `beta` argument (`get_window(('kaiser', beta), N)`), then measure the Kaiser window for $\beta = 0,\ 2,\ 6,\ 12$ and record the main-lobe width, peak side lobe and roll-off. The expected progression is a roll-off improving from about -5.8 dB/octave to about -18 dB/octave while the main lobe widens from 2.00 bins to about 7.9 bins — the continuous version of "buy side-lobe depth with main-lobe width". Watch the endpoint value $w[0]$ approach 0 as $\beta$ grows: the smaller it is, the closer the periodic extension is to being continuous with vanishing slope, and the closer the roll-off gets to the theoretical -18 dB/octave. Finally set $\beta = 0$ (the rectangular window) and confirm the roll-off falls back to about -6 dB/octave.
-
-5. **Fool yourself with zero padding**: take two tones 0.3 Hz apart (below $\Delta f$) and compute their spectra at $N = 2048$ and $N = 8192$. No amount of padding produces two peaks, because the record itself lacks the resolution. Then raise $N$ to 65,536 and watch the pair finally separate — and compute how much observation time that required.
-
-6. **Verify what ENBW physically means**: generate white noise of unit power spectral density, pass it through the rectangular and Hann windows, and measure the average power per bin. The Hann window should read about 1.5x the rectangular window's per-bin power. Repeat with Blackman and confirm the ratio is near 1.727. That is the measurable meaning of "ENBW = equivalent rectangular filter bandwidth".
+   **Verify what ENBW physically means**: generate white noise of unit power spectral density, pass it through the rectangular and Hann windows, and measure the average power per bin. The Hann window should read about 1.5x the rectangular window's per-bin power. Repeat with Blackman and confirm the ratio is near 1.727. That is the measurable meaning of "ENBW = equivalent rectangular filter bandwidth".
 
 ## 參考文獻 References
 

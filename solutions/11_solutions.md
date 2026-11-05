@@ -1,4 +1,5 @@
 ---
+title_en: "Parametric Spectral Estimation: AR, MA, and ARMA Models: Exercise Solutions (Part 11)"
 title: "參數化譜估計：練習解答（系列第十一篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -14,7 +15,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：多速率訊號處理 解答 →](12_solutions.md)**
 
-# 練習解答 Solutions — 參數化譜估計
+> **← [Series index](README.md) | [Next: Part 12 solutions →](12_solutions.md)**
+
 
 本篇是[第十一篇正文](../articles/11-parametric-spectral.md)三道練習的完整解答。每一道都附上可直接
 執行的程式碼（`solutions/11_solutions_demo.py`），程式會印出本文件引用的每一個數字。`FS`、
@@ -637,7 +639,7 @@ of $\max_m \lvert k_m\rvert$ from 1 must be far larger than $10^{-16}$ to be wor
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係／預測 | 實測 |
 |---|---|---|

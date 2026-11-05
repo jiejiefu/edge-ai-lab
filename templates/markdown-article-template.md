@@ -1,5 +1,6 @@
 ---
 title: "<TITLE>（系列第 N 篇）"
+title_en: "<TITLE> (Part N)"
 author: "<AUTHOR>"
 date: "<YYYY-MM-DD>"
 layout: article
@@ -10,7 +11,8 @@ tags:
 ---
 
 > **← [上一篇：上一篇標題](XX-prev.md) | [系列目錄](../README.md) | [下一篇：下一篇標題 →](XX-next.md)**
-> *(Remove prev/next links as appropriate for first/last article)*
+
+> **← [Previous: Previous Title](XX-prev.md) | [Series index](../README.md) | [Next: Next Title →](XX-next.md)**
 
 # Abstract 摘要
 
@@ -30,7 +32,7 @@ tags:
 
 # Theory Background 理論背景
 
-## <子標題 1> <Subtitle 1 in English>
+## 子標題一 Subtitle One
 
 <中文理論展開>
 
@@ -44,7 +46,10 @@ $$
 <Same LaTeX formula>
 $$
 
-## <子標題 2> <Subtitle 2 in English>
+<!-- Each formula copy follows its surrounding language and is hidden in the
+other view, so both readers see the formula once. -->
+
+## 子標題二 Subtitle Two
 
 <中文理論展開>
 
@@ -104,8 +109,9 @@ np.random.seed(42)  # 確保可重現性 / Ensure reproducibility
 plt.savefig('assets/fig<N>_<topic>.png', dpi=150)
 ```
 
-- **Figure 1**: <中文圖說> – assets/fig<N>_<topic>.png
-- **Figure 1**: <English figure caption> – assets/fig<N>_<topic>.png
+![圖 N：<中文圖說>](assets/fig<N>_<topic>.png)
+
+*Figure N — <English figure caption>.*
 
 ---
 
@@ -138,6 +144,24 @@ plt.savefig('assets/fig<N>_<topic>.png', dpi=150)
 <補充材料、建議練習、完整程式碼路徑>
 
 <Supplementary materials, suggested exercises, full code path>
+
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[NN_solutions.md 練習解答 →](../solutions/NN_solutions.md)
+
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/NN_solutions.md)
+
+## 建議練習 Suggested Exercises
+
+1. **<中文題目一>**
+
+   **<English version one>**
+
+2. **<中文題目二>**
+
+   **<English version two>**
+
+3. **<中文題目三>**
+
+   **<English version three>**
 
 ## 參考文獻 References
 

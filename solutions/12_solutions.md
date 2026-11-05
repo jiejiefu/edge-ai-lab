@@ -1,4 +1,5 @@
 ---
+title_en: "Multirate Signal Processing and Filter Banks: Exercise Solutions (Part 12)"
 title: "多速率訊號處理與濾波器組：練習解答（系列第十二篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -15,7 +16,8 @@ tags:
 
 > **← [系列目錄](README.md)**
 
-# 練習解答 Solutions — 多速率訊號處理與濾波器組
+> **← [Series index](README.md)**
+
 
 本篇是[第十二篇正文](../articles/12-multirate.md)三道練習的完整解答。每一道都附上可直接
 執行的程式碼（`solutions/12_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -631,7 +633,7 @@ comparison becomes impossible — **that is a real cost, not a technicality**.
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係／預測 | 實測 |
 |---|---|---|

@@ -24,7 +24,8 @@ signal-processing/
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
 │   └── experiments/   # archived standalone scripts and media, unused
 ├── templates/         # markdown-article-template.md
-├── tools/             # build_series.sh (Pandoc HTML build)
+├── tools/             # build_series.sh, lang_filter.lua, lang_head.html, series.css
+├── build/             # generated HTML/PDF (not source)
 ├── requirements.txt
 ├── README.md
 └── CLAUDE.md
@@ -50,14 +51,23 @@ signal-processing/
 ## Style Guidelines
 
 - **Language**: Chinese body text first, English paragraph immediately after
+- **Front matter**: `title` is Chinese, `title_en` is English. The filter injects
+  a bilingual title pair and hides Pandoc's original title block.
+- **Headings**: level 1 `# English 中文`; level 2 and deeper `## 中文 English`
 - **Structure**: Abstract → Introduction → Theory → Methods → Implementation →
   Results → Discussion → Conclusion → Appendix (exercises, then
   `## 參考文獻 References`)
-- **Exercises**: a flat list, items 1–3 Chinese then 4–6 as English versions of
-  the same three. Every article links to its solutions file just above the list.
-- **Solutions**: same bilingual rule. Per exercise: 做法 / 量測結果 / 為什麼 /
-  陷阱, then the English Method / Measured results / Why / Pitfalls.
-- **Formulas**: LaTeX in `$$…$$` on its own lines, never inline mid-sentence
+- **Exercises**: three bilingual items, Chinese then English within each item.
+  Every article links to its solutions file just above the list.
+- **Solutions**: Chinese and English sections are separate. Per exercise: 做法 /
+  量測結果 / 為什麼 / 陷阱, then the English Method / Measured results / Why /
+  Pitfalls. Nav has a Chinese blockquote and an English blockquote separated by a
+  blank line. End with `## 小結` (Chinese table) and `## Takeaways` (English
+  table), not a bilingual `## 小結 Takeaways`. Do not add a body `#` title; the
+  front-matter title supplies the injected title pair.
+- **Formulas**: LaTeX in `$$…$$` on its own lines, never inline mid-sentence.
+  Display math follows its surrounding prose; repeat a formula after each
+  language if both views need it, because each copy is hidden in the other view.
 - **Figures**: English labels (DSP convention); captions bilingual
 - **Code**: Python with NumPy, SciPy, Matplotlib, PyWavelets
 - **Citations**: GB/T 7714-2015 (Chinese) / IEEE (English)
@@ -97,11 +107,36 @@ for f in scripts/[01]*.py; do python3.10 "$f"; done
 # Exercise-solution figures (separate from the article figures)
 for f in solutions/[01]*.py; do python3.10 "$f"; done
 
-# Build HTML for the 12 articles, the 12 solution documents and the index
+# Build HTML for the 12 articles, the 12 solution documents and the index.
+# HTML gets the language toggle; PDF stays bilingual in one file.
 bash tools/build_series.sh
 ```
 
-Scripts resolve `assets/` from their own location, so they work from any CWD.
+Output lands in `build/articles/`, `build/solutions/`, `build/README.html` and
+`build/pdf/`. Scripts resolve `assets/` from their own location, so they work
+from any CWD.
+
+## HTML language toggle
+
+The series has one bilingual Markdown source per document; the HTML build adds a
+same-page `EN` / `中文` toggle. Chinese is the default. `?lang=en` opens English
+directly, `localStorage['dsp-lang']` remembers the choice, and printing shows
+only the current language.
+
+- `tools/lang_filter.lua` classifies paragraphs, headings, tables, lists,
+  blockquotes and display math; splits bilingual headings; injects the title
+  pair and toggle button/script; keeps references shared.
+- `tools/lang_head.html` sets `data-lang` before first paint so the page never
+  flashes the other language.
+- `tools/series.css` contains the visibility rules
+  (`html:not([data-lang="en"]) .lang-en { display:none !important; }` and the
+  inverse for `.lang-zh`), the fixed toggle button, and print rules.
+- `tools/build_series.sh` applies the filter and head include to HTML only.
+  PDFs remain bilingual in one file.
+
+When editing the filter, rebuild and check at least one article and one solution:
+the `?lang=en` page should have `data-lang="en"`, English `<title>`, hidden
+`.lang-zh`, and no Chinese left inside `.lang-en` blocks.
 
 ## Dependencies
 

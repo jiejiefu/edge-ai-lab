@@ -1,4 +1,5 @@
 ---
+title_en: "Introduction to Signal Processing: From Time Domain to Frequency Domain: Exercise Solutions (Part 1)"
 title: "訊號處理入門：練習解答（系列第一篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -13,7 +14,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：第二篇解答 →](02_solutions.md)**
 
-# 練習解答 Solutions — 訊號處理入門
+> **← [Series index](README.md) | [Next: Part 2 solutions →](02_solutions.md)**
+
 
 本篇是[第一篇正文](../articles/01-intro.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/01_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -405,7 +407,7 @@ $x[n] = e^{j1.5n}$, with nothing changed but the record length:
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

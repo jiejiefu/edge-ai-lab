@@ -1,4 +1,5 @@
 ---
+title_en: "Introduction to Signal Processing: From Time Domain to Frequency Domain (Part 1)"
 title: "訊號處理入門：從時域到頻域（系列第一篇）"
 author: "Signal Processing Team"
 date: "2026-04-23"
@@ -13,6 +14,8 @@ tags:
 ---
 
 > **← [系列目錄](../README.md) | [下一篇：頻域分析與 FFT →](02-fft.md)**
+
+> **← [Series index](../README.md) | [Next: Frequency-Domain Analysis and the FFT →](02-fft.md)**
 
 # Abstract 摘要
 
@@ -466,7 +469,7 @@ The next article dives into frequency-domain analysis: the mathematics of the DF
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章所有程式碼整合在 `scripts/01_intro_demo.py` 中，產生三張圖：`assets/fig01_sampling_aliasing.png`、`assets/fig01_reconstruction.png`、`assets/fig01_windowing.png`。腳本依序印出：取樣率與 Nyquist 頻率、記錄長度、頻率格距 $\Delta f$、混疊折疊頻率與三種取樣率下的可見成分、重建誤差三項、窗的峰值與旁瓣地板各兩項。修改 `FS`、`F1`、`F2`、`F0`、`FS_R`、`K_TONE` 等參數即可重新量測整組結果。
 
@@ -489,12 +492,6 @@ All code from this article is consolidated in `scripts/01_intro_demo.py`, which 
 3. **用 ROC 找出 DFT 沒有物理意義的案例**：比較三個序列——$x[n] = 0.9^n e^{j 0.9 n}u[n]$（ROC 為 $|z| > 1/0.9$，**包含**單位圓）、$x[n] = e^{j 0.9 n}u[n]$（ROC 為 $|z| < 1$，**不包含**單位圓）、以及 $x[n] = e^{j 1.5 n}u[n]$（ROC 為 $|z| < 1.5$，**不包含**單位圓）。對三者各算一次長度 256 的 DFT。後兩者都會印出一組看起來合理的數字，但它們沒有物理意義。用「$\sum_n |x[n]|^2$ 是否收斂」這個判準解釋：凡 $|x[n]| = 1$ 恆定者都是**邊際穩定**，DTFT 在單位圓上不存在，DFT 算出的其實是截斷的 Dirichlet 核 $D_N(\omega - \omega_0)$，其數值由「格點離 $\omega_0$ 多近」決定，而 $\omega_0$ 是否落在格點上是 $N$ 與 $\omega_0$ 的機緣巧合。**把 $N$ 從 16 換到 128，同一個序列會給出不同答案。**第一個序列因為 $|x[n]| = 0.9^n$ 衰減而收斂，其 DTFT 存在，DFT 隨 $N$ 增大穩定逼近解析值 $0.9 e^{j 0.9}/(1 - 0.9 e^{-j(\omega - 0.9)})|_{\omega = \omega_0} = 4.5$。**重點：分界線是 $|x[n]|$ 是否趨於零，與 $\omega_0$ 落在哪裡完全無關。**
 
    **Use the ROC to find a case where the DFT has no physical meaning**: take $x[n] = e^{j0.9n}\,u[n]$ (ROC $|z| < 1$, which contains the unit circle) and $x[n] = e^{j1.5n}\,u[n]$ (ROC $|z| < 1.5$, which does not). Compute a 256-point DFT of each. The DTFT of the second sequence has no value on the unit circle, yet the DFT still prints a set of entirely plausible numbers. Track how those numbers behave as $N$ grows, and use the criterion "is $\sum_n |x[n]|^2$ finite?" to explain why: $|x[n]| = 1$ for $e^{j1.5n}$, so it is **marginally stable** and its frequency response is a generalised function, $\sum_n \delta(\omega - 1.5)$, rather than an ordinary function, so any single bin's value depends on $N$ rather than on physics. Finally compute $x[n] = 0.8\,e^{j0.9n}$ and confirm the values are now stable, because the ROC contains the unit circle.
-
-4. **Find the scaling of the reconstruction error.** Change `FS_R` from 100 to 200, 400 and 800 (20, 40, 80 and 160 samples per cycle), recording the maximum error of linear interpolation and of the zero-order hold each time. Linear interpolation should improve by roughly $2\times 10\log_2(\text{factor})$ dB while the zero-order hold improves by only $10\log_2(\text{factor})$ dB. **Plot both on logarithmic axes and read off the ratio of the slopes: it should approach 2:1** — measured evidence for calling one second-order and the other first-order. Then compare the ZOH with the ideal sinc at 800 Hz (160 samples per cycle) and confirm that even when the ZOH's error has fallen to $10^{-3}$, it is still more than 100x worse than the ideal solution.
-
-5. **Quantisation versus oversampling.** Start with a sinusoid at $\sigma = 0.25$ V into a 12-bit ADC with $\pm 5$ V full scale and first verify $\mathrm{SQNR} \approx 6.02\times12 + 1.76 = 74.0$ dB. Then double the sampling rate from 1 kHz up to 64 kHz, measuring the output noise RMS and the SNR at each step. You should see the SNR rise by about 3 dB per doubling **on the same 12-bit converter**, until the input's own occupied bandwidth (here roughly 5 Hz) becomes the limit. Finally sweep the bit depth (8, 10, 12, 14, 16 bits) and confirm 12 dB per 2 bits, and explain why oversampling and extra bits are not interchangeable in cost: the former wastes bandwidth, the latter wastes bit rate.
-
-6. **Use the ROC to find a case where the DFT has no physical meaning.** Compare three sequences: $x[n] = 0.9^n e^{j0.9n}u[n]$ (ROC $|z| > 1/0.9$, which **does** contain the unit circle), $x[n] = e^{j0.9n}u[n]$ (ROC $|z| < 1$, which does **not**), and $x[n] = e^{j1.5n}u[n]$ (ROC $|z| < 1.5$, which does **not**). Compute a 256-point DFT of each. The latter two print a set of entirely plausible numbers, and neither is physically meaningful. Explain with the criterion "is $\sum_n |x[n]|^2$ convergent?": anything with $|x[n]| = 1$ exactly is **marginally stable**, its DTFT does not exist on the unit circle, and what the DFT actually computes is the truncated Dirichlet kernel $D_N(\omega - \omega_0)$, whose value is set by how close the grid happens to land to $\omega_0$ — and whether it lands there at all is a coincidence of $N$ against $\omega_0$. **Change $N$ from 16 to 128 and the same sequence gives a different answer.** The first sequence converges because $|x[n]| = 0.9^n$ decays, so its DTFT exists and its DFT converges on the analytic value as $N$ grows. **The dividing line is whether $|x[n]| \to 0$, and has nothing to do with where $\omega_0$ happens to fall.**
 
 ## 參考文獻 References
 

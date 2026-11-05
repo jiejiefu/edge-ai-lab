@@ -1,4 +1,5 @@
 ---
+title_en: "FIR Filter Design Methods (Part 9)"
 title: "FIR 濾波器設計方法（系列第九篇）"
 author: "Signal Processing Team"
 date: "2026-05-16"
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：統計訊號處理與 PSD 估計](08-statistical-psd.md) | [系列目錄](../README.md) | [下一篇：自適應濾波 →](10-adaptive-filtering.md)**
+
+> **← [Previous: Statistical Signal Processing and PSD Estimation](08-statistical-psd.md) | [Series index](../README.md) | [Next: Adaptive Filtering →](10-adaptive-filtering.md)**
 
 # Abstract 摘要
 
@@ -130,6 +133,13 @@ $$
 3. **Type III/IV 給出高通或微分特性**，因為它們在 DC 有強制零點——這正是「反對稱 = 線性相位微分器」的來源。
 
 Combining "symmetric/antisymmetric" with "parity of $M$" gives the four types. The question that matters is which zeros are **forced**. Both corner responses are pair sums over $n$ and $M-1-n$, so cancellation depends only on parity and symmetry: antisymmetry of either parity forces $H(0)=0$; even length with symmetry *or* odd length with antisymmetry forces $H(\pi)=0$.
+
+| Type | Symmetry | $M$ | Free parameters | DC | Nyquist | $\tau_g$ |
+|------|----------|-----|-----------------|----|---------|----------|
+| **Type I** | symmetric | odd | $(M+1)/2$ | — | — | $(M-1)/2$ |
+| **Type II** | symmetric | even | $M/2$ | — | **0 (forced)** | $(M-1)/2$ |
+| **Type III** | antisymmetric | odd | $(M-1)/2$ | **0 (forced)** | **0 (forced)** | $(M-1)/2$ |
+| **Type IV** | antisymmetric | even | $M/2$ | **0 (forced)** | — | $(M-1)/2$ |
 
 Here one point deserves honesty: **secondary sources disagree about the corner zeros of Types III and IV**. The table above follows from the pairing argument and is verified directly by the script with random coefficients. For Type IV, $H(\pi) = 2\sum_{n<M/2}h[n](-1)^n$ is generally non-zero — the minimal counterexample is $M=4$ with $h=[a,b,-b,-a]$, whose $H(\pi)=2(a-b)$; it cancels only when $a=b$. The widespread claim that Type IV has a forced Nyquist zero is therefore incorrect.
 
@@ -485,7 +495,7 @@ The next article introduces adaptive filters — LMS and RLS — for signals who
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章所有程式碼整合在 `scripts/09_fir_design_demo.py`，產生三張圖：`assets/fig09_window_method.png`、`assets/fig09_pm_vs_window.png`、`assets/fig09_impulse.png`。腳本內的 `measure()` 是所有表格數值的唯一來源，`fir_type()` 負責分類，`ideal_lowpass()` 與 `windowed_lowpass()` 產生四種類型的真實設計。修改 `CUTOFF`、`TRANSITION` 或 `NTAPS` 即可重新量測整組比較。
 
@@ -495,19 +505,19 @@ All code from this article is consolidated in `scripts/09_fir_design_demo.py`, w
 
 > **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/09_solutions.md)
 
-## 建議練習
+## 建議練習 Suggested Exercises
 
 1. **量測「達到同一阻帶衰減所需的抽頭數」，並找出窗函數法曲線的平台位置。** 沿用腳本的 `_atten()` 迴圈，把目標從 -60 dB 改為 -40、-50、-70、-80 dB，對四種窗與 Parks-McClellan 各掃描一次。預期結果是：每條窗函數曲線都會在接近其**遠端地板**處出現水平平台（海明約在 -67 dB、漢寧約在 -116 dB、布萊克曼約在 -125 dB），因為在那個區間內增加抽頭只會讓過渡帶變窄，而規格邊緣仍舊太靠近斜坡。把目標設在平台之上時，抽頭數會呈現階躍式下降——這解釋了為什麼「多加 40 個抽頭完全沒有改善」是窗函數法常見的挫折。Parks-McClellan 的曲線則沒有平台，因為 minimax 解在整個阻帶上是等漣波的。
 
+   **Measure the taps needed for a fixed stopband attenuation and find the plateaus.** Reuse the script's `_atten()` loop, change the target to -40, -50, -70 and -80 dB, and sweep for each of the four windows plus Parks-McClellan. Expect every window curve to flatten out near its own **far floor** (Hamming around -67 dB, Hann around -116 dB, Blackman around -125 dB), because in that region extra taps only narrow the transition band while the specified edge is still too close to the skirt. Targets above a plateau make the tap count drop in steps — which is why "forty more taps and nothing improved" is a familiar window-method frustration. The Parks-McClellan curve has no plateau, because a minimax solution is equiripple across the whole stopband.
+
 2. **用 `firwin` 掃描 Kaiser 窗，把本文的兩個阻帶欄位對照起來。** 對 $\beta = 0, 2, 4, 6, 8, 12$（`get_window(('kaiser', beta), M)`）各設計一個 $M = 165$ 的低通，量測「阻帶衰減 @110 Hz」與「遠端地板 @300–500 Hz」。你會看到 $\beta$ 增大時兩個數字以**不同的速率**下降：遠端地板很快趨近 Kaiser 的理論旁瓣層級，而邊緣值下降得慢得多，因為過渡帶同步變寬。找出使兩者相等的那個 $\beta$——那個設計是「在給定抽頭數下最被動態範圍限制」的工作點。
+
+   **Sweep the Kaiser window and separate the two stopband quantities.** For $\beta = 0, 2, 4, 6, 8, 12$ (`get_window(('kaiser', beta), M)`), design an $M = 165$ low-pass and measure both "attenuation at 110 Hz" and "far floor over 300-500 Hz". The two fall at **different rates** as $\beta$ grows: the far floor approaches the theoretical Kaiser side-lobe level quickly, while the edge value falls slowly because the transition band widens in step. Find the $\beta$ at which they cross — that design is the operating point most limited by dynamic range at a given tap count.
 
 3. **親手破壞並修復對稱性，觀察 Type I-IV 的強制零點如何移動。** 取腳本的 `h_type["I"]`（$M = 33$，對稱），把最後一個係數加上 $0.01$：`h[-1] += 0.01`。用 `freqz` 在 $[0, 500]$ 上量測，你會看到原本在 500 Hz 的 -77.97 dB 立刻變成一個有限值（約 -60 dB 量級），因為不再有配對消去。反過來，把 `h_type["IV"]` 改成偶數長度並強制對稱，觀察 DC 的 -308.39 dB 強制零點消失。再把長度從 33 改成 34，觀察 $\tau_g$ 從 16.0 跳到 16.5——這就是半樣本延遲實際長什麼樣子。
 
-4. **Measure the taps needed for a fixed stopband attenuation and find the plateaus.** Reuse the script's `_atten()` loop, change the target to -40, -50, -70 and -80 dB, and sweep for each of the four windows plus Parks-McClellan. Expect every window curve to flatten out near its own **far floor** (Hamming around -67 dB, Hann around -116 dB, Blackman around -125 dB), because in that region extra taps only narrow the transition band while the specified edge is still too close to the skirt. Targets above a plateau make the tap count drop in steps — which is why "forty more taps and nothing improved" is a familiar window-method frustration. The Parks-McClellan curve has no plateau, because a minimax solution is equiripple across the whole stopband.
-
-5. **Sweep the Kaiser window and separate the two stopband quantities.** For $\beta = 0, 2, 4, 6, 8, 12$ (`get_window(('kaiser', beta), M)`), design an $M = 165$ low-pass and measure both "attenuation at 110 Hz" and "far floor over 300-500 Hz". The two fall at **different rates** as $\beta$ grows: the far floor approaches the theoretical Kaiser side-lobe level quickly, while the edge value falls slowly because the transition band widens in step. Find the $\beta$ at which they cross — that design is the operating point most limited by dynamic range at a given tap count.
-
-6. **Break and repair symmetry, and watch the forced zeros move.** Take the script's `h_type["I"]` ($M = 33$, symmetric) and add `h[-1] += 0.01`. Measure on $[0, 500]$ with `freqz`: the 500 Hz value jumps from -77.97 dB to something finite (of order -60 dB), because the pairing no longer cancels. Conversely, turn `h_type["IV"]` into an even-length symmetric filter and watch its forced -308.39 dB DC zero disappear. Then change the length from 33 to 34 and watch $\tau_g$ jump from 16.0 to 16.5 — that is what a half-sample delay actually looks like.
+   **Break and repair symmetry, and watch the forced zeros move.** Take the script's `h_type["I"]` ($M = 33$, symmetric) and add `h[-1] += 0.01`. Measure on $[0, 500]$ with `freqz`: the 500 Hz value jumps from -77.97 dB to something finite (of order -60 dB), because the pairing no longer cancels. Conversely, turn `h_type["IV"]` into an even-length symmetric filter and watch its forced -308.39 dB DC zero disappear. Then change the length from 33 to 34 and watch $\tau_g$ jump from 16.0 to 16.5 — that is what a half-sample delay actually looks like.
 
 ## 參考文獻 References
 

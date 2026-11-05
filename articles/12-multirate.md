@@ -1,4 +1,5 @@
 ---
+title_en: "Multirate Signal Processing and Filter Banks (Part 12)"
 title: "多速率訊號處理與濾波器組（系列第十二篇）"
 author: "Signal Processing Team"
 date: "2026-05-16"
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：參數化譜估計](11-parametric-spectral.md) | [系列目錄](../README.md)**
+
+> **← [Previous: Parametric Spectral Estimation](11-parametric-spectral.md) | [Series index](../README.md)**
 
 # Abstract 摘要
 
@@ -224,7 +227,16 @@ The step most often missed in practice is that **the two subbands are misaligned
 7. **複合濾波器在 $L f_s$ 上求值，且端到端增益是 $\lvert H\rvert/L$**。這是本版在實作中發現的第二個真實錯誤：舊版以輸入取樣率求值，於是 450 Hz 被報成 -70.20 dB（正確的端到端值是 -30.57 dB）、150 Hz 被報成 -57.00 dB（正確值是 -0.00 dB）。腳本同時印出 $\lvert H\rvert$ 與 $\lvert H\rvert/L$，並且用 $N = 65536$ 的長記錄交叉驗證 450 Hz 的衰減量（預測 -30.57 dB 對實測 -30.56 dB），同時指出 $N = 512$ 的短記錄低估了 1.96 dB。
 8. **報告輸出真正擁有的頻率**。450 Hz 高於輸出記錄的 Nyquist，因此**輸出裡沒有 450 Hz 成分**；它的能量落在 $800 - 450 = 350$ Hz。腳本的分量表因此多一欄「lands at」，圖 (b) 也把殘留畫在 350 Hz 而不是在 450 Hz。
 
-**Data**: a single deterministic signal of four known tones at $f_s = 1000$ Hz, $N = 512$: 50 Hz at 1.0, 150 Hz at 0.5, 300 Hz at 0.3, and a **450 Hz at 0.2** which lies **above the 400 Hz Nyquist of the 800 Hz output rate**. The 450 Hz component is new: without it the 1000 → 800 Hz conversion figure cannot demonstrate anything, because aliasing would be impossible and the whole plot could only show that nothing happened. Measured record power 0.687774.
+**Data**: a single deterministic signal of four known tones at $f_s = 1000$ Hz, $N = 512$:
+
+| Component | Amplitude | Position |
+|-----------|-----------|----------|
+| 50 Hz | 1.0 | Below the new Nyquist |
+| 150 Hz | 0.5 | Below the new Nyquist |
+| 300 Hz | 0.3 | Below the new Nyquist |
+| **450 Hz** | **0.2** | **Above the 400 Hz Nyquist of the 800 Hz rate** |
+
+The 450 Hz component is new: without it the 1000 → 800 Hz conversion figure cannot demonstrate anything, because aliasing would be impossible and the whole plot could only show that nothing happened. Measured record power 0.687774.
 
 **Tools**: SciPy's `decimate` (including its built-in anti-alias FIR), `firwin`, `freqz`, `resample_poly` and `upfirdn`; PyWavelets' `Wavelet('db4').filter_bank` for the analysis and synthesis filters; styling from the shared `scripts/theme.py`.
 
@@ -429,9 +441,25 @@ _ulps = MSE_PR / (np.finfo(float).eps * np.mean(SIG ** 2))   # 1.05e-16
 
 Once the record closes on a whole period and the read is windowed, every length converges to $\approx 1.1\times10^{-3}$, the same order as the filter's predicted $8.48\times10^{-4}$. **The conclusion is unchanged but sharper**: the anti-alias filter does attenuate 150 Hz by about 55 dB rather than removing it, and the 0.003021 in Fig. 1(c) is that attenuation plus the leakage of a 512-point record.
 
-**Aliasing is a phasor sum, verified phase by phase.** After decimation by 4 both 300 Hz and 450 Hz fold onto 50 Hz, and 150 Hz folds onto 100 Hz. The phase after folding is fixed by the sign of the residue $r = f - \mathrm{round}(f/250)\cdot 250$: 50 Hz contributes **+1.0**, 300 Hz **+0.3** (both with $r = +50$, phase 0), and 450 Hz **-0.2** ($r = -50$, phase $\pi$), for an analytic sum of **+1.1000**. The measured 50 Hz amplitude is **1.095754**, within 4.2e-03 of the analytic value (record leakage), against 0.996689 for the tone alone. Naive decimation therefore puts a **+0.82 dB, +0.099 absolute error** on the 50 Hz component — and **the sign of that error depends on the phases**: the same magnitudes under adverse phases would give 1.5, a factor of **1.50x**. With proper decimation 50 Hz survives at **0.995353** and both aliases are gone.
+**Aliasing is a phasor sum, verified phase by phase.** After decimation by 4 both 300 Hz and 450 Hz fold onto 50 Hz, and 150 Hz folds onto 100 Hz. The phase after folding is fixed by the sign of the residue $r = f - \mathrm{round}(f/250)\cdot 250$:
+
+| Component | Amplitude | Folded frequency | Residue $r$ | Phase | Contribution |
+|-----------|-----------|------------------|-------------|-------|--------------|
+| 50 Hz | 1.0 | 50 Hz | +50 | 0 | **+1.0** |
+| 300 Hz | 0.3 | 50 Hz | +50 | 0 | **+0.3** |
+| 450 Hz | 0.2 | 50 Hz | -50 | $\pi$ | **-0.2** |
+| | | | | Analytic sum | **+1.1000** |
+
+50 Hz contributes **+1.0**, 300 Hz **+0.3** (both with $r = +50$, phase 0), and 450 Hz **-0.2** ($r = -50$, phase $\pi$). The measured 50 Hz amplitude is **1.095754**, within 4.2e-03 of the analytic value (record leakage), against 0.996689 for the tone alone. Naive decimation therefore puts a **+0.82 dB, +0.099 absolute error** on the 50 Hz component — and **the sign of that error depends on the phases**: the same magnitudes under adverse phases would give 1.5, a factor of **1.50x**. With proper decimation 50 Hz survives at **0.995353** and both aliases are gone.
 
 **The amplitude bookkeeping of rational conversion**: `resample_poly(up=4, down=5)` returns 512 → **410** samples (the exact duration would give 409.6, so the length is ceiled). Measured per component, noting the "lands at" column: 50 Hz 0.9967 → 0.996964 (**0.00 dB**), 150 Hz 0.4996 → 0.499116 (**-0.01 dB**), 300 Hz 0.2970 → 0.296575 (**-0.01 dB**), and **450 Hz 0.1998 → 0.007432 (-28.59 dB) landing at 350 Hz**. All three in-band components hold their amplitude to within 0.01 dB, so **`resample_poly` introduces no $\sqrt{L}$ gain**. That factor appears only if you zero-stuff and filter by hand, and here it is measured: record power falls from 0.687774 to 0.343887 (**exactly a factor $1/L = 1/2$**) and the 50 Hz amplitude falls from 0.9967 to **0.4693** (**also exactly $1/L$**, because $Y_u(e^{j\omega}) = X(e^{jL\omega})/L$); the same kernel scaled by $L = 2$ gives **0.9386**, back to the original, a difference of exactly **+6.02 dB** $= 20\log_{10}2$. **A kernel wrong by a factor $L$ is an amplitude error of that same factor, and it is completely silent unless the reconstructed amplitudes are measured.**
+
+| Component | Original | Lands at | Converted amplitude | Change |
+|-----------|----------|----------|---------------------|--------|
+| 50 Hz | 0.9967 | 50 Hz | 0.996964 | **0.00 dB** |
+| 150 Hz | 0.4996 | 150 Hz | 0.499116 | **-0.01 dB** |
+| 300 Hz | 0.2970 | 300 Hz | 0.296575 | **-0.01 dB** |
+| **450 Hz** | 0.1998 | **350 Hz** | **0.007432** | **-28.59 dB** |
 
 **450 Hz lands at 350 Hz, not at 450 Hz.** 450 Hz is above the output record's Nyquist, so the output contains **no** 450 Hz component at all; after decimation it sits at $800 - 450 = 350$ Hz. (Measuring a "450 Hz component" of an 800 Hz record returns the same number, since $450 \equiv -350 \pmod{800}$ are conjugate partners of the same real sinusoid — but quoting a frequency the output cannot contain is meaningless.)
 
@@ -518,7 +546,7 @@ This article turns multirate processing from a set of formulas and operations in
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章所有程式碼整合在 `scripts/12_multirate_demo.py`，產生三張圖：`assets/fig12_decimation.png`、`assets/fig12_rate_conversion.png`、`assets/fig12_filterbank.png`。腳本內 `freq_response_at()` 與 `tone_amplitude()` 是**所有振幅量測的唯一實作**（因此「每個數字都用同一把尺量」），`alias_fold()` 是相量摺疊的唯一出處，`periodic_mag()` 負責把降取樣後的週期性譜畫滿共用的頻率軸，`pr_filter_bank()` 是濾波器組的唯一實作。腳本依序印出：截止頻率兩個公式的對照、抗混疊濾波器的逐點響應、直接與正確降取樣的摺疊與相量分析、有理數轉換的振幅表、零戳與內插核的功率帳、複合濾波器的設計與 **0.000e+00 的逐點驗證**、以及濾波器組的延遲、增益、MSE 與 ulp 數。改動 `COMPONENTS` 加入更高頻的成分可直接看到抗混疊濾波器開始作用；把 `UP` 改成 1 則可驗證練習 2 所述的「舊公式只在 $L=1$ 時正確」。
 
@@ -528,7 +556,7 @@ All code from this article is consolidated in `scripts/12_multirate_demo.py`, wh
 
 > **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/12_solutions.md)
 
-## 建議練習
+## 建議練習 Suggested Exercises
 
 1. **掃描降取樣倍數 $M$，驗證相量預測的正負號。** 令 $M$ 依序取 2、3、4、5、6，每次量測直接降取樣後 50 Hz 的振幅，並與腳本用 `alias_fold()` 算出的解析值比較。餘數 $r = f - \mathrm{round}(f/f_s')f_s'$ 的符號會隨 $M$ 跳動，而實測值緊緊跟上：
 
@@ -542,7 +570,21 @@ All code from this article is consolidated in `scripts/12_multirate_demo.py`, wh
 
    括號內是相位符號。這張表把「混疊誤差取決於相位」從一句話變成一個可以預測的量，而且直接證明**只寫「$f_2$ 混疊到 $f_1$」而不提相位的敘述是不完整的**。注意 $M=2$ 時 300 Hz 摺疊到的是 200 Hz 而**不是** 100 Hz（餘數是 $-200$，即 $300 - 500$），而 $M=3$ 時**沒有任何**成分落到 50 Hz 上，所以 50 Hz 振幅會乾淨地回到 1.0。順著做下去，把 `COMPONENTS` 的相位也參數化（用 $\cos(2\pi f t + \phi)$ 取代 $\sin(2\pi f t)$），觀察同一組振幅可以給出從 $1.5 - 0.2 = 1.3$ 到 $1.5 + 0.2 = 1.7$ 之間的任何 50 Hz 振幅——這就是為什麼混疊不能用「原振幅相加」來估計。
 
+   **Sweep the decimation factor $M$ and verify the sign of the phasor prediction.** Set $M$ to 2, 3, 4, 5, 6 in turn, measure the 50 Hz amplitude after naive decimation each time, and compare against the analytic value from `alias_fold()`. The sign of the residue $r = f - \mathrm{round}(f/f_s')f_s'$ flips as $M$ changes, and the measurement follows it:
+
+      | $M$ | $f_s'$ | 50 Hz | 150 Hz | 300 Hz | 450 Hz |
+      |-----|--------|-------|--------|--------|--------|
+      | 2 | 500.00 | 50.00 (+) | 150.00 (+) | **200.00 (-)** | **50.00 (-)** |
+      | 3 | 333.33 | 50.00 (+) | 150.00 (+) | **33.33 (-)** | **116.67 (+)** |
+      | 4 | 250.00 | 50.00 (+) | **100.00 (-)** | 50.00 (+) | 50.00 (-) |
+      | 5 | 200.00 | 50.00 (+) | **50.00 (-)** | 100.00 (-) | 50.00 (+) |
+      | 6 | 166.67 | 50.00 (+) | **16.67 (-)** | 33.33 (-) | 50.00 (-) |
+
+      The brackets give the phase sign. This turns "the aliasing error depends on phase" into a predictable quantity and shows directly that **a statement like "$f_2$ aliases onto $f_1$" is incomplete without the phase**. Note that at $M=2$ the 300 Hz tone folds onto **200 Hz, not 100 Hz** (the residue is $-200$, i.e. $300-500$), and that at $M=3$ **no** component lands on 50 Hz at all, so the 50 Hz amplitude returns cleanly to 1.0. Continuing, parameterise the phases too (replace $\sin(2\pi ft)$ by $\cos(2\pi ft + \phi)$) and watch the 50 Hz amplitude take any value between $1.5 - 0.2 = 1.3$ and $1.5 + 0.2 = 1.7$ from the same magnitudes — which is exactly why aliasing cannot be estimated by adding original magnitudes.
+
 2. **掃描 $(L, M)$ 找出兩個截止公式一致的所有情形，並把舊公式的代價量出來。** 對 $L, M \in \{1..8\}$ 的全部 64 組計算 $\min(f_s/2, (L/M)f_s/2)$ 與 $\min(f_s/2L,\ f_s/2M)$。你會發現兩者**只在 $L = 1$ 時相等（8 組）**，也就是只有純降取樣的情形；**其餘 56 組全部偏低**，比值「新/舊」落在 **2.000 到 8.000** 之間。這把「舊公式錯在原則上」從一個論證變成一個可以列印出來的表格。接著取 $L = 4, M = 1$（純內插，輸出取樣率不變、可用頻帶 $0 \to 500$ Hz）這組最具殺傷力的例子：舊公式給 $\min(125,\ 500) = 125$ Hz，正確公式給 500 Hz——**舊公式保留可用頻帶的四分之一而砍掉其餘四分之三**。最後把這個錯誤真正做成一個量測：把複合濾波器重新設計成截止在舊公式給的 100 Hz（`firwin(101, 1/(2*max(UP, DOWN)))`），觀察 $|H|$ 在 150 Hz 從 -57.00 dB 變成 -63.43 dB、在 300 Hz 從 -66.45 dB 變成 -73.03 dB，而在 450 Hz 從 -70.20 dB 變成 -76.47 dB。**重點是：舊截止並不會讓 450 Hz 更容易通過——真正被殺死的是本來該保留的 150 Hz 與 300 Hz。** 這是「截止偏低」的真正危害所在，也是為什麼「低 4 倍」比「數值不巧」嚴重得多。
+
+   **Sweep $(L, M)$ to find every case where the two cutoff formulas agree, then price the old one.** Compute $\min(f_s/2, (L/M)f_s/2)$ and $\min(f_s/2L,\ f_s/2M)$ for all 64 combinations with $L, M \in \{1..8\}$. They are **equal only when $L = 1$ (8 cases)**, i.e. only for pure decimation; **the other 56 are all too low**, with new/old between **2.000 and 8.000**. That converts "the old formula is wrong in principle" from an argument into a table you can print. Then take the most damaging case, $L = 4, M = 1$ (pure interpolation, output rate unchanged, usable band $0 \to 500$ Hz): the old formula gives $\min(125,\ 500) = 125$ Hz against a correct 500 Hz, so it **keeps a quarter of the usable band and discards the other three quarters**. Finally turn that mistake into a measurement: redesign the composite filter with the old 100 Hz cutoff (`firwin(101, 1/(2*max(UP, DOWN)))`) and watch $|H|$ at 150 Hz go from -57.00 dB to -63.43 dB, at 300 Hz from -66.45 dB to -73.03 dB, and at 450 Hz from -70.20 dB to -76.47 dB. **The point is that a cutoff this low does not let 450 Hz through more easily — what it kills is the 150 Hz and 300 Hz that were supposed to be kept.** That is the real harm of a low cutoff, and why "4x too low" is far more serious than an unlucky number.
 
 3. **親手破壞濾波器組，把三個原始缺陷的代價量出來。** 依序做實驗並記錄每次的 MSE 與 ulp 數：(a) 完整實作 → 延遲 64、MSE **1.597837e-32（1.05e-16 ulp）**；(b) 拿掉合成濾波（把 `upfirdn(Lo_R, u0)` 換成 `u0`）→ 延遲變成 **58**、MSE **1.470155**，即 **9.63e+15 ulp**——注意它比訊號功率 0.687774 還**大**，所以殘差不只是「可見」，而是重建已經發散。(c) 拿掉延遲補償（把 `XHAT_ALIGNED` 換成 `XHAT[:N]`）；(d) 兩者都拿掉。只有 (a) 的數字在 ulp 尺度上是零。接著把 `WAVELET` 換成 `db1`、`db6`、`sym4`、`coif3`：
 
@@ -556,31 +598,17 @@ All code from this article is consolidated in `scripts/12_multirate_demo.py`, wh
 
    全部維持在 ulp 級（`sym4` 略差但仍在 1e-9 ulp 內），因為 PR 條件對任何正交小波都成立——**這證明了本文驗證的是「濾波器組的結構」而不是「恰好這組濾波器」**，而且量測延遲恰好等於 `PAD_MULT × taps`（16、64、96、144），再次印證內在延遲為 0。最後改 `PAD_MULT` 為 0：此時脈衝量測出的延遲**真的是 0**（這是最直接的證明），但輸出長度掉到 519，已經無法在位移 64 處切出完整的 512 點視窗；遍歷所有位移找最佳對齊仍得到 MSE **0.0004**，而訊號功率為 0.687774。這說明**前導補零不只是為了避免邊界效應，也是為了讓「延遲 = 補零長度」這個量測乾淨成立**。
 
-4. **Sweep the decimation factor $M$ and verify the sign of the phasor prediction.** Set $M$ to 2, 3, 4, 5, 6 in turn, measure the 50 Hz amplitude after naive decimation each time, and compare against the analytic value from `alias_fold()`. The sign of the residue $r = f - \mathrm{round}(f/f_s')f_s'$ flips as $M$ changes, and the measurement follows it:
+   **Break the filter bank on purpose and price each of the three original defects.** Run the experiments and record the MSE and ulp count each time: (a) the full implementation → delay 64, MSE **1.597837e-32 (1.05e-16 ulps)**; (b) remove the synthesis filtering (`upfirdn(Lo_R, u0)` → `u0`) → the delay becomes **58** and the MSE **1.470155**, or **9.63e+15 ulps** — note it is *larger* than the signal power 0.687774, so the reconstruction has not merely become visible, it has diverged; (c) remove the delay compensation (`XHAT_ALIGNED` → `XHAT[:N]`); (d) both. Only (a) is zero at the ulp scale. Then set `WAVELET` to `db1`, `db6`, `sym4`, `coif3`:
 
-   | $M$ | $f_s'$ | 50 Hz | 150 Hz | 300 Hz | 450 Hz |
-   |-----|--------|-------|--------|--------|--------|
-   | 2 | 500.00 | 50.00 (+) | 150.00 (+) | **200.00 (-)** | **50.00 (-)** |
-   | 3 | 333.33 | 50.00 (+) | 150.00 (+) | **33.33 (-)** | **116.67 (+)** |
-   | 4 | 250.00 | 50.00 (+) | **100.00 (-)** | 50.00 (+) | 50.00 (-) |
-   | 5 | 200.00 | 50.00 (+) | **50.00 (-)** | 100.00 (-) | 50.00 (+) |
-   | 6 | 166.67 | 50.00 (+) | **16.67 (-)** | 33.33 (-) | 50.00 (-) |
+      | wavelet | taps | measured delay | MSE | ulps |
+      |---------|------|----------------|-----|------|
+      | db1 | 2 | 16 | 1.8390e-32 | 1.20e-16 |
+      | **db4** | 8 | 64 | 1.5978e-32 | 1.05e-16 |
+      | db6 | 12 | 96 | 1.9179e-32 | 1.26e-16 |
+      | sym4 | 8 | 64 | 9.2665e-26 | 6.07e-10 |
+      | coif3 | 18 | 144 | 2.5745e-32 | 1.69e-16 |
 
-   The brackets give the phase sign. This turns "the aliasing error depends on phase" into a predictable quantity and shows directly that **a statement like "$f_2$ aliases onto $f_1$" is incomplete without the phase**. Note that at $M=2$ the 300 Hz tone folds onto **200 Hz, not 100 Hz** (the residue is $-200$, i.e. $300-500$), and that at $M=3$ **no** component lands on 50 Hz at all, so the 50 Hz amplitude returns cleanly to 1.0. Continuing, parameterise the phases too (replace $\sin(2\pi ft)$ by $\cos(2\pi ft + \phi)$) and watch the 50 Hz amplitude take any value between $1.5 - 0.2 = 1.3$ and $1.5 + 0.2 = 1.7$ from the same magnitudes — which is exactly why aliasing cannot be estimated by adding original magnitudes.
-
-5. **Sweep $(L, M)$ to find every case where the two cutoff formulas agree, then price the old one.** Compute $\min(f_s/2, (L/M)f_s/2)$ and $\min(f_s/2L,\ f_s/2M)$ for all 64 combinations with $L, M \in \{1..8\}$. They are **equal only when $L = 1$ (8 cases)**, i.e. only for pure decimation; **the other 56 are all too low**, with new/old between **2.000 and 8.000**. That converts "the old formula is wrong in principle" from an argument into a table you can print. Then take the most damaging case, $L = 4, M = 1$ (pure interpolation, output rate unchanged, usable band $0 \to 500$ Hz): the old formula gives $\min(125,\ 500) = 125$ Hz against a correct 500 Hz, so it **keeps a quarter of the usable band and discards the other three quarters**. Finally turn that mistake into a measurement: redesign the composite filter with the old 100 Hz cutoff (`firwin(101, 1/(2*max(UP, DOWN)))`) and watch $|H|$ at 150 Hz go from -57.00 dB to -63.43 dB, at 300 Hz from -66.45 dB to -73.03 dB, and at 450 Hz from -70.20 dB to -76.47 dB. **The point is that a cutoff this low does not let 450 Hz through more easily — what it kills is the 150 Hz and 300 Hz that were supposed to be kept.** That is the real harm of a low cutoff, and why "4x too low" is far more serious than an unlucky number.
-
-6. **Break the filter bank on purpose and price each of the three original defects.** Run the experiments and record the MSE and ulp count each time: (a) the full implementation → delay 64, MSE **1.597837e-32 (1.05e-16 ulps)**; (b) remove the synthesis filtering (`upfirdn(Lo_R, u0)` → `u0`) → the delay becomes **58** and the MSE **1.470155**, or **9.63e+15 ulps** — note it is *larger* than the signal power 0.687774, so the reconstruction has not merely become visible, it has diverged; (c) remove the delay compensation (`XHAT_ALIGNED` → `XHAT[:N]`); (d) both. Only (a) is zero at the ulp scale. Then set `WAVELET` to `db1`, `db6`, `sym4`, `coif3`:
-
-   | wavelet | taps | measured delay | MSE | ulps |
-   |---------|------|----------------|-----|------|
-   | db1 | 2 | 16 | 1.8390e-32 | 1.20e-16 |
-   | **db4** | 8 | 64 | 1.5978e-32 | 1.05e-16 |
-   | db6 | 12 | 96 | 1.9179e-32 | 1.26e-16 |
-   | sym4 | 8 | 64 | 9.2665e-26 | 6.07e-10 |
-   | coif3 | 18 | 144 | 2.5745e-32 | 1.69e-16 |
-
-   All stay at the ulp level (`sym4` is slightly worse but still within 1e-9 ulps), because the PR condition holds for any orthonormal wavelet — **which shows that what was validated here is the structure of the bank, not this particular filter pair** — and the measured delay is exactly `PAD_MULT × taps` (16, 64, 96, 144), reconfirming a zero intrinsic delay. Finally set `PAD_MULT` to 0: the impulse-measured delay then **really is 0** (the most direct possible demonstration), but the output shrinks to 519 samples and a full 512-point window no longer fits at shift 64; searching all shifts for the best alignment still gives an MSE of **0.0004** against a signal power of **0.687774**. That shows **the leading zero-padding is not only there to avoid edge effects but also to make the measurement "delay = padding length" come out cleanly**.
+      All stay at the ulp level (`sym4` is slightly worse but still within 1e-9 ulps), because the PR condition holds for any orthonormal wavelet — **which shows that what was validated here is the structure of the bank, not this particular filter pair** — and the measured delay is exactly `PAD_MULT × taps` (16, 64, 96, 144), reconfirming a zero intrinsic delay. Finally set `PAD_MULT` to 0: the impulse-measured delay then **really is 0** (the most direct possible demonstration), but the output shrinks to 519 samples and a full 512-point window no longer fits at shift 64; searching all shifts for the best alignment still gives an MSE of **0.0004** against a signal power of **0.687774**. That shows **the leading zero-padding is not only there to avoid edge effects but also to make the measurement "delay = padding length" come out cleanly**.
 
 ## 參考文獻 References
 

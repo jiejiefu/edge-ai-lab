@@ -1,4 +1,5 @@
 ---
+title_en: "Adaptive Filtering: LMS and RLS Algorithms (Part 10)"
 title: "自適應濾波：LMS 與 RLS 演算法（系列第十篇）"
 author: "Signal Processing Team"
 date: "2026-05-16"
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：FIR 濾波器設計方法](09-fir-design.md) | [系列目錄](../README.md) | [下一篇：參數化譜估計 →](11-parametric-spectral.md)**
+
+> **← [Previous: FIR Filter Design Methods](09-fir-design.md) | [Series index](../README.md) | [Next: Parametric Spectral Estimation →](11-parametric-spectral.md)**
 
 # Abstract 摘要
 
@@ -53,6 +56,13 @@ $M$ 階自適應 FIR 由兩個部分組成：
 2. **更新規則**：由誤差 $e[n] = d[n] - y[n]$ 決定 $\mathbf{w}[n+1]$。
 
 所有自適應演算法都可視為**最小化某個代價函數 $\mathbf{w}$ 的隨機梯度法**。差別只在於梯度是怎麼估計的。
+
+An $M$-th order adaptive FIR has two parts:
+
+1. **A tunable FIR filter structure**: $y[n] = \mathbf{w}^T[n]\,\mathbf{x}[n]$, where $\mathbf{x}[n] = [x[n], x[n-1], \dots, x[n-M+1]]^T$ and $\mathbf{w}[n] \in \mathbb{R}^M$.
+2. **An update rule**: the error $e[n] = d[n] - y[n]$ determines $\mathbf{w}[n+1]$.
+
+Every adaptive algorithm can be read as **stochastic gradient descent on some cost function of $\mathbf{w}$**. The only difference is how the gradient is estimated.
 
 ## 最陡下降法 Steepest Descent
 
@@ -166,6 +176,10 @@ $$
 
 NLMS 用歸一化步長解決 LMS 對輸入功率的敏感性。代換 $\mu\to\mu/\mathrm{tr}(\mathbf{R})$ 之後，失調量與穩定條件都變成 $\mu$ 的純函數，輸入功率**完全消失**：$\mathcal{M}\approx\mu/(2-\mu)$，且 $0<\mu<2$。代價是一次 $O(M)$ 的除法，以及 $\epsilon$ 在輸入功率極低時抑制更新的刻意行為。
 
+NLMS replaces the fixed step size with the **instantaneous input power**: the boxed update divides by $\|\mathbf{x}[n]\|^2 + \epsilon$, where $\epsilon$ prevents division by zero. Substituting $\mu \to \mu/\mathrm{tr}(\mathbf{R})$ turns LMS's two inequalities into the pair displayed above: $\mathcal{M}_{\text{NLMS}} \approx \mu/(2 - \mu)$ and $0 < \mu < 2$.
+
+**$\sigma_x^2$ no longer appears at all.** The price is one division by $\|\mathbf{x}[n]\|^2 + \epsilon$ ($O(M)$ cost), and the fact that $\epsilon$ suppresses updates when the input power is very low — the deliberate "do not update wildly during silence" behaviour.
+
 ## RLS：以指數加權最小二乘取代均方 RLS: Exponentially Weighted Least Squares
 
 RLS 換了一個目標函數：不最小化 $J(\mathbf{w})$，而最小化**指數加權的歷史平方誤差和**
@@ -217,7 +231,11 @@ RLS 換了目標函數：最小化**指數加權歷史平方誤差和**，其解
 
 **為什麼快**：在 $\mathbf{R}$ 的特徵向量座標下 RLS 每個方向的收斂因子相同，收斂時間與 $\kappa$ **無關**——正是 LMS 受 $\kappa$ 折磨的那個量。代價是每步 $O(M^2)$。
 
-**數值穩定性**是實務上最常咬人的部分：$\mathbf{P}$ 的更新式在精確算術下保持對稱正定，浮點下不保證。(1) **對稱性喪失**：$\mathbf{x}^T\mathbf{P}\neq(\mathbf{P}\mathbf{x})^T$，可用 $\|\mathbf{P}-\mathbf{P}^T\|/\|\mathbf{P}\|$ 量測；(2) **$\lambda\to1$** 使 $\mathbf{P}\propto\lambda^{-n}$ 增長，$\lambda=0.9999$ 在數千步後溢出；(3) **$\delta$ 太小**會讓前幾十步過於激進，在有色輸入上暫時發散；(4) 緩解手段是強制對稱化、Joseph 形式，或直接求解 $\mathbf{R}$（QR-RLS）。
+RLS changes the objective: instead of minimising $J(\mathbf{w})$, it minimises the **exponentially weighted sum of past squared errors** displayed above, whose solution is $\mathbf{w} = \mathbf{R}_N^{-1}\mathbf{r}_N$ with $\mathbf{R}_N = \sum_n \lambda^{N-n}\mathbf{x}[n]\mathbf{x}^T[n]$. The key is that $\mathbf{R}_N$ updates recursively, $\mathbf{R}_N = \lambda\mathbf{R}_{N-1} + \mathbf{x}[N]\mathbf{x}^T[N]$, without storing the whole history. Applying the matrix inversion lemma (Sherman–Morrison) to $\mathbf{R}_N^{-1}$ gives the standard RLS recursion shown above.
+
+**Why RLS is fast.** In the eigenvector coordinates of $\mathbf{R}$, RLS has the same convergence factor in every direction, so its convergence time is **independent of $\kappa$** — the very quantity that plagues LMS. The price is $O(M^2)$ per step.
+
+**Numerical stability** is the part the literature usually skips and practice most often bites. The $\mathbf{P}$ update preserves symmetry and positive definiteness in exact arithmetic but not in floating point: (1) **loss of symmetry** — $\mathbf{x}^T\mathbf{P} \neq (\mathbf{P}\mathbf{x})^T$ in floating point, measurable as $\|\mathbf{P}-\mathbf{P}^T\|/\|\mathbf{P}\|$; (2) **$\lambda \to 1$** makes $\mathbf{P} \propto \lambda^{-n}$ grow, and $\lambda = 0.9999$ overflows 64 bits after a few thousand steps; (3) **too small a $\delta$** makes the first few dozen updates extremely aggressive and can cause a temporary divergence on coloured input; (4) the remedies are forced symmetrisation, the Joseph form, or solving $\mathbf{R}$ directly (square-root / QR-RLS).
 
 ---
 
@@ -486,7 +504,7 @@ The next article introduces parametric spectral estimation — AR, MA and ARMA m
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章所有程式碼整合在 `scripts/10_adaptive_filtering_demo.py`，產生三張圖：`assets/fig10_convergence.png`、`assets/fig10_coefficients.png`、`assets/fig10_stepsize.png`。腳本依序印出：輸入自相關矩陣的特徵值與條件數、兩條穩定性界線、三種演算法的收斂樣本與最終誤差、未平均 $e[n]^2$ 的 max/median 比值，以及 11 個步長的完整掃描表。修改 `A_POLE` 可直接觀察 $\kappa$ 對三者差距的影響：把 `A_POLE` 設為 0 會回到白噪聲的情形，LMS 與 RLS 的差距隨之消失。
 
@@ -496,19 +514,19 @@ All code from this article is consolidated in `scripts/10_adaptive_filtering_dem
 
 > **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/10_solutions.md)
 
-## 建議練習
+## 建議練習 Suggested Exercises
 
 1. **把 $\kappa$ 掃描一遍，畫出「收斂樣本數對 $\kappa$」的曲線。** 令 `A_POLE` 依序取 0.0, 0.3, 0.5, 0.7, 0.8, 0.9，每個值都量測 LMS、NLMS、RLS 的收斂樣本（門檻 $\|\mathbf{w}-\mathbf{w}^\ast\|_2 < 10^{-2}$）。你會看到 LMS 的收斂樣本數隨 $\kappa$ **近似線性**增長（$\kappa$ 從 1.17 增到約 361 時，收斂樣本從約 10 增到數百），而 RLS 幾乎不變——這就是「RLS 把 $\mathbf{R}$ 正規化掉」的實證。同時注意 `MU_BOUND = 2/lambda_max` 隨 $\kappa$ 下降：$A_POLE = 0.9$ 時 LMS 的可用 $\mu$ 會小到不可用，這時只有 NLMS 與 RLS 是可行的選擇。
 
+   **Sweep $\kappa$ and plot settling time against it.** Set `A_POLE` to 0.0, 0.3, 0.5, 0.7, 0.8, 0.9 in turn and measure the settling sample (threshold $\lVert\mathbf{w}-\mathbf{w}^\ast\rVert_2<10^{-2}$) for LMS, NLMS and RLS. The LMS settling count grows approximately **linearly** in $\kappa$ while RLS barely moves — direct evidence that RLS normalises $\mathbf{R}$ away. Watch `MU_BOUND = 2/lambda_max` fall with $\kappa$: at $A_POLE=0.9$ the usable LMS range becomes so small that NLMS and RLS are the only viable choices.
+
 2. **量測 RLS 的數值對稱性誤差，並示範 Joseph 形式。** 在 `rls()` 的每次 $\mathbf{P}$ 更新之後加入 `asym = np.trace(np.abs(P - P.T)) / np.trace(np.abs(P))` 並印出它對 $n$ 的變化。你會看到 $\mathbf{P}$ 的非對稱性隨樣本數緩慢累積。接著把更新式換成 Joseph 形式 $\mathbf{P} \leftarrow \lambda^{-1}(\mathbf{P} - \mathbf{k}\mathbf{k}^T/(\lambda+\mathbf{x}^T\mathbf{P}\mathbf{x}))$，比較兩者在 2000 步後的殘餘誤差。最後把 `lam` 從 0.99 逐一提高到 0.999、0.9999、0.99999，找出 $\mathbf{P}$ 開始溢出（在 64 位元下約 1e308）時的樣本數，並說明為何 $\lambda \approx 1$ 在嵌入式系統上特別危險。
+
+   **Measure RLS's symmetry error and try the Joseph form.** After each $\mathbf{P}$ update, print `asym = trace(abs(P - P.T)) / trace(abs(P))` and watch it accumulate. Then swap in the Joseph update $\mathbf{P} \leftarrow \lambda^{-1}(\mathbf{P}-\mathbf{k}\mathbf{k}^T/(\lambda+\mathbf{x}^T\mathbf{P}\mathbf{x}))$ and compare the residual error after 2000 steps. Finally raise `lam` from 0.99 through 0.999, 0.9999 and 0.99999, find the sample at which $\mathbf{P}$ overflows 64-bit range, and explain why $\lambda\approx1$ is especially dangerous on embedded systems.
 
 3. **量測失調量對 $\mu$ 的線性關係，並檢查它是否與 $\mathrm{tr}(\mathbf{R})$ 成正比。** 用本腳本的 LMS 掃描結果，在 $\mu \in [0.005,\,0.03]$ 這個可用區間內取樣，畫出「EWMA 地板相對噪聲地板的 dB」對 $\mu$ 的曲線，並與理論式 $\mu\,\mathrm{tr}(\mathbf{R})/(2-\mu\lambda_{\max})$ 疊在一起。然後把 `SIGMA_V` 從 0.01 改到 0.1（地板變 100 倍）再掃一次：理論式預測兩條 dB 曲線會**垂直平移** $\Delta = 20\log_{10}(100) = 20$ dB，因為失調量是相對量。實測結果應該確認這一點——這也是「失調量與地板無關、只與 $\mu$ 有關」這個定義的實測意義。
 
-4. **Sweep $\kappa$ and plot settling time against it.** Set `A_POLE` to 0.0, 0.3, 0.5, 0.7, 0.8, 0.9 in turn and measure the settling sample (threshold $\lVert\mathbf{w}-\mathbf{w}^\ast\rVert_2<10^{-2}$) for LMS, NLMS and RLS. The LMS settling count grows approximately **linearly** in $\kappa$ while RLS barely moves — direct evidence that RLS normalises $\mathbf{R}$ away. Watch `MU_BOUND = 2/lambda_max` fall with $\kappa$: at $A_POLE=0.9$ the usable LMS range becomes so small that NLMS and RLS are the only viable choices.
-
-5. **Measure RLS's symmetry error and try the Joseph form.** After each $\mathbf{P}$ update, print `asym = trace(abs(P - P.T)) / trace(abs(P))` and watch it accumulate. Then swap in the Joseph update $\mathbf{P} \leftarrow \lambda^{-1}(\mathbf{P}-\mathbf{k}\mathbf{k}^T/(\lambda+\mathbf{x}^T\mathbf{P}\mathbf{x}))$ and compare the residual error after 2000 steps. Finally raise `lam` from 0.99 through 0.999, 0.9999 and 0.99999, find the sample at which $\mathbf{P}$ overflows 64-bit range, and explain why $\lambda\approx1$ is especially dangerous on embedded systems.
-
-6. **Check that misadjustment is linear in $\mu$ and independent of the floor.** Using the LMS sweep, plot "steady-state EWMA floor in dB above the noise floor" against $\mu$ over the usable range $\mu\in[0.005,0.03]$, and overlay the theory $\mu\mathrm{tr}(\mathbf{R})/(2-\mu\lambda_{\max})$. Then change `SIGMA_V` from 0.01 to 0.1 (a 100x higher floor) and repeat: theory predicts the two dB curves are **vertically offset** by $20\log_{10}100 = 20$ dB, because misadjustment is a relative quantity. The measurement should confirm it — which is the measured meaning of "misadjustment depends on $\mu$, not on the floor".
+   **Check that misadjustment is linear in $\mu$ and independent of the floor.** Using the LMS sweep, plot "steady-state EWMA floor in dB above the noise floor" against $\mu$ over the usable range $\mu\in[0.005,0.03]$, and overlay the theory $\mu\mathrm{tr}(\mathbf{R})/(2-\mu\lambda_{\max})$. Then change `SIGMA_V` from 0.01 to 0.1 (a 100x higher floor) and repeat: theory predicts the two dB curves are **vertically offset** by $20\log_{10}100 = 20$ dB, because misadjustment is a relative quantity. The measurement should confirm it — which is the measured meaning of "misadjustment depends on $\mu$, not on the floor".
 
 ## 參考文獻 References
 

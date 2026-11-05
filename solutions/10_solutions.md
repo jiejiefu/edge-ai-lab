@@ -1,4 +1,5 @@
 ---
+title_en: "Adaptive Filtering: LMS and RLS Algorithms: Exercise Solutions (Part 10)"
 title: "自適應濾波：LMS 與 RLS 演算法：練習解答（系列第十篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -15,7 +16,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：參數化譜估計 解答 →](11_solutions.md)**
 
-# 練習解答 Solutions — 自適應濾波：LMS 與 RLS
+> **← [Series index](README.md) | [Next: Part 11 solutions →](11_solutions.md)**
+
 
 本篇是[第十篇正文](../articles/10-adaptive-filtering.md)三道練習的完整解答。每一道都附上可直接執行的
 程式碼（`solutions/10_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -671,7 +673,7 @@ negligible.
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|

@@ -20,6 +20,8 @@ OUTPUT_HTML="$ROOT_DIR/build/articles"
 OUTPUT_SOLUTIONS="$ROOT_DIR/build/solutions"
 OUTPUT_PDF="$ROOT_DIR/build/pdf"
 CSS_FILE="$ROOT_DIR/tools/series.css"
+LUA_FILTER="$ROOT_DIR/tools/lang_filter.lua"
+LANG_HEAD="$ROOT_DIR/tools/lang_head.html"
 
 # Stale pages from a renamed or deleted document are removed, but the directory
 # itself is left in place: a previous version did `rm -rf` up front, which meant
@@ -34,11 +36,9 @@ for out in "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS"; do
   cp -R "$ROOT_DIR/assets" "$out/assets"
   cp "$CSS_FILE" "$out/series.css"
 done
-
-# Images are referenced from the articles as assets/fig*.png, so build/html/
-# needs its own copy of assets/ for the relative paths to resolve.
-cp -R "$ROOT_DIR/assets" "$OUTPUT_HTML/assets"
-cp "$CSS_FILE" "$OUTPUT_HTML/series.css"
+# The series index lives at build/README.html, one level above the article and
+# solution pages, so it needs its own copy of the stylesheet.
+cp "$CSS_FILE" "$ROOT_DIR/build/series.css"
 
 # Sorted, so the build order matches the series order. A while-read loop rather
 # than `mapfile`, which is a bash 4 builtin and unavailable on macOS's bash 3.2.
@@ -108,6 +108,8 @@ for md_file in "${MD_FILES[@]}"; do
   # the HTML writer already emits for syntax-highlighted blocks.
   pandoc "$md_file" -s --mathjax \
     -f markdown-implicit_figures \
+    --lua-filter="$LUA_FILTER" \
+    --include-in-header="$LANG_HEAD" \
     --css=series.css \
     --resource-path="$OUTPUT_HTML:$ROOT_DIR:$ROOT_DIR/articles" \
     -o "$html_out"
@@ -141,6 +143,11 @@ if [ -f "$ROOT_DIR/README.md" ]; then
   printf '  %-22s' "README (index)"
   pandoc "$ROOT_DIR/README.md" -s --mathjax \
     -f markdown-implicit_figures \
+    --lua-filter="$LUA_FILTER" \
+    --include-in-header="$LANG_HEAD" \
+    --metadata title_zh="訊號處理系列文章" \
+    --metadata title_en="Signal Processing Series" \
+    --metadata pagetitle="訊號處理系列文章" \
     --css=series.css \
     --resource-path="$ROOT_DIR/build:$ROOT_DIR:$ROOT_DIR/articles" \
     -o "$ROOT_DIR/build/README.html"
@@ -162,6 +169,8 @@ if [ ${#SOL_MD_FILES[@]} -gt 0 ]; then
     # sideways to its neighbours and up into ../articles/.
     pandoc "$md_file" -s --mathjax \
       -f markdown-implicit_figures \
+      --lua-filter="$LUA_FILTER" \
+      --include-in-header="$LANG_HEAD" \
       --css=series.css \
       --resource-path="$OUTPUT_SOLUTIONS:$ROOT_DIR:$ROOT_DIR/solutions:$ROOT_DIR/articles" \
       -o "$OUTPUT_SOLUTIONS/$base_name.html"
@@ -185,10 +194,10 @@ fi
 # reading the repository but wrong in the output, where the built page is .html.
 # This pass fixes them in the generated HTML only.
 echo
-python3 "$ROOT_DIR/tools/fix_links.py" "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS"
+python3 "$ROOT_DIR/tools/fix_links.py" "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS" "$ROOT_DIR/build"
 
 echo
-echo "Done. $built_html article + $built_sol solution HTML, $built_pdf PDF"
+echo "Done. $built_html article/index HTML, $built_sol solution HTML, $built_pdf PDF"
 echo "- Articles:  $OUTPUT_HTML/*.html"
 echo "- Solutions: $OUTPUT_SOLUTIONS/*.html"
 echo "- PDF:       $OUTPUT_PDF/*.pdf"

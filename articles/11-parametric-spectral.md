@@ -1,4 +1,5 @@
 ---
+title_en: "Parametric Spectral Estimation: AR, MA, and ARMA Models (Part 11)"
 title: "參數化譜估計：AR、MA 與 ARMA 模型（系列第十一篇）"
 author: "Signal Processing Team"
 date: "2026-05-16"
@@ -12,6 +13,8 @@ tags:
 ---
 
 > **← [上一篇：自適應濾波](10-adaptive-filtering.md) | [系列目錄](../README.md) | [下一篇：多速率訊號處理 →](12-multirate.md)**
+
+> **← [Previous: Adaptive Filtering](10-adaptive-filtering.md) | [Series index](../README.md) | [Next: Multirate Signal Processing →](12-multirate.md)**
 
 # Abstract 摘要
 
@@ -160,7 +163,7 @@ $$
 
 Yule-Walker's weakness is that it must **estimate the autocorrelation** first. On 64 samples containing a 10-period tone the biased autocorrelation is so coloured that the Toeplitz matrix is nearly singular — and Yule-Walker must invert exactly that. Burg changes the objective: it **minimises the summed forward and backward prediction error directly**, $J = \sum_{n=m}^{N-1}(f[n]^2 + b[n-m]^2)$, which yields $k_m = 2\sum f[n]b[n-m] / \sum(f[n]^2+b[n-m]^2)$ followed by $f' = f - k_m b$, $b' = b - k_m f$. Two properties follow: **stability is guaranteed by construction** (reflection coefficients with $|k_m|<1$ always give a stable lattice realisation), and **no autocorrelation estimate is needed at all** — precisely where Yule-Walker fails on short records. The price is bias: Burg is consistent but not unbiased. Burg states $A(z)=1-\sum a_kz^{-k}$ where Yule-Walker states $1+\sum a_kz^{-k}$, so the reflection coefficients are negated here to make the two directly comparable.
 
-## PSD 的正規化：為什麼是 $2S_\omega/f_s$
+## PSD 的正規化：為什麼是 $2S_\omega/f_s$ Normalising the PSD: Why It Is $2S_\omega/f_s$
 
 這是本系列第三次出現同一類錯誤（第一、二篇各有自己的刻度慣例），值得單獨推導。離散時間譜 $S_\omega(\omega)$ 定義在 $|\omega| \le \pi$，其反演給出
 
@@ -369,9 +372,15 @@ for n in range(2, N_AR):
 
 **Levinson 遞迴的正確性**：在 AR(2) 記錄（$N=512$）上，$p=2/4/8$ 的 Levinson 解與 `scipy.linalg.solve_toeplitz` 的最大差異分別為 **1.110e-16、3.653e-15、4.862e-15**，即浮點誤差量級。$p=2$ 時 Yule-Walker 得 $a = [-1.499914,\ 0.716871]$、Burg 得 $[-1.510568,\ 0.726538]$，真值為 $[-1.5,\ 0.7]$；兩者的實測預測誤差功率分別為 0.977422 與 0.977117，真值為 1.000。**這同時驗證了遞迴與「PSD 中 $\sigma^2$ 就是 $p$ 階實測預測誤差功率」這個慣例。**
 
+**Levinson correctness**: on the AR(2) record ($N=512$), the Levinson solution for $p=2/4/8$ differs from `scipy.linalg.solve_toeplitz` by at most **1.110e-16, 3.653e-15, 4.862e-15** — floating-point error. At $p=2$, Yule-Walker gives $a = [-1.499914, 0.716871]$ and Burg gives $[-1.510568, 0.726538]$ against the true $[-1.5, 0.7]$; their measured prediction-error powers are 0.977422 and 0.977117 against the true 1.000. **This validates both the recursion and the convention that $\sigma^2$ in the PSD is the measured $p$-th order prediction-error power.**
+
 **PSD 正規化**（積分回變數）：AR(2) 真值模型給出 $\int S_f df = 8.8542$ 對樣本變數 8.7878（比值 **1.0076**）；MA(1) 給出 1.4900 對 1.4247（**1.0458**）；ARMA(2,1) 給出 3.1048 對 3.0648（**1.0130**）。`welch` 在 $N_{\text{perseg}}=256$ 上給出 9.4545 對 8.7878。若漏掉 $1/f_s$，這三個比值會是 1007、1376、69.8 倍——也就是整整 30 dB 的誤差。三個模型殘餘的 1–5% 差異來自有限記錄（真值 PSD 對應無限長的母群體，樣本變數對應這一筆特定實現）。
 
+**PSD normalisation** (integrating back to variance): the true AR(2) model gives $\int S_f df = 8.8542$ against the sample variance 8.7878 (ratio **1.0076**); MA(1) gives 1.4900 against 1.4247 (**1.0458**); ARMA(2,1) gives 3.1048 against 3.0648 (**1.0130**). `welch` at $N_{\text{perseg}}=256$ gives 9.4545 against 8.7878. If the $1/f_s$ factor were missing, these three ratios would be 1007, 1376 and 69.8 — a full 30 dB error. The residual 1–5 % differences come from the finite record (the true PSD corresponds to an infinite population; the sample variance corresponds to this particular realisation).
+
 **Welch 與 AR 的解析度**：$N_{\text{perseg}} = 32$ 的 Welch 格點是 0 / 31.25 / 62.5 / 93.75 / 125 / … Hz，**100 Hz 與 110 Hz 都不是它的格點**。AR 的譜則是連續函數，可以落在任何頻率上。逐階量測（谷底深度相對較低的峰，0 dB 表示兩峰合併，負值表示分得開）：
+
+**Welch versus AR resolution**: the Welch grid at $N_{\text{perseg}} = 32$ is 0 / 31.25 / 62.5 / 93.75 / 125 / … Hz, so **neither 100 Hz nor 110 Hz is a grid point**. The AR spectrum is a continuous function and can land on any frequency. Measured order by order (null depth relative to the lower peak; 0 dB means the peaks merge, negative means they separate):
 
 | 階數 $p$ | 方法 | 峰 1 (Hz) | 峰 2 (Hz) | 分離 (Hz) | 谷底深度 |
 |----------|------|-----------|-----------|-----------|---------|
@@ -384,11 +393,28 @@ for n in range(2, N_AR):
 | 24 | Yule-Walker | 100.244 | 105.617 | 5.372 | +0.18 dB |
 | 24 | **Burg** | **97.802** | **109.890** | **12.088** | **-34.11 dB** |
 
+| Order $p$ | Method | Peak 1 (Hz) | Peak 2 (Hz) | Separation (Hz) | Null depth |
+|-----------|--------|-------------|-------------|-----------------|------------|
+| 10 | Yule-Walker | 104.396 | 106.227 | 1.832 | +0.64 dB |
+| 10 | Burg | 104.396 | 105.739 | 1.343 | +2.39 dB |
+| 16 | Yule-Walker | 103.175 | 105.617 | 2.442 | +0.38 dB |
+| 16 | **Burg** | **99.267** | **109.402** | **10.134** | **-2.26 dB** |
+| 20 | Yule-Walker | 104.396 | 106.838 | 2.442 | +0.32 dB |
+| 20 | **Burg** | **97.558** | **109.646** | **12.088** | **-14.89 dB** |
+| 24 | Yule-Walker | 100.244 | 105.617 | 5.372 | +0.18 dB |
+| 24 | **Burg** | **97.802** | **109.890** | **12.088** | **-34.11 dB** |
+
 這是本文最誠實也最重要的結果：**Burg 從 $p = 16$ 起就分開這一對純音，谷底隨階數加深到 -34.11 dB；而 Yule-Walker 在 $N = 64$ 上任何階數都分不開**（谷底最深只有 +0.18 dB，兩峰實際相距 2.4 Hz 而非 10 Hz）。原因正是 Burg 被設計來解決的問題：100 Hz 的純音在 64 個樣本裡只有 6.4 個週期，其偏差自相關在 $r[10]$ 處仍接近 1，Toeplitz 矩陣幾乎奇異，而 Yule-Walker 必須反演它；Burg 完全不需要自相關。**這是教科書上「Burg 在短資料上優於 Yule-Walker」說法的直接實證。** 另外注意 Burg 的峰位置也有偏（$p=24$ 時為 97.8 / 109.9 而非 100 / 110），這是偏差的代價。
+
+This is the most honest and most important result in the article: **Burg separates the two pure tones from $p = 16$ onward, with the null deepening to -34.11 dB as the order rises; Yule-Walker cannot separate them at any order on $N = 64$** (the deepest null is only +0.18 dB, and the two peaks are actually 2.4 Hz apart rather than 10 Hz). The reason is exactly the problem Burg was designed to solve: a 100 Hz pure tone has only 6.4 cycles in 64 samples, its biased autocorrelation is still close to 1 at $r[10]$, the Toeplitz matrix is nearly singular, and Yule-Walker must invert it; Burg never needs the autocorrelation. **This is direct evidence for the textbook claim that Burg beats Yule-Walker on short records.** Note also that Burg's peak locations are biased (at $p=24$ they are 97.8 / 109.9 rather than 100 / 110) — the price of that bias.
 
 **MA 的不可用性**：以預測誤差最小化估計 MA(1)（真值 $\theta = 0.7$），回收 $\hat{b}_1 = \mathbf{0.7148}$、創新變數 0.9700（真值 1.000）。以自相關路線求解則得 $\hat{b}_1 = \mathbf{0.4498}$——這正是鏡像值 $\theta/(1+\theta^2) = 0.4698$，而不是 0.7。**MA 參數只能透過預測誤差辨識**，這是本文實作 MA 時唯一正確的路徑。
 
+**The unusability of MA**: estimating MA(1) by prediction-error minimisation (true $\theta = 0.7$) recovers $\hat{b}_1 = \mathbf{0.7148}$ and innovation variance 0.9700 (true 1.000). Solving via the autocorrelation route gives $\hat{b}_1 = \mathbf{0.4498}$ — the mirror value $\theta/(1+\theta^2) = 0.4698$, not 0.7. **MA parameters can only be identified through the prediction error**; this is the only correct path in this article's MA implementation.
+
 **ARMA 的回收**：ARMA(2,1)（真值 $a = [-0.7,\ 0.3]$、$b = [1,\ 0.6]$）的非線性預測誤差估計得 $a = [-0.6878,\ 0.3026]$、$b = [1,\ 0.5921]$，創新變數 1.0174（真值 1.000），**極點半徑 0.5501 對真值 0.5477**。純 AR 擬合（$p = 4$ 或 8）在高頻處與真值系統性偏離，因為它無法放置那個零點。
+
+**ARMA recovery**: the nonlinear prediction-error estimate of ARMA(2,1) (true $a = [-0.7, 0.3]$, $b = [1, 0.6]$) gives $a = [-0.6878, 0.3026]$, $b = [1, 0.5921]$, innovation variance 1.0174 (true 1.000), and **pole radius 0.5501 against the true 0.5477**. A pure AR fit ($p = 4$ or 8) deviates systematically at high frequencies because it cannot place that zero.
 
 **階數選擇**：$p$ 從 1 到 32 的掃描（訓練 $N=64$、留出 $N=64$）：
 
@@ -397,7 +423,12 @@ for n in range(2, N_AR):
 - **準則的選擇結果**：AIC $\to 30$、MDL $\to 30$、FPE $\to 30$、**BIC $\to 4$**。AIC / MDL / FPE 在 64 個樣本上，額外極點帶來的樣本內改善仍然大於它們所增加的方差；只有帶 $\ln N$ 懲罰的 BIC 保持保守。一個兩條線的譜至少需要 $p = 4$，所以 BIC 是四者中最接近真值的。
 - **數值守衛**：32 個階數中**沒有任何一個**因 $|k_m| \ge 1$ 而崩潰（最大 $|k|$ 為 0.888282），但守衛確實有效：$p = 64$（等於 $N$）時兩個方法都拒絕輸出。
 
-**Correction to the record order**: in-sample error falls monotonically from 0.3403 at $p=1$ to 0.0106 at $p=32$ — a monotonically decreasing curve has no interior minimum and therefore **cannot select anything**. Held-out error *does* have one: it bottoms out at $p=23$ (0.0286) and rebounds to 0.0490 at $p=32$, a factor of **1.71 (+4.68 dB)**. The criteria give AIC $\to 30$, MDL $\to 30$, FPE $\to 30$ and **BIC $\to 4$**; the three permissive ones see more in-sample gain than added variance on 64 samples, while only BIC's $\ln N$ penalty stays conservative. A two-line spectrum needs at least $p=4$, so BIC is the closest of the four. No order broke down (largest $|k|$ was 0.888282), but the guard is real: at $p=64$, equal to $N$, both estimators refuse.
+**Order selection**: a sweep of $p$ from 1 to 32 (training $N=64$, held-out $N=64$):
+
+- **In-sample error falls monotonically**: 0.3403 ($p=1$) $\to$ 0.0106 ($p=32$). A monotonically decreasing curve never turns, so **it cannot be used to select an order at all**.
+- **Held-out error has a minimum**: it bottoms out at $p = 23$ (0.0286) and rebounds to 0.0490 at $p = 32$, a factor of **1.71 (+4.68 dB)**. This is where overfitting first becomes visible.
+- **What the criteria choose**: AIC $\to 30$, MDL $\to 30$, FPE $\to 30$, **BIC $\to 4$**. On 64 samples, the in-sample gain from the extra poles still exceeds the variance they add for AIC / MDL / FPE; only BIC's $\ln N$ penalty stays conservative. A two-line spectrum needs at least $p = 4$, so BIC is the closest of the four to the truth.
+- **Numerical guard**: **none** of the 32 orders broke down from $|k_m| \ge 1$ (the largest $|k|$ was 0.888282), but the guard is real: at $p = 64$ (equal to $N$) both methods refuse to return an estimate.
 
 ---
 
@@ -455,7 +486,7 @@ The next article introduces multirate signal processing — decimation, interpol
 
 # Appendix 附錄
 
-## 完整程式碼
+## 完整程式碼 Full Code
 
 本章所有程式碼整合在 `scripts/11_parametric_spectral_demo.py`，產生三張圖：`assets/fig11_short_data.png`、`assets/fig11_ar_process.png`、`assets/fig11_order_selection.png`。腳本內的 `yule_walker()` 與 `burg()` 是兩個估計器的唯一實作，`_refl_to_ar()` 是兩者共用的鏡像遞迴，`model_psd()` 是唯一計算 PSD 的地方（因此正規化只有一個出處）。腳本依序印出：Levinson 與 `solve_toeplitz` 的差異、三個真值模型的 PSD 積分檢查、逐階的解析度量測、擬合係數與真值的對照、以及 $p = 1..32$ 的完整準則與留出誤差表。修改 `NOISE_SHORT` 可直接觀察 SNR 對 AR 解析度的影響：把 `A_POLE` 相關參數改動則會改變 AR(2) 的真值與其譜形。
 
@@ -465,19 +496,19 @@ All code from this article is consolidated in `scripts/11_parametric_spectral_de
 
 > **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/11_solutions.md)
 
-## 建議練習
+## 建議練習 Suggested Exercises
 
 1. **掃描 SNR，找出 AR 解析度的臨界點。** 令 `NOISE_SHORT` 依序取 0.5、0.3、0.2、0.15、0.1、0.05，每次量測 Burg AR(20) 的谷底深度。你會找到一個臨界值：低於它時 10 Hz 的一對純音完全合併（谷底約 0 dB），高於它時谷底迅速加深。這把「AR 能分辨多近的頻率」從一句話變成一個可量測的 SNR 門檻，而且它與第二篇的雷利判準給出的 $2f_s/N$ 完全一致——因為 AR 模型的解析度上限仍然由記錄長度決定，參數化只是讓你更有效率地使用它。
 
+   **Sweep the SNR and find the resolution threshold.** Set `NOISE_SHORT` to 0.5, 0.3, 0.2, 0.15, 0.1, 0.05 and measure the Burg AR(20) valley depth each time. A threshold emerges: below it the 10 Hz pair merges completely (valley near 0 dB), above it the valley deepens rapidly. That turns "how close can AR resolve?" into a measurable SNR threshold, and it agrees with the $2f_s/N$ Rayleigh criterion from Article 02 — because the resolution limit of an AR model is still set by the record length; parametrisation only lets you use it more efficiently.
+
 2. **用兩種準則處理同一個問題，看複雜度懲罰的差別。** 對 $p = 1..32$ 計算 AIC 與 BIC，但在第二種情況下把樣本數 $N$ 假設為 1000（即把記錄視為「更長」）。你會看到 BIC 的最小值位置隨 $N$ 移動，而 AIC 幾乎不動——因為 AIC 的懲罰 $2p$ 與 $N$ 無關，BIC 的 $p\ln N$ 與 $N$ 有關。這解釋了為什麼在長記錄上 AIC 會系統性地過擬合：它的penalty 沒有隨著可用資訊量增加。接著觀察 held-out 誤差在兩種假設下的最小值位置：真實的 $N=64$ 時在 $p=23$，假設 $N=1000$ 時準則會選到遠高於此的 $p$，而實際的 held-out 誤差在那裡已經變差。
+
+   **Compare two penalties on the same problem.** Compute AIC and BIC for $p=1..32$, then repeat under the fiction that $N=1000$. BIC's minimiser moves with $N$ while AIC barely does, because AIC's $2p$ penalty contains no $N$ and BIC's $p\ln N$ does. This is why AIC over-fits systematically on long records: its penalty does not grow with the amount of available information. Then compare where the held-out minimum actually falls — $p=23$ for the real $N=64$ — with where the criteria would place it under the $N=1000$ fiction: far higher, in a region where the true held-out error is already worse.
 
 3. **親手製造一次 Levinson 崩潰並驗證守衛。** 取一個極高階的擬合，例如在 $N = 64$ 的短記錄上求 $p = 60$。觀察 Burg 的 $|k_m|$ 如何逼近 1，以及守衛在什麼時候拒絕輸出。接著把短記錄換成一條常數訊號（$x[n] \equiv c$），此時 $r[0] = c^2$ 但 $r[k] = c^2$ 對所有 $k$ 成立，Toeplitz 矩陣秩為 1——Levinson 的第一次除法就會給出 $|k_1| = 1$，守衛應該立刻觸發。最後把守衛的門檻從 `abs(k) >= 1.0` 放寬到 `abs(k) >= 1.0000001`，觀察估計開始輸出幾乎奇異的模型，並檢查其極點半徑是否越過單位圓——這就是「不崩潰的等價形式」在數值上的代價。
 
-4. **Sweep the SNR and find the resolution threshold.** Set `NOISE_SHORT` to 0.5, 0.3, 0.2, 0.15, 0.1, 0.05 and measure the Burg AR(20) valley depth each time. A threshold emerges: below it the 10 Hz pair merges completely (valley near 0 dB), above it the valley deepens rapidly. That turns "how close can AR resolve?" into a measurable SNR threshold, and it agrees with the $2f_s/N$ Rayleigh criterion from Article 02 — because the resolution limit of an AR model is still set by the record length; parametrisation only lets you use it more efficiently.
-
-5. **Compare two penalties on the same problem.** Compute AIC and BIC for $p=1..32$, then repeat under the fiction that $N=1000$. BIC's minimiser moves with $N$ while AIC barely does, because AIC's $2p$ penalty contains no $N$ and BIC's $p\ln N$ does. This is why AIC over-fits systematically on long records: its penalty does not grow with the amount of available information. Then compare where the held-out minimum actually falls — $p=23$ for the real $N=64$ — with where the criteria would place it under the $N=1000$ fiction: far higher, in a region where the true held-out error is already worse.
-
-6. **Force a Levinson breakdown and check the guard.** Fit a very high order, say $p=60$ on the 64-sample record, and watch Burg's $|k_m|$ approach 1 and the guard refuse. Then feed in a constant record ($x[n]\equiv c$): here $r[0]=c^2$ and $r[k]=c^2$ for all $k$, so the Toeplitz matrix has rank 1, the very first division produces $|k_1|=1$, and the guard should fire immediately. Finally relax the threshold from `abs(k) >= 1.0` to `abs(k) >= 1.0000001` and watch the estimator start emitting a nearly singular model — then check whether its pole radii cross the unit circle. That is the numerical price of the equivalent form that "does not break down".
+   **Force a Levinson breakdown and check the guard.** Fit a very high order, say $p=60$ on the 64-sample record, and watch Burg's $|k_m|$ approach 1 and the guard refuse. Then feed in a constant record ($x[n]\equiv c$): here $r[0]=c^2$ and $r[k]=c^2$ for all $k$, so the Toeplitz matrix has rank 1, the very first division produces $|k_1|=1$, and the guard should fire immediately. Finally relax the threshold from `abs(k) >= 1.0` to `abs(k) >= 1.0000001` and watch the estimator start emitting a nearly singular model — then check whether its pole radii cross the unit circle. That is the numerical price of the equivalent form that "does not break down".
 
 ## 參考文獻 References
 

@@ -1,4 +1,5 @@
 ---
+title_en: "Advanced Wavelet Techniques (Part 5)"
 title: "深入小波技術（系列第五篇）"
 author: "Signal Processing Team"
 date: "2026-04-23"
@@ -13,6 +14,8 @@ tags:
 ---
 
 > **← [上一篇：時頻分析與 STFT](04-stft.md) | [系列目錄](../README.md) | [下一篇：實務案例與可再現性 →](06-end-to-end.md)**
+
+> **← [Previous: Time-Frequency Analysis and the STFT](04-stft.md) | [Series index](../README.md) | [Next: Case Study and Reproducibility →](06-end-to-end.md)**
 
 # Abstract 摘要
 
@@ -150,7 +153,17 @@ i.e. the analysis filter bank remains orthogonal at **every** frequency. Two con
 1. **Perfect reconstruction**: the paraunitary condition lets the synthesis filters be built from time-reversed analysis filters, so the inverse transform recovers the input to within floating-point error.
 2. **Subband decorrelation of noise**: an orthogonal transform maps white noise into **independent** subband noise. This is the fundamental reason wavelet threshold denoising is so effective — sparsity of the signal can be exploited independently in each subband. With a non-orthogonal wavelet (Morlet, CWT) the subbands are correlated and thresholding cannot separate them so cleanly.
 
-The price is that **compact support and orthogonality cannot both be non-trivially satisfied**: no non-trivial compactly supported orthogonal wavelet is also symmetric. Basis choice is therefore a trade-off among vanishing moments (smoothness), support length (time localisation), symmetry (phase distortion), frequency selectivity, and orthogonality. The rule is: for denoising and MRA you must use an orthogonal wavelet (Haar, Daubechies, Symlets, Coiflets); for precise time-frequency localisation in the frequency domain (CWT maps, radar) a non-orthogonal wavelet (Morlet, Mexican Hat) is acceptable, but then there is no perfect reconstruction and no independent-subband denoising.
+The price is that **compact support and orthogonality cannot both be non-trivially satisfied**: no non-trivial compactly supported orthogonal wavelet is also symmetric. Basis choice is therefore a trade-off among vanishing moments (smoothness), support length (time localisation), symmetry (phase distortion), frequency selectivity, and orthogonality.
+
+| Property | High | Low | Effect |
+|----------|------|-----|--------|
+| Vanishing moments | Smooth approximation, small low-frequency error | Ringing at edges | Classification, feature extraction |
+| Support length | Precise time localisation | — | Transient detection |
+| Symmetry | Low phase distortion | — | Filter design |
+| Frequency selectivity (main-lobe/side-lobe ratio) | Separates close frequencies | — | Spectral analysis |
+| Orthogonality | Perfect reconstruction, decorrelated subbands | — | Denoising, multiresolution |
+
+The rule is: for denoising and MRA you must use an orthogonal wavelet (Haar, Daubechies, Symlets, Coiflets); for precise time-frequency localisation in the frequency domain (CWT maps, radar) a non-orthogonal wavelet (Morlet, Mexican Hat) is acceptable, but then there is no perfect reconstruction and no independent-subband denoising.
 
 ## 母小波的選擇 Mother Wavelet Selection
 
@@ -241,6 +254,11 @@ $$
 $$
 
 so `coeffs[1]` is **cD1**, the finest *detail* band, normally noise-dominated — the textbook choice — while `coeffs[-1]` is **$cA_L$**, the coarsest *approximation* band, which is exactly where the *signal* lives. Estimating $\sigma$ from it measures signal, not noise.
+
+| Estimation source | $\hat{\sigma}$ | $\lambda$ |
+|-------------------|----------------|-----------|
+| `coeffs[1]` (cD1, detail band, noise-dominated) | **0.1669** | **0.6808** |
+| `coeffs[-1]` (cA5, approximation band, contains the 5 Hz baseline) | 0.1501 | 0.6122 |
 
 **估計來源還不夠：訊號本身必須在細節帶有能量。** 這一點比估計式索引更關鍵，值得用一個失敗案例說明。若訊號是單一穩態正弦（例如 5 Hz），在 5 層分解下它的能量**全部落在 $cA_5$**，五個細節帶都純粹是噪聲。此時任何通用閾值都會（正確地！）刪掉全部細節係數，硬閾值與軟閾值的輸出**完全相同**。本文腳本明確執行這個失敗案例並印出結果：
 
@@ -566,6 +584,15 @@ $$
 
 The universal threshold is $\lambda = 0.1669 \times \sqrt{2\ln 4096} = \mathbf{0.6808}$. Per-band survivors (all printed by the script):
 
+| Band | Coefficients | $\max|c|$ | Survivors | Survivor fraction | Survivor energy in band |
+|------|--------------|-----------|-----------|-------------------|-------------------------|
+| cD1 | 134 | 0.819 | 1 | 0.75 % | 18.43 % |
+| cD2 | 262 | 1.210 | 1 | 0.38 % | 18.35 % |
+| cD3 | 518 | 2.119 | 5 | 0.97 % | 45.85 % |
+| cD4 | 1029 | 1.400 | 6 | 0.58 % | 24.99 % |
+| cD5 | 2051 | 1.618 | 5 | 0.24 % | 10.18 % |
+| **Total** | **3994** | — | **18** | **0.45 %** | — |
+
 **All five detail bands contribute**, 18 survivors in total. The fraction looks small, but **that is the design intent of the universal threshold**: it is deliberately set above the largest expected noise coefficient, so a healthy denoiser *should* delete most of the detail band. What matters is that it is not zero — a non-zero survivor set is the only precondition for hard and soft thresholding to differ.
 
 The two reconstructions are measurably different:
@@ -573,6 +600,16 @@ The two reconstructions are measurably different:
 $$
 \max|\hat{d}_{\text{hard}} - \hat{d}_{\text{soft}}| = \mathbf{0.5568} \quad (\text{rms} = 0.0451), \qquad \text{NSNR}_{\text{hard}} - \text{NSNR}_{\text{soft}} = \mathbf{2.42\ \text{dB}}
 $$
+
+| Metric | Hard threshold | Soft threshold |
+|--------|----------------|----------------|
+| MSE | **0.002418** | **0.004218** |
+| MSE / injected noise variance | 0.108× | 0.189× |
+| NSNR (Donoho–Johnstone) | **23.64 dB** | **21.22 dB** |
+| Residual noise power | 0.000045 | 0.000035 |
+| SNR of residual noise alone | **40.95 dB** | **42.04 dB** |
+| Threshold-bias power | 0.002373 (**98.1 %** of MSE) | 0.004183 (**99.2 %** of MSE) |
+| Amplitude retention $\text{std}(\hat{s})/\text{std}(s)$ | **99.83 %** | **99.40 %** |
 
 **How to read these numbers.** (1) *Both methods suppress noise almost completely.* Against an input SNR of 13.98 dB, the residual-noise SNRs reach 40.95 dB and 42.04 dB, i.e. the surviving noise power is only 0.20 % and 0.16 % of the injected noise. This near-ideal figure deserves an honest caveat: **white noise is the best case for wavelet denoising**, because the orthogonal transform maps it into independent subbands that the threshold can act on optimally; with pink or coloured noise the interband correlation degrades this substantially. (2) *98–99 % of the MSE is bias, not residual noise.* This decomposition is the key methodological correction in this article. Under the old single-NSNR metric one could only say "soft is worse (21.22 vs. 23.64 dB)"; the decomposition shows *why* — soft actually leaves slightly **less** residual noise (0.000035 vs. 0.000045) and loses purely to threshold bias (0.004183 vs. 0.002373). (3) *Amplitude retention matches theory*: 99.83 % for hard, 99.40 % for soft. With only 18 shrunk coefficients the gap is small; with more survivors or a larger $\lambda$ the systematic underestimation of soft thresholding becomes obvious, which is why Donoho recommends hard thresholding for peak-sensitive applications such as ECG R-wave amplitude measurement. (4) *The output MSE is 0.108× (hard) / 0.189× (soft) the injected noise variance* — already far more realistic than the "30× below the noise variance" of an earlier draft, which was an artefact of deleting 100 % of the detail bands.
 
@@ -588,6 +625,15 @@ $$
 | 小波包（8 個節點） | `aaa` 0.48 %，`aad` 21.16 %，`add` **19.14 %**，`ada` 21.61 %，`dda` **17.34 %**，`ddd` **16.37 %**，`dad` 3.88 %，`daa` 0.01 % |
 
 總能量兩者皆為 187.9971（Parseval 定理），**唯一的差別是切割點在哪裡**。舊版圖 2 中「aaa = 87 %、其餘七個節點各 1.66–2.01 %」的形態並非數值錯誤，而是訊號選擇的問題：一個以 5 Hz 基線為主的訊號，其能量天然集中在最低頻帶，那張圖沒有傳達任何關於 WPD 的資訊。本文改用五個分別落在不同頻帶的阻尼爆發（90／150／210／270／350 Hz），能量分佈才呈現有意義的形態。
+
+At level 3, under two partitions of the same total energy:
+
+| Partition | Energy share of each band |
+|-----------|---------------------------|
+| DWT (4 coefficients) | cA3 **0.48 %**, cD3 **21.16 %**, cD2 **40.75 %**, cD1 **37.61 %** |
+| Wavelet packets (8 nodes) | `aaa` 0.48 %, `aad` 21.16 %, `add` **19.14 %**, `ada` 21.61 %, `dda` **17.34 %**, `ddd` **16.37 %**, `dad` 3.88 %, `daa` 0.01 % |
+
+Both partitions have total energy 187.9971 (Parseval), and **the only difference is where the cut points fall**. The "aaa = 87 %, the other seven nodes 1.66–2.01 % each" shape in the old Figure 2 was not a numerical error but a signal-choice problem: a signal dominated by a 5 Hz baseline naturally concentrates its energy in the lowest band, and that figure conveyed nothing about the WPD. This article uses five damped bursts in different bands (90 / 150 / 210 / 270 / 350 Hz), which gives the energy distribution a meaningful shape.
 
 ### 分離實驗：最佳可達隔離度 Separation Experiment: Best-Achievable Isolation
 
@@ -613,6 +659,12 @@ Two simultaneous equal-amplitude tones (reference amplitude 0.0610 each). The qu
 
 The comparison protocol has to be fair or it proves nothing. For each method **every** coefficient is enumerated (the DWT's four bands, the packets' eight nodes); only those that preserve at least 50 % of the target amplitude are kept, and among those the one with the smallest unwanted-tone leakage is selected. Because all bands are searched automatically, neither side can cherry-pick.
 
+| Case | Target / unwanted | Best DWT band | DWT leakage | Best packet node | Packet leakage | Improvement |
+|------|-------------------|---------------|-------------|------------------|----------------|-------------|
+| **A** (control) | 90 / 150 Hz | `cD3` (retains 0.0530) | **21.31 %** | `aad` (retains 0.0530) | **21.31 %** | **1.0×** |
+| **B** | 150 / 200 Hz | `cD2` (retains 0.0475) | **103.60 %** | `add` (retains 0.0474) | **19.97 %** | **5.2×** (14.3 dB) |
+| **C** | 140 / 230 Hz | `cD2` (retains 0.0416) | **93.19 %** | `add` (retains 0.0416) | **0.02 %** | **4162×** (72.4 dB) |
+
 These three cases show the key point: **the advantage of wavelet packets is local and geometric, not global.**
 
 - **Case A (90 / 150 Hz) shows no advantage at all (1.0×)**: the two frequencies fall into two *different* DWT coefficients (`cD3`, dominance band 67.5–123.0 Hz, and `cD2`, 131.0–242.1 Hz), so the DWT can already separate them and the packets have nothing to add. This control is essential — without it, anyone could reasonably suspect Case C had been cherry-picked from a pool of frequencies.
@@ -636,6 +688,18 @@ These three cases show the key point: **the advantage of wavelet packets is loca
 **db4 的選擇是刻意的。** db4 有 4 個消失矩，足以讓平滑訊號的近似誤差快速收斂；其緊支撐（長度 8）讓時間定位保持良好；它是正交小波，因此保證完美重建與子帶去相關。缺點是濾波器過渡帶較陡但並非 brick-wall，因此案例 C 中 `add` 節點在 230 Hz 處仍有可測但不大的響應（0.02 %）。換成 `db2` 會使過渡帶相對更陡、高頻段的小波包劃分更乾淨，但平滑訊號的近似誤差會增加——這是文獻建議針對不同頻段選用不同小波的原因，也是第六篇將探討的主題之一。
 
 **通往下一篇。** 本文展示了小波的多分辨率優勢與閾值去噪的實踐。下一篇將把本系列前五篇（取樣與混疊、頻譜估計、濾波與卷積、STFT、小波）整合為一條端到端的可再現工作流。
+
+**Threshold selection is always a bias-variance trade-off.** The universal threshold $\lambda = \sigma\sqrt{2\ln N}$ guarantees, with high probability, that no pure-noise coefficient is retained; the price is that it **necessarily** introduces bias, because true signal components with $|d| < \lambda$ are deleted too. $\lambda$ grows logarithmically with $N$, so it is relatively more conservative on long records. More advanced choices include SureShrink (Stein's unbiased risk estimate over a candidate set), BayesShrink (the closed-form $\sigma^2/\sigma_s$ under a Gaussian prior), and cross-validation. In practice, start from the universal threshold as a baseline, then sweep SureShrink and compare actual MSE — do not judge by the formula alone.
+
+**Why $\sigma$ must be estimated from a noise-dominated band.** The MAD estimator is valid only if the coefficients being measured follow $N(0,\sigma^2)$. cA5 contains signal, so its median absolute deviation is pulled up (if the signal is sparse in cA5) or down (if it is spread across cA5), and either way $\hat{\sigma}$ is systematically biased, which biases $\lambda$. The measurement here gives 0.1501 from cA5 versus 0.1669 from cD1 — about a 10 % underestimate. Another common mistake is to use `coeffs[0]`, which is also $cA_L$, not a detail band. For more robustness, take the median of MAD estimates across **several detail bands**, or use an implementation that estimates only from detail bands.
+
+**Error decomposition should be standard practice in denoising experiments.** Whenever the injected noise is known (as it always is in a simulation), project the error onto it and report residual noise and bias separately. Otherwise the hard-versus-soft conclusion is systematically biased toward hard: hard retains amplitude and therefore has low bias, soft shrinks and therefore has high bias, but under a metric that **does not score bias** that difference is read as "soft denoises worse." The correct statement is that soft's **denoising ability** (residual noise) is actually slightly better, and the entire difference is **amplitude distortion**. For applications that need absolute measurements — ECG R-wave amplitude, vibration fault amplitude — prefer hard thresholding; for applications that need a smooth output (e.g. image display), soft is more suitable.
+
+**The advantage of wavelet packets is local, not global.** The three cases in Figure 2(b) quantify this: in Case C the two frequencies share `cD2` but straddle a cut that only the packets have, and WPD improves by 4162×; in Case A the two frequencies already fall into different DWT bands, and WPD's improvement is exactly 1.0×. "WPD beats DWT" is therefore not a universal theorem but a geometric condition: **packet splitting matters when the target components share one DWT band.** This is why practice often uses a **best-tree** strategy: choose $J$ nodes from the full $2^J$ leaves according to a cost function (e.g. band energy) instead of blindly using every leaf. This article demonstrates only a fixed-depth full partition as a control. The price is that the output dimension grows exponentially with depth ($2^J$), and **best-tree selection uses the input data**, which risks overfitting in parameter-estimation settings.
+
+**The choice of db4 is deliberate.** db4 has four vanishing moments, enough for the approximation error on smooth signals to converge quickly; its compact support (length 8) keeps time localisation good; and it is orthogonal, guaranteeing perfect reconstruction and subband decorrelation. The drawback is that its transition band, while steep, is not brick-wall, so in Case C the `add` node still has a measurable but small response at 230 Hz (0.02 %). Replacing it with `db2` would make the transition band relatively steeper and the high-frequency packet partition cleaner, but would increase the approximation error on smooth signals — which is why the literature recommends different wavelets for different bands, and one of the topics Article 6 will take up.
+
+**Toward the next article.** This article showed the multiresolution advantage of wavelets and the practice of threshold denoising. The next article integrates the first five parts of the series (sampling and aliasing, spectral estimation, filtering and convolution, STFT, wavelets) into one end-to-end reproducible workflow.
 
 ---
 
@@ -687,15 +751,15 @@ The script prints every number quoted above: both $\hat{\sigma}$ estimates, the 
 
 1. **親手重現那個「什麼都沒發生」的實驗 Reproducing the empty experiment.** 先跑一次舊版寫法（用 `coeffs[-1]` 估 $\sigma$），並把測試訊號換回單一穩態正弦：`clean = np.sin(2 * np.pi * 5 * t)`，其餘參數不變。印出 `np.max(np.abs(hard - soft))`。確認結果**精確為 0.0**，並解釋為何：(1) 兩個估計式給出的 $\lambda$（1.1343 與 1.2099）都超過 $\max|cD1| = 0.6149$；(2) 這個「刪光細節帶」的行為其實**是正確的**，因為該訊號的細節帶本來就沒有訊號；(3) 因此這個實驗的缺陷不在程式，而在**訊號設計與問題不相容**。接著逐步把噪聲標準差從 0.30 降到 0.05，觀察存活係數數量與 NSNR 如何變化，找出「細節帶開始有訊號」的臨界點。
 
+   **Reproducing the empty experiment.** First run the old version (which estimates $\sigma$ from `coeffs[-1]`), and switch the test signal back to a single stationary sinusoid: `clean = np.sin(2 * np.pi * 5 * t)`, leaving every other parameter unchanged. Print `np.max(np.abs(hard - soft))`. Confirm that the result is **exactly 0.0**, and explain why: (1) the $\lambda$ produced by both estimators (1.1343 and 1.2099) exceeds $\max|cD1| = 0.6149$; (2) this "delete the entire detail band" behaviour is in fact **correct**, because the signal genuinely carries no signal in its detail bands; (3) therefore the flaw in this experiment is not in the code but in the fact that **the signal design is incompatible with the question**. Then step the noise standard deviation down from 0.30 to 0.05, watch how the survivor count and the NSNR change, and locate the critical point at which "the detail band starts to carry signal".
+
 2. **掃描閾值，並分開報告偏差與噪聲 Threshold Sweep with a Split Error Budget.** 固定 `WAVELET='db4'`、`LEVEL=5` 與本文的測試訊號，把 $\lambda$ 從 $0.2\sigma$ 掃到 $2.5\sigma$（20 個點），對每個 $\lambda$ 記錄：(1) 存活係數數；(2) MSE 與 NSNR；(3) 用本文的投影法分解出的殘餘噪聲功率與偏差功率。畫出 $\lambda/\sigma$ 對 (2)(3) 的雙縱軸曲線，並找出 **MSE 最小值**對應的 $\lambda/\sigma$——它應該**明顯小於 1**，這說明通用閾值（$\lambda/\sigma = \sqrt{2\ln N} = 4.08$）對這個訊號過於保守。最後分別用「最小 MSE 的 $\lambda$」跑一次硬／軟閾值，比較兩者的偏差功率排序是否翻轉，並解釋為何這會改變實務上的選擇。
+
+   **Threshold Sweep with a Split Error Budget.** Fix `WAVELET='db4'`, `LEVEL=5` and this article's test signal, sweep $\lambda$ from $0.2\sigma$ to $2.5\sigma$ (20 points), and for each $\lambda$ record: (1) the survivor count; (2) the MSE and the NSNR; (3) the residual-noise power and the bias power as decomposed by this article's projection method. Plot $\lambda/\sigma$ against (2) and (3) on a dual-axis curve, and find the $\lambda/\sigma$ at which the **MSE is minimal** — it should be **clearly below 1**, which shows that the universal threshold ($\lambda/\sigma = \sqrt{2\ln N} = 4.08$) is too conservative for this signal. Finally run hard and soft thresholding once each with "the $\lambda$ that minimises the MSE", compare whether the ordering of the two bias powers flips, and explain why that would change the practical choice.
 
 3. **最佳樹選擇與基函數比較 Best-Tree Selection and Wavelet Comparison.** （a）對本文的五個阻尼爆發訊號（90／150／210／270／350 Hz），分別計算 level 3 的 DWT 劃分與完整小波包劃分，再用 `pywt.WaveletPacket.get_level(3, 'greedy')` 取得最佳樹劃分。比較三者的頻帶邊界與能量佔比，指出最佳樹把哪些低能量節點丟棄、換成了哪些高能量的細分節點。（b）把 `WAVELET` 依序換成 `db2`、`db3`、`db4`、`sym2`、`sym4`、`coif3`，對每一個重跑案例 C（目標 140 Hz、不 wanted 230 Hz），記錄「最佳可達洩漏」百分比。預期：`db1`／`db2`／`sym2` 這類消失矩少的小波洩漏較大，`db4` 以上較小，而 `coif3` 最小。再把案例 A 一起跑過，確認**對照案例在所有小波下都維持約 1.0 倍的無改善**——這是判斷實驗是否有效的重要檢查。說明為什麼文獻會建議針對不同頻段使用不同的小波，並討論這種「小波束（wavelet packets of wavelets）」做法在計算成本上的代價。
 
-4. **Reproducing the empty experiment.** First run the old version (which estimates $\sigma$ from `coeffs[-1]`), and switch the test signal back to a single stationary sinusoid: `clean = np.sin(2 * np.pi * 5 * t)`, leaving every other parameter unchanged. Print `np.max(np.abs(hard - soft))`. Confirm that the result is **exactly 0.0**, and explain why: (1) the $\lambda$ produced by both estimators (1.1343 and 1.2099) exceeds $\max|cD1| = 0.6149$; (2) this "delete the entire detail band" behaviour is in fact **correct**, because the signal genuinely carries no signal in its detail bands; (3) therefore the flaw in this experiment is not in the code but in the fact that **the signal design is incompatible with the question**. Then step the noise standard deviation down from 0.30 to 0.05, watch how the survivor count and the NSNR change, and locate the critical point at which "the detail band starts to carry signal".
-
-5. **Threshold Sweep with a Split Error Budget.** Fix `WAVELET='db4'`, `LEVEL=5` and this article's test signal, sweep $\lambda$ from $0.2\sigma$ to $2.5\sigma$ (20 points), and for each $\lambda$ record: (1) the survivor count; (2) the MSE and the NSNR; (3) the residual-noise power and the bias power as decomposed by this article's projection method. Plot $\lambda/\sigma$ against (2) and (3) on a dual-axis curve, and find the $\lambda/\sigma$ at which the **MSE is minimal** — it should be **clearly below 1**, which shows that the universal threshold ($\lambda/\sigma = \sqrt{2\ln N} = 4.08$) is too conservative for this signal. Finally run hard and soft thresholding once each with "the $\lambda$ that minimises the MSE", compare whether the ordering of the two bias powers flips, and explain why that would change the practical choice.
-
-6. **Best-Tree Selection and Wavelet Comparison.** (a) For this article's five damped bursts (90 / 150 / 210 / 270 / 350 Hz), compute the level-3 DWT partition and the full wavelet-packet partition separately, then obtain the best-tree partition with `pywt.WaveletPacket.get_level(3, 'greedy')`. Compare the band edges and the energy shares of the three, and point out which low-energy nodes the best tree discards and which high-energy subdivided nodes it puts in their place. (b) Change `WAVELET` successively to `db2`, `db3`, `db4`, `sym2`, `sym4` and `coif3`, and for each one rerun Case C (target 140 Hz, unwanted 230 Hz), recording the "best-achievable leakage" percentage. Expected: wavelets with few vanishing moments such as `db1` / `db2` / `sym2` leak more, `db4` and above leak less, and `coif3` leaks the least. Then rerun Case A as well and confirm that **the control case stays at roughly 1.0×, i.e. no improvement, under every wavelet** — that is an important check on whether the experiment is valid. Explain why the literature recommends a different wavelet for each frequency band, and discuss what this "wavelet packets of wavelets" approach costs in computational terms.
+   **Best-Tree Selection and Wavelet Comparison.** (a) For this article's five damped bursts (90 / 150 / 210 / 270 / 350 Hz), compute the level-3 DWT partition and the full wavelet-packet partition separately, then obtain the best-tree partition with `pywt.WaveletPacket.get_level(3, 'greedy')`. Compare the band edges and the energy shares of the three, and point out which low-energy nodes the best tree discards and which high-energy subdivided nodes it puts in their place. (b) Change `WAVELET` successively to `db2`, `db3`, `db4`, `sym2`, `sym4` and `coif3`, and for each one rerun Case C (target 140 Hz, unwanted 230 Hz), recording the "best-achievable leakage" percentage. Expected: wavelets with few vanishing moments such as `db1` / `db2` / `sym2` leak more, `db4` and above leak less, and `coif3` leaks the least. Then rerun Case A as well and confirm that **the control case stays at roughly 1.0×, i.e. no improvement, under every wavelet** — that is an important check on whether the experiment is valid. Explain why the literature recommends a different wavelet for each frequency band, and discuss what this "wavelet packets of wavelets" approach costs in computational terms.
 
 ## 參考文獻 References
 

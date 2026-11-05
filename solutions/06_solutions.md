@@ -1,4 +1,5 @@
 ---
+title_en: "Case Study and Reproducibility: Exercise Solutions (Part 6)"
 title: "實務案例與可再現性：練習解答（系列第六篇）"
 author: "Signal Processing Team"
 date: "2026-05-18"
@@ -15,7 +16,8 @@ tags:
 
 > **← [系列目錄](README.md) | [下一篇：Z 轉換與數位系統分析 解答 →](07_solutions.md)**
 
-# 練習解答 Solutions — 實務案例與可再現性
+> **← [Series index](README.md) | [Next: Part 7 solutions →](07_solutions.md)**
+
 
 本篇是[第六篇正文](../articles/06-end-to-end.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/06_solutions_demo.py`），程式會印出本文件引用的每一個數字。
@@ -693,7 +695,7 @@ The following is **inference**, not measurement. Each item corresponds to the sa
 
 ---
 
-## 小結 Takeaways
+## 小結
 
 | 量 | 關係 | 實測 |
 |---|---|---|
