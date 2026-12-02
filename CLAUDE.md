@@ -1,4 +1,4 @@
-# Signal Processing Series — CLAUDE Context
+# DSP Intuition — CLAUDE Context
 
 ## Project Overview
 
@@ -14,8 +14,8 @@ quotes and writes to `assets/solutions/`.
 ## Directory Structure
 
 ```
-signal-processing/
-├── Makefile           # Task runner (verify-notebooks, figures, solutions, build, clean)
+dsp-intuition/
+├── Makefile           # Task runner (verify-notebooks, save-notebooks, figures, solutions, build, clean)
 ├── pyproject.toml     # Python metadata & optional dependency groups
 ├── curriculum/
 │   ├── 01_beginner/   # Beginner interactive track: 8 Jupyter notebooks (00–07) + README.md
