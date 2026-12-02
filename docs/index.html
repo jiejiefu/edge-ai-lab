@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSP Intuition — Interactive Signal Processing Labs</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; padding: 48px 24px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+    h1 { margin: 0 0 10px; font-size: 2rem; }
+    p { margin: 0; color: var(--muted); }
+    .cta {
+      display: inline-block; margin-top: 18px; padding: 10px 18px;
+      background: var(--accent); color: #0f172a; font-weight: 700;
+      border-radius: 8px; text-decoration: none;
+    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card h2 { margin: 0 0 8px; font-size: 1.08rem; color: var(--accent); }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DSP Intuition</h1>
+      <p>Visual, zero-install interactive labs for building real intuition in Digital Signal Processing.</p>
+      <a class="cta" href="interactive/index.html">Open Interactive Labs →</a>
+    </header>
+
+    <div class="cards">
+      <a class="card" href="interactive/sampling_aliasing.html">
+        <h2>1. Sampling, Aliasing &amp; Audio</h2>
+        <p>Explore Nyquist sampling, reconstruction, and hear aliasing fold back in real time.</p>
+      </a>
+      <a class="card" href="interactive/windowing_leakage.html">
+        <h2>2. Windowing &amp; Spectral Leakage</h2>
+        <p>Compare window functions, off-bin leakage, and zero-padding interpolation.</p>
+      </a>
+      <a class="card" href="interactive/filter_pole_zero.html">
+        <h2>3. Pole-Zero &amp; Filter Response</h2>
+        <p>Move poles and zeros on the Z-plane to inspect magnitude, impulse response, and stability.</p>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

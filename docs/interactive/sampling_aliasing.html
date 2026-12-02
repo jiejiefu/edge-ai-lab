@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSP Intuition — Interactive Sampling, Aliasing &amp; Audio Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f472b6;
+      --warn: #fbbf24;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .control-group {
+      margin-bottom: 16px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .control-group span.val {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    select, button {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      margin-top: 6px;
+    }
+    button.primary.playing {
+      background: var(--accent-2);
+      color: #0f172a;
+    }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .status-box .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .badge.ok { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
+    .badge.warn { background: rgba(251, 191, 36, 0.18); color: var(--warn); }
+    .plots {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    canvas {
+      width: 100%;
+      height: 240px;
+      background: #0b1120;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .plot-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sampling, Aliasing &amp; Audio Lab</h1>
+      <p class="subtitle">
+        Zero-install interactive DSP intuition: adjust the signal frequency and sampling rate,
+        observe time-domain reconstruction &amp; spectral folding, and <strong>listen</strong> to aliasing in real time.
+      </p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="control-group">
+          <label for="signalType">Signal Type</label>
+          <select id="signalType">
+            <option value="sine">Pure Sine Tone</option>
+            <option value="harmonic">Harmonic Tone (f₀ + 2f₀ + 3f₀)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>
+            <span>Signal Frequency (f₀)</span>
+            <span class="val" id="f0Val">440 Hz</span>
+          </label>
+          <input type="range" id="f0" min="100" max="4000" step="10" value="440" />
+        </div>
+
+        <div class="control-group">
+          <label>
+            <span>Sampling Rate (fₛ)</span>
+            <span class="val" id="fsVal">2000 Hz</span>
+          </label>
+          <input type="range" id="fs" min="500" max="8000" step="50" value="2000" />
+        </div>
+
+        <div class="control-group">
+          <label for="reconMode">Reconstruction Mode</label>
+          <select id="reconMode">
+            <option value="linear">Linear Interpolation</option>
+            <option value="zoh">Zero-Order Hold (Staircase)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="audioSource">Audio Output</label>
+          <select id="audioSource">
+            <option value="sampled">Sampled &amp; Reconstructed (Hear Aliasing)</option>
+            <option value="original">Original Continuous Tone</option>
+          </select>
+          <button id="playBtn" class="primary">Play Audio</button>
+        </div>
+
+        <div class="status-box" id="statusBox"></div>
+      </div>
+
+      <div class="plots">
+        <div class="card">
+          <div class="plot-title">
+            <span>Time Domain (first 15 ms)</span>
+            <div class="legend">
+              <span><span class="dot" style="background:#38bdf8"></span>Original</span>
+              <span><span class="dot" style="background:#f472b6"></span>Samples</span>
+              <span><span class="dot" style="background:#fbbf24"></span>Reconstructed</span>
+            </div>
+          </div>
+          <canvas id="timeCanvas" width="760" height="240"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="plot-title">
+            <span>Frequency Domain (0 to 4500 Hz)</span>
+            <div class="legend">
+              <span><span class="dot" style="background:#38bdf8"></span>True f₀</span>
+              <span><span class="dot" style="background:#34d399"></span>Nyquist (fₛ/2)</span>
+              <span><span class="dot" style="background:#fbbf24"></span>Aliased fₐ</span>
+            </div>
+          </div>
+          <canvas id="freqCanvas" width="760" height="240"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const f0Input = document.getElementById("f0");
+    const fsInput = document.getElementById("fs");
+    const signalTypeInput = document.getElementById("signalType");
+    const reconModeInput = document.getElementById("reconMode");
+    const audioSourceInput = document.getElementById("audioSource");
+    const playBtn = document.getElementById("playBtn");
+    const f0Val = document.getElementById("f0Val");
+    const fsVal = document.getElementById("fsVal");
+    const statusBox = document.getElementById("statusBox");
+
+    const timeCanvas = document.getElementById("timeCanvas");
+    const freqCanvas = document.getElementById("freqCanvas");
+    const tCtx = timeCanvas.getContext("2d");
+    const fCtx = freqCanvas.getContext("2d");
+
+    let audioCtx = null;
+    let scriptNode = null;
+    let isPlaying = false;
+    let phase = 0;
+    let sampleHold = 0;
+    let sampleAccum = 0;
+
+    function evalSignal(t, f0, type) {
+      if (type === "sine") {
+        return Math.sin(2 * Math.PI * f0 * t);
+      }
+      return (
+        0.65 * Math.sin(2 * Math.PI * f0 * t) +
+        0.25 * Math.sin(2 * Math.PI * 2 * f0 * t) +
+        0.10 * Math.sin(2 * Math.PI * 3 * f0 * t)
+      );
+    }
+
+    function foldedFreq(f, fs) {
+      const nyq = fs / 2;
+      let rem = f % fs;
+      if (rem > nyq) rem = fs - rem;
+      return Math.abs(rem);
+    }
+
+    function updateStatus(f0, fs) {
+      const nyq = fs / 2;
+      const fa = foldedFreq(f0, fs);
+      const aliased = f0 > nyq;
+      statusBox.innerHTML = `
+        <div class="badge ${aliased ? "warn" : "ok"}">
+          ${aliased ? "ALIASED (f₀ > fₛ/2)" : "NYQUIST SATISFIED (f₀ ≤ fₛ/2)"}
+        </div>
+        <div>Nyquist Frequency: <strong>${nyq.toFixed(0)} Hz</strong></div>
+        <div>Apparent Fundamental: <strong>${fa.toFixed(0)} Hz</strong></div>
+      `;
+    }
+
+    function drawTime(f0, fs, type, reconMode) {
+      const w = timeCanvas.width;
+      const h = timeCanvas.height;
+      tCtx.clearRect(0, 0, w, h);
+
+      const duration = 0.015; // 15 ms
+      const midY = h / 2;
+      const amp = h * 0.38;
+
+      // Grid center line
+      tCtx.strokeStyle = "#1e293b";
+      tCtx.lineWidth = 1;
+      tCtx.beginPath();
+      tCtx.moveTo(0, midY);
+      tCtx.lineTo(w, midY);
+      tCtx.stroke();
+
+      // Original continuous curve
+      tCtx.strokeStyle = "#38bdf8";
+      tCtx.lineWidth = 2;
+      tCtx.beginPath();
+      for (let x = 0; x < w; x++) {
+        const t = (x / w) * duration;
+        const y = midY - evalSignal(t, f0, type) * amp;
+        if (x === 0) tCtx.moveTo(x, y);
+        else tCtx.lineTo(x, y);
+      }
+      tCtx.stroke();
+
+      // Sample points
+      const dt = 1 / fs;
+      const samples = [];
+      for (let t = 0; t <= duration + 1e-9; t += dt) {
+        samples.push({ t, v: evalSignal(t, f0, type) });
+      }
+
+      // Reconstructed curve
+      tCtx.strokeStyle = "#fbbf24";
+      tCtx.lineWidth = 2;
+      tCtx.beginPath();
+      for (let i = 0; i < samples.length; i++) {
+        const x = (samples[i].t / duration) * w;
+        const y = midY - samples[i].v * amp;
+        if (i === 0) {
+          tCtx.moveTo(x, y);
+        } else if (reconMode === "zoh") {
+          const prevY = midY - samples[i - 1].v * amp;
+          tCtx.lineTo(x, prevY);
+          tCtx.lineTo(x, y);
+        } else {
+          tCtx.lineTo(x, y);
+        }
+      }
+      tCtx.stroke();
+
+      // Draw sample dots
+      tCtx.fillStyle = "#f472b6";
+      for (const s of samples) {
+        const x = (s.t / duration) * w;
+        const y = midY - s.v * amp;
+        tCtx.beginPath();
+        tCtx.arc(x, y, 4, 0, Math.PI * 2);
+        tCtx.fill();
+      }
+    }
+
+    function drawFreq(f0, fs, type) {
+      const w = freqCanvas.width;
+      const h = freqCanvas.height;
+      fCtx.clearRect(0, 0, w, h);
+
+      const maxF = 4500;
+      const padB = 26;
+      const plotH = h - padB - 14;
+      const nyq = fs / 2;
+
+      // Axis
+      fCtx.strokeStyle = "#334155";
+      fCtx.lineWidth = 1;
+      fCtx.beginPath();
+      fCtx.moveTo(0, h - padB);
+      fCtx.lineTo(w, h - padB);
+      fCtx.stroke();
+
+      // Frequency ticks
+      fCtx.fillStyle = "#94a3b8";
+      fCtx.font = "11px sans-serif";
+      for (let f = 0; f <= maxF; f += 500) {
+        const x = (f / maxF) * w;
+        fCtx.fillText(`${f}`, Math.min(x + 2, w - 32), h - 8);
+      }
+
+      // Nyquist line
+      const nyqX = (nyq / maxF) * w;
+      if (nyqX <= w) {
+        fCtx.strokeStyle = "#34d399";
+        fCtx.setLineDash([5, 5]);
+        fCtx.lineWidth = 2;
+        fCtx.beginPath();
+        fCtx.moveTo(nyqX, 10);
+        fCtx.lineTo(nyqX, h - padB);
+        fCtx.stroke();
+        fCtx.setLineDash([]);
+      }
+
+      const harmonics = type === "sine" ? [[1, 1.0]] : [[1, 0.65], [2, 0.25], [3, 0.10]];
+
+      for (const [k, amp] of harmonics) {
+        const fk = k * f0;
+        const fa = foldedFreq(fk, fs);
+
+        // True frequency bar
+        if (fk <= maxF) {
+          const x = (fk / maxF) * w;
+          fCtx.strokeStyle = "#38bdf8";
+          fCtx.lineWidth = 3;
+          fCtx.beginPath();
+          fCtx.moveTo(x, h - padB);
+          fCtx.lineTo(x, h - padB - amp * plotH);
+          fCtx.stroke();
+        }
+
+        // Aliased frequency bar
+        if (fa <= maxF) {
+          const x = (fa / maxF) * w;
+          fCtx.strokeStyle = "#fbbf24";
+          fCtx.lineWidth = 3;
+          fCtx.beginPath();
+          fCtx.moveTo(x + 3, h - padB);
+          fCtx.lineTo(x + 3, h - padB - amp * plotH * 0.9);
+          fCtx.stroke();
+        }
+      }
+    }
+
+    function render() {
+      const f0 = Number(f0Input.value);
+      const fs = Number(fsInput.value);
+      const type = signalTypeInput.value;
+      const reconMode = reconModeInput.value;
+
+      f0Val.textContent = `${f0} Hz`;
+      fsVal.textContent = `${fs} Hz`;
+
+      updateStatus(f0, fs);
+      drawTime(f0, fs, type, reconMode);
+      drawFreq(f0, fs, type);
+    }
+
+    function toggleAudio() {
+      if (isPlaying) {
+        if (scriptNode) scriptNode.disconnect();
+        if (audioCtx) audioCtx.close();
+        scriptNode = null;
+        audioCtx = null;
+        isPlaying = false;
+        playBtn.textContent = "Play Audio";
+        playBtn.classList.remove("playing");
+        return;
+      }
+
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const outRate = audioCtx.sampleRate;
+      scriptNode = audioCtx.createScriptProcessor(1024, 0, 1);
+
+      phase = 0;
+      sampleHold = 0;
+      sampleAccum = 0;
+
+      scriptNode.onaudioprocess = (e) => {
+        const out = e.outputBuffer.getChannelData(0);
+        const f0 = Number(f0Input.value);
+        const fs = Number(fsInput.value);
+        const type = signalTypeInput.value;
+        const source = audioSourceInput.value;
+        const dt = 1 / outRate;
+        const step = fs / outRate;
+
+        for (let i = 0; i < out.length; i++) {
+          phase += dt;
+          if (source === "original") {
+            out[i] = 0.2 * evalSignal(phase, f0, type);
+          } else {
+            sampleAccum += step;
+            if (sampleAccum >= 1) {
+              sampleAccum -= 1;
+              sampleHold = evalSignal(phase, f0, type);
+            }
+            out[i] = 0.2 * sampleHold;
+          }
+        }
+      };
+
+      scriptNode.connect(audioCtx.destination);
+      isPlaying = true;
+      playBtn.textContent = "Stop Audio";
+      playBtn.classList.add("playing");
+    }
+
+    [f0Input, fsInput, signalTypeInput, reconModeInput].forEach((el) =>
+      el.addEventListener("input", render)
+    );
+    playBtn.addEventListener("click", toggleAudio);
+
+    render();
+  </script>
+</body>
+</html>
