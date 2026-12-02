@@ -241,6 +241,7 @@ def rewrite_solution_links(md_text: str) -> str:
         md_text,
     )
     md_text = md_text.replace("(../docs/math_notes/", "(../math_notes/")
+    md_text = re.sub(r"\(\.\./math_notes/([^)]+)\.md\)", r"(../math_notes/\1.html)", md_text)
     return md_text
 
 
@@ -302,7 +303,29 @@ def build_solutions() -> None:
     )
 
 
+def build_math_notes() -> None:
+    notes_dir = DOCS / "math_notes"
+    if not notes_dir.exists():
+        return
+    nav_root = '<a href="../index.html">← 回首頁</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../solutions/index.html">練習解答</a> <a href="../interactive/index.html">互動實驗室</a>'
+    for md_path in sorted(notes_dir.glob("*.md")):
+        raw_md = md_path.read_text(encoding="utf-8")
+        md_json = json.dumps(raw_md)
+        body = (
+            '<div class="cell cell-md" id="md-content"></div>'
+            '<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>'
+            '<script>'
+            f'document.getElementById("md-content").innerHTML = marked.parse({md_json});'
+            '</script>'
+        )
+        (notes_dir / f"{md_path.stem}.html").write_text(
+            page_wrap(f"{md_path.stem} — 原理筆記", nav_root, body),
+            encoding="utf-8",
+        )
+
+
 if __name__ == "__main__":
     build_notebooks()
     build_solutions()
-    print("Built docs/curriculum/ and docs/solutions/ successfully.")
+    build_math_notes()
+    print("Built docs/curriculum/, docs/solutions/, and docs/math_notes/ successfully.")
