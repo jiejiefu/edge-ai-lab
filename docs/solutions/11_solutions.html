@@ -32,6 +32,13 @@ p, li { color: var(--text); }
 pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.cell-md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+.cell-md th, .cell-md td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.cell-md th { background: #f1f5f9; font-weight: 600; }
+.cell-md blockquote { margin: 14px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: #f8fafc; color: var(--muted); border-radius: 0 8px 8px 0; }
+.cell-md img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; border: 1px solid var(--border); }
+.cell-md a { color: var(--accent); text-decoration: none; }
+.cell-md a:hover { text-decoration: underline; }
 .output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
 .output pre { color: #0f172a; padding: 6px 0; }
 .output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
@@ -64,32 +71,7 @@ details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; 
 <body>
   <div class="container">
     <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
-    <div class="cell cell-md"><h1>11｜參數化譜估計（AR / MA / ARMA）：實戰題解</h1>
-<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/14_parametric_spectral_ar.ipynb" style="color:#38bdf8">14 AR 參數化譜估計</a></p>
-<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/11-parametric-spectral.md" style="color:#38bdf8">11-parametric-spectral.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/11_solutions_demo.py</code></p>
-<p>---</p>
-<h2>練習 1：掃描 SNR，找出 AR 模型能分辨雙峰的臨界點</h2>
-<p>&gt; <strong>原題勘誤</strong>：原題斷言 AR 解析度極限「與傳統 FFT 的雷利判準 $2f_s/N$ 完全一致」；實測在同樣 $N=64$ 點短資料上，AR(20) 能分開 <strong><code>8.50 Hz</code></strong> 的雙音，比雷利判準（<code>31.25 Hz</code>）<strong>銳利了 3.68 倍</strong>！</p>
-<h3>實測結果</h3>
-<ul>
-<li><strong>臨界 SNR 是「開關式」轉折</strong>：在 $\sigma = 0.2306$（SNR 約 <code>12.74 dB</code>）附近，谷底深度會瞬間從合在一起跳成明顯雙峰。</li>
-<li><strong>「分得開」不等於「頻率估得準」</strong>：即使在 $\sigma = 0.15$ 成功分出兩個峰，Burg AR 估出的峰值落在 <code>97.56 Hz</code> 與 <code>109.65 Hz</code>（真值是 <code>100 / 110 Hz</code>），存在些微偏差。</li>
-</ul>
-<p>!<a href="../assets/solutions/sol11_snr_threshold.png" style="color:#38bdf8">練習 1：AR(20) 在不同 SNR 下的雙峰解析臨界點與最小可分辨間隔</a></p>
-<p>---</p>
-<h2>練習 2：模型階數選擇——為什麼 BIC 會隨資料量 $N$ 移動，AIC 不會？</h2>
-<h3>實測確認</h3>
-<ul>
-<li><strong>AIC</strong> 的懲罰項是 $2p$（與 $N$ 無關），資料變長時它還是容易偏向選比較高階的模型（容易多長一點小波紋）。</li>
-<li><strong>BIC</strong> 的懲罰項是 $p \ln N$，資料量 $N$ 越大、對複雜模型的懲罰越重，能更穩定地收斂到真實階數。</li>
-</ul>
-<p>!<a href="../assets/solutions/sol11_penalty.png" style="color:#38bdf8">練習 2：AIC 與 BIC 隨資料長度 N 變化的最佳階數選擇差異</a></p>
-<p>---</p>
-<h2>練習 3：極端高階與常數訊號的數值崩潰實驗</h2>
-<p>&gt; <strong>原題勘誤</strong>：</p>
-<p>&gt; 1. 原題猜測階數設到 $p = 60$（$N = 64$）時反射係數會逼近 1 觸發保護機制；實測最大 $|k_m|$ 飽和在 <code>0.8883</code>，真正被拒絕只有 $p \ge N$ 時。</p>
-<p>&gt; 2. 常數全為 1 的極端訊號下，有偏自相關算出 $|k_1| = 0.9844$，即使把保護門檻放寬到 <code>1.0000001</code>，演算法仍會因為出現 <code>0 / 0</code> 或分母為零而拒絕輸出，不會產生「接近奇異的模型」。</p>
-<p>!<a href="../assets/solutions/sol11_breakdown.png" style="color:#38bdf8">練習 3：高階模型反射係數飽和現象與常數輸入下的數值邊界</a></p></div><details><summary>展開完整 Python 示範腳本 (11_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
+    <div class="cell cell-md" id="md-content"></div><details><summary>展開完整 Python 示範腳本 (11_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
 &quot;&quot;&quot;Article 11 — exercise solutions.
 
 Generates
@@ -950,7 +932,7 @@ fig.suptitle(&quot;Exercise 3 — a breakdown guard that checks |k_m| is necessa
 theme.save(fig, &quot;sol11_breakdown.png&quot;, subdir=&quot;solutions&quot;)
 print(&quot;\nSaved: assets/solutions/sol11_breakdown.png&quot;)
 
-theme.banner(&quot;Article 11 exercise solutions complete&quot;)</code></pre></details>
+theme.banner(&quot;Article 11 exercise solutions complete&quot;)</code></pre></details><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script>document.getElementById("md-content").innerHTML = marked.parse("# 11\uff5c\u53c3\u6578\u5316\u8b5c\u4f30\u8a08\uff08AR / MA / ARMA\uff09\uff1a\u5be6\u6230\u984c\u89e3\n\n> **\u5c0d\u61c9\u55ae\u5143**\uff1a[14 AR \u53c3\u6578\u5316\u8b5c\u4f30\u8a08](../curriculum/14_parametric_spectral_ar.html)  \n> **\u539f\u7406\u7b46\u8a18**\uff1a[11-parametric-spectral.md](../math_notes/11-parametric-spectral.md) \uff5c **\u9a57\u8b49\u8173\u672c**\uff1a`python solutions/11_solutions_demo.py`\n\n---\n\n## \u7df4\u7fd2 1\uff1a\u6383\u63cf SNR\uff0c\u627e\u51fa AR \u6a21\u578b\u80fd\u5206\u8fa8\u96d9\u5cf0\u7684\u81e8\u754c\u9ede\n\n> **\u539f\u984c\u52d8\u8aa4**\uff1a\u539f\u984c\u65b7\u8a00 AR \u89e3\u6790\u5ea6\u6975\u9650\u300c\u8207\u50b3\u7d71 FFT \u7684\u96f7\u5229\u5224\u6e96 $2f_s/N$ \u5b8c\u5168\u4e00\u81f4\u300d\uff1b\u5be6\u6e2c\u5728\u540c\u6a23 $N=64$ \u9ede\u77ed\u8cc7\u6599\u4e0a\uff0cAR(20) \u80fd\u5206\u958b **`8.50 Hz`** \u7684\u96d9\u97f3\uff0c\u6bd4\u96f7\u5229\u5224\u6e96\uff08`31.25 Hz`\uff09**\u92b3\u5229\u4e86 3.68 \u500d**\uff01\n\n### \u5be6\u6e2c\u7d50\u679c\n- **\u81e8\u754c SNR \u662f\u300c\u958b\u95dc\u5f0f\u300d\u8f49\u6298**\uff1a\u5728 $\\sigma = 0.2306$\uff08SNR \u7d04 `12.74 dB`\uff09\u9644\u8fd1\uff0c\u8c37\u5e95\u6df1\u5ea6\u6703\u77ac\u9593\u5f9e\u5408\u5728\u4e00\u8d77\u8df3\u6210\u660e\u986f\u96d9\u5cf0\u3002\n- **\u300c\u5206\u5f97\u958b\u300d\u4e0d\u7b49\u65bc\u300c\u983b\u7387\u4f30\u5f97\u6e96\u300d**\uff1a\u5373\u4f7f\u5728 $\\sigma = 0.15$ \u6210\u529f\u5206\u51fa\u5169\u500b\u5cf0\uff0cBurg AR \u4f30\u51fa\u7684\u5cf0\u503c\u843d\u5728 `97.56 Hz` \u8207 `109.65 Hz`\uff08\u771f\u503c\u662f `100 / 110 Hz`\uff09\uff0c\u5b58\u5728\u4e9b\u5fae\u504f\u5dee\u3002\n\n![\u7df4\u7fd2 1\uff1aAR(20) \u5728\u4e0d\u540c SNR \u4e0b\u7684\u96d9\u5cf0\u89e3\u6790\u81e8\u754c\u9ede\u8207\u6700\u5c0f\u53ef\u5206\u8fa8\u9593\u9694](../assets/solutions/sol11_snr_threshold.png)\n\n---\n\n## \u7df4\u7fd2 2\uff1a\u6a21\u578b\u968e\u6578\u9078\u64c7\u2014\u2014\u70ba\u4ec0\u9ebc BIC \u6703\u96a8\u8cc7\u6599\u91cf $N$ \u79fb\u52d5\uff0cAIC \u4e0d\u6703\uff1f\n\n### \u5be6\u6e2c\u78ba\u8a8d\n- **AIC** \u7684\u61f2\u7f70\u9805\u662f $2p$\uff08\u8207 $N$ \u7121\u95dc\uff09\uff0c\u8cc7\u6599\u8b8a\u9577\u6642\u5b83\u9084\u662f\u5bb9\u6613\u504f\u5411\u9078\u6bd4\u8f03\u9ad8\u968e\u7684\u6a21\u578b\uff08\u5bb9\u6613\u591a\u9577\u4e00\u9ede\u5c0f\u6ce2\u7d0b\uff09\u3002\n- **BIC** \u7684\u61f2\u7f70\u9805\u662f $p \\ln N$\uff0c\u8cc7\u6599\u91cf $N$ \u8d8a\u5927\u3001\u5c0d\u8907\u96dc\u6a21\u578b\u7684\u61f2\u7f70\u8d8a\u91cd\uff0c\u80fd\u66f4\u7a69\u5b9a\u5730\u6536\u6582\u5230\u771f\u5be6\u968e\u6578\u3002\n\n![\u7df4\u7fd2 2\uff1aAIC \u8207 BIC \u96a8\u8cc7\u6599\u9577\u5ea6 N \u8b8a\u5316\u7684\u6700\u4f73\u968e\u6578\u9078\u64c7\u5dee\u7570](../assets/solutions/sol11_penalty.png)\n\n---\n\n## \u7df4\u7fd2 3\uff1a\u6975\u7aef\u9ad8\u968e\u8207\u5e38\u6578\u8a0a\u865f\u7684\u6578\u503c\u5d29\u6f70\u5be6\u9a57\n\n> **\u539f\u984c\u52d8\u8aa4**\uff1a\n> 1. \u539f\u984c\u731c\u6e2c\u968e\u6578\u8a2d\u5230 $p = 60$\uff08$N = 64$\uff09\u6642\u53cd\u5c04\u4fc2\u6578\u6703\u903c\u8fd1 1 \u89f8\u767c\u4fdd\u8b77\u6a5f\u5236\uff1b\u5be6\u6e2c\u6700\u5927 $|k_m|$ \u98fd\u548c\u5728 `0.8883`\uff0c\u771f\u6b63\u88ab\u62d2\u7d55\u53ea\u6709 $p \\ge N$ \u6642\u3002\n> 2. \u5e38\u6578\u5168\u70ba 1 \u7684\u6975\u7aef\u8a0a\u865f\u4e0b\uff0c\u6709\u504f\u81ea\u76f8\u95dc\u7b97\u51fa $|k_1| = 0.9844$\uff0c\u5373\u4f7f\u628a\u4fdd\u8b77\u9580\u6abb\u653e\u5bec\u5230 `1.0000001`\uff0c\u6f14\u7b97\u6cd5\u4ecd\u6703\u56e0\u70ba\u51fa\u73fe `0 / 0` \u6216\u5206\u6bcd\u70ba\u96f6\u800c\u62d2\u7d55\u8f38\u51fa\uff0c\u4e0d\u6703\u7522\u751f\u300c\u63a5\u8fd1\u5947\u7570\u7684\u6a21\u578b\u300d\u3002\n\n![\u7df4\u7fd2 3\uff1a\u9ad8\u968e\u6a21\u578b\u53cd\u5c04\u4fc2\u6578\u98fd\u548c\u73fe\u8c61\u8207\u5e38\u6578\u8f38\u5165\u4e0b\u7684\u6578\u503c\u908a\u754c](../assets/solutions/sol11_breakdown.png)\n");</script>
   </div>
 </body>
 </html>

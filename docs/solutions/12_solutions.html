@@ -32,6 +32,13 @@ p, li { color: var(--text); }
 pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.cell-md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+.cell-md th, .cell-md td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.cell-md th { background: #f1f5f9; font-weight: 600; }
+.cell-md blockquote { margin: 14px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: #f8fafc; color: var(--muted); border-radius: 0 8px 8px 0; }
+.cell-md img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; border: 1px solid var(--border); }
+.cell-md a { color: var(--accent); text-decoration: none; }
+.cell-md a:hover { text-decoration: underline; }
 .output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
 .output pre { color: #0f172a; padding: 6px 0; }
 .output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
@@ -64,25 +71,7 @@ details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; 
 <body>
   <div class="container">
     <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
-    <div class="cell cell-md"><h1>12｜多速率訊號處理與濾波器組：實戰題解</h1>
-<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/15_multirate_dsp.ipynb" style="color:#38bdf8">15 多速率訊號處理</a></p>
-<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/12-multirate.md" style="color:#38bdf8">12-multirate.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/12_solutions_demo.py</code></p>
-<p>---</p>
-<h2>練習 1：降取樣混疊時的「相量疊加」正負號</h2>
-<p>&gt; <strong>原題勘誤</strong>：原題預測調整 450 Hz 相位時，50 Hz 總振幅可落在 <code>[1.3, 1.7]</code>；實測可達範圍是 <strong><code>[1.1039, 1.5039]</code></strong>——因為三個疊加振幅（<code>1.0</code>、<code>0.3</code>、<code>0.2</code>）的三角不等式上限最大就是 <code>1.5</code>，<code>1.7</code> 在數學上不可能達到。</p>
-<h3>實測重點</h3>
-<p>當多個高頻成分同時混疊摺回 50 Hz 時，最終振幅不是單純相加，而是<strong>帶相位正負號的向量和</strong>：例如 $M=4$ 讓 50 Hz 變大成 <code>1.10</code>，但 $M=5$ 反而因為反相抵銷掉剩下 <code>0.70</code>。</p>
-<p>!<a href="../assets/solutions/sol12_alias_signs.png" style="color:#38bdf8">練習 1：不同降取樣倍數 M 下的摺疊頻率符號表與相量疊加驗證</a></p>
-<p>---</p>
-<h2>練習 2：任意分數倍轉換（$L / M$）的抗混疊截止頻率</h2>
-<h3>實測重點</h3>
-<p>將 1000 Hz 轉成 800 Hz（$L=4, M=5$）時，正確的綜合濾波器截止頻率應設在 $\min(f_s/2,\ (L/M)\cdot f_s/2) = 400\text{ Hz}$，而不是舊版公式誤算的 <code>100 Hz</code>（舊公式在 64 組 $(L, M)$ 組合裡有 56 組都把頻寬砍過頭！）。</p>
-<p>!<a href="../assets/solutions/sol12_cutoff_sweep.png" style="color:#38bdf8">練習 2：升／降取樣綜合濾波器的正確截止頻率與舊公式對比</a></p>
-<p>---</p>
-<h2>練習 3：兩通道完美重建濾波器組（PR Filter Bank）</h2>
-<h3>實測重點</h3>
-<p>只有建立在正交小波濾波器組並<strong>補齊合成端延遲對齊</strong>，重建均方誤差（MSE）才能壓到浮點數極限（<code>~1.6e-32</code>）；一旦拿掉低通或忘記對齊延遲，誤差會立刻飆回 <code>0.178</code> 以上。</p>
-<p>!<a href="../assets/solutions/sol12_bank_breakdown.png" style="color:#38bdf8">練習 3：兩通道濾波器組在正確延遲補償與破壞條件下的重建誤差</a></p></div><details><summary>展開完整 Python 示範腳本 (12_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
+    <div class="cell cell-md" id="md-content"></div><details><summary>展開完整 Python 示範腳本 (12_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
 &quot;&quot;&quot;Article 12 — exercise solutions.
 
 Generates
@@ -854,7 +843,7 @@ fig.suptitle(&quot;Exercise 3 — only the intact bank is zero at the ulp scale;
 theme.save(fig, &quot;sol12_bank_breakdown.png&quot;, subdir=&quot;solutions&quot;)
 print(&quot;\nSaved: assets/solutions/sol12_bank_breakdown.png&quot;)
 
-theme.banner(&quot;Article 12 exercise solutions complete&quot;)</code></pre></details>
+theme.banner(&quot;Article 12 exercise solutions complete&quot;)</code></pre></details><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script>document.getElementById("md-content").innerHTML = marked.parse("# 12\uff5c\u591a\u901f\u7387\u8a0a\u865f\u8655\u7406\u8207\u6ffe\u6ce2\u5668\u7d44\uff1a\u5be6\u6230\u984c\u89e3\n\n> **\u5c0d\u61c9\u55ae\u5143**\uff1a[15 \u591a\u901f\u7387\u8a0a\u865f\u8655\u7406](../curriculum/15_multirate_dsp.html)  \n> **\u539f\u7406\u7b46\u8a18**\uff1a[12-multirate.md](../math_notes/12-multirate.md) \uff5c **\u9a57\u8b49\u8173\u672c**\uff1a`python solutions/12_solutions_demo.py`\n\n---\n\n## \u7df4\u7fd2 1\uff1a\u964d\u53d6\u6a23\u6df7\u758a\u6642\u7684\u300c\u76f8\u91cf\u758a\u52a0\u300d\u6b63\u8ca0\u865f\n\n> **\u539f\u984c\u52d8\u8aa4**\uff1a\u539f\u984c\u9810\u6e2c\u8abf\u6574 450 Hz \u76f8\u4f4d\u6642\uff0c50 Hz \u7e3d\u632f\u5e45\u53ef\u843d\u5728 `[1.3, 1.7]`\uff1b\u5be6\u6e2c\u53ef\u9054\u7bc4\u570d\u662f **`[1.1039, 1.5039]`**\u2014\u2014\u56e0\u70ba\u4e09\u500b\u758a\u52a0\u632f\u5e45\uff08`1.0`\u3001`0.3`\u3001`0.2`\uff09\u7684\u4e09\u89d2\u4e0d\u7b49\u5f0f\u4e0a\u9650\u6700\u5927\u5c31\u662f `1.5`\uff0c`1.7` \u5728\u6578\u5b78\u4e0a\u4e0d\u53ef\u80fd\u9054\u5230\u3002\n\n### \u5be6\u6e2c\u91cd\u9ede\n\u7576\u591a\u500b\u9ad8\u983b\u6210\u5206\u540c\u6642\u6df7\u758a\u647a\u56de 50 Hz \u6642\uff0c\u6700\u7d42\u632f\u5e45\u4e0d\u662f\u55ae\u7d14\u76f8\u52a0\uff0c\u800c\u662f**\u5e36\u76f8\u4f4d\u6b63\u8ca0\u865f\u7684\u5411\u91cf\u548c**\uff1a\u4f8b\u5982 $M=4$ \u8b93 50 Hz \u8b8a\u5927\u6210 `1.10`\uff0c\u4f46 $M=5$ \u53cd\u800c\u56e0\u70ba\u53cd\u76f8\u62b5\u92b7\u6389\u5269\u4e0b `0.70`\u3002\n\n![\u7df4\u7fd2 1\uff1a\u4e0d\u540c\u964d\u53d6\u6a23\u500d\u6578 M \u4e0b\u7684\u647a\u758a\u983b\u7387\u7b26\u865f\u8868\u8207\u76f8\u91cf\u758a\u52a0\u9a57\u8b49](../assets/solutions/sol12_alias_signs.png)\n\n---\n\n## \u7df4\u7fd2 2\uff1a\u4efb\u610f\u5206\u6578\u500d\u8f49\u63db\uff08$L / M$\uff09\u7684\u6297\u6df7\u758a\u622a\u6b62\u983b\u7387\n\n### \u5be6\u6e2c\u91cd\u9ede\n\u5c07 1000 Hz \u8f49\u6210 800 Hz\uff08$L=4, M=5$\uff09\u6642\uff0c\u6b63\u78ba\u7684\u7d9c\u5408\u6ffe\u6ce2\u5668\u622a\u6b62\u983b\u7387\u61c9\u8a2d\u5728 $\\min(f_s/2,\\ (L/M)\\cdot f_s/2) = 400\\text{ Hz}$\uff0c\u800c\u4e0d\u662f\u820a\u7248\u516c\u5f0f\u8aa4\u7b97\u7684 `100 Hz`\uff08\u820a\u516c\u5f0f\u5728 64 \u7d44 $(L, M)$ \u7d44\u5408\u88e1\u6709 56 \u7d44\u90fd\u628a\u983b\u5bec\u780d\u904e\u982d\uff01\uff09\u3002\n\n![\u7df4\u7fd2 2\uff1a\u5347\uff0f\u964d\u53d6\u6a23\u7d9c\u5408\u6ffe\u6ce2\u5668\u7684\u6b63\u78ba\u622a\u6b62\u983b\u7387\u8207\u820a\u516c\u5f0f\u5c0d\u6bd4](../assets/solutions/sol12_cutoff_sweep.png)\n\n---\n\n## \u7df4\u7fd2 3\uff1a\u5169\u901a\u9053\u5b8c\u7f8e\u91cd\u5efa\u6ffe\u6ce2\u5668\u7d44\uff08PR Filter Bank\uff09\n\n### \u5be6\u6e2c\u91cd\u9ede\n\u53ea\u6709\u5efa\u7acb\u5728\u6b63\u4ea4\u5c0f\u6ce2\u6ffe\u6ce2\u5668\u7d44\u4e26**\u88dc\u9f4a\u5408\u6210\u7aef\u5ef6\u9072\u5c0d\u9f4a**\uff0c\u91cd\u5efa\u5747\u65b9\u8aa4\u5dee\uff08MSE\uff09\u624d\u80fd\u58d3\u5230\u6d6e\u9ede\u6578\u6975\u9650\uff08`~1.6e-32`\uff09\uff1b\u4e00\u65e6\u62ff\u6389\u4f4e\u901a\u6216\u5fd8\u8a18\u5c0d\u9f4a\u5ef6\u9072\uff0c\u8aa4\u5dee\u6703\u7acb\u523b\u98c6\u56de `0.178` \u4ee5\u4e0a\u3002\n\n![\u7df4\u7fd2 3\uff1a\u5169\u901a\u9053\u6ffe\u6ce2\u5668\u7d44\u5728\u6b63\u78ba\u5ef6\u9072\u88dc\u511f\u8207\u7834\u58de\u689d\u4ef6\u4e0b\u7684\u91cd\u5efa\u8aa4\u5dee](../assets/solutions/sol12_bank_breakdown.png)\n");</script>
   </div>
 </body>
 </html>

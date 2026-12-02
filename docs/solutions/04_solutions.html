@@ -32,6 +32,13 @@ p, li { color: var(--text); }
 pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.cell-md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+.cell-md th, .cell-md td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.cell-md th { background: #f1f5f9; font-weight: 600; }
+.cell-md blockquote { margin: 14px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: #f8fafc; color: var(--muted); border-radius: 0 8px 8px 0; }
+.cell-md img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; border: 1px solid var(--border); }
+.cell-md a { color: var(--accent); text-decoration: none; }
+.cell-md a:hover { text-decoration: underline; }
 .output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
 .output pre { color: #0f172a; padding: 6px 0; }
 .output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
@@ -64,48 +71,7 @@ details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; 
 <body>
   <div class="container">
     <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
-    <div class="cell cell-md"><h1>04｜時頻分析與 STFT：實戰題解</h1>
-<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/01_beginner/05_stft_spectrogram.ipynb" style="color:#38bdf8">05 STFT 與頻譜圖</a></p>
-<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/04-stft.md" style="color:#38bdf8">04-stft.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/04_solutions_demo.py</code></p>
-<p>---</p>
-<h2>練習 1：量測解析度不變量（$\Delta t \cdot \Delta f = 1$）</h2>
-<h3>想驗證什麼</h3>
-<p>把 STFT 的窗長 <code>nperseg</code> 從 <code>64</code> 一路拉到 <code>2048</code>（固定 75% 重疊、雙音 40 Hz 與 60 Hz），檢查頻率解析度 $\Delta f$ 與時間解析度 $\Delta t$ 的乘積是否永遠固定，以及<strong>把整段錄音拉長（$N$ 變大）</strong>能不能改善單一窗的頻率解析度。</p>
-<h3>實測結果</h3>
-<ul>
-<li><strong>$\Delta t \cdot \Delta f = 1.000$ 永遠成立</strong>：不管窗長是 <code>64</code>（64 ms / 15.625 Hz）還是 <code>1024</code>（1024 ms / 0.977 Hz），兩者相乘永遠等於 <code>1</code>。</li>
-<li><strong>拉長整段錄音 $N$（2048 → 32768）但固定窗長 128</strong>：時間欄數從 61 欄暴增到 1021 欄，但頻率解析度死鎖在 <code>7.812 Hz</code>、兩音之間的谷底深度也一字不動（<code>-3.50 dB</code>）！</li>
-<li>換句話說：<strong>錄更久只會增加「時間上有幾格」，不會讓每一格的頻率變清楚</strong>。</li>
-</ul>
-<h3>工程避坑</h3>
-<p><strong>不要被 <code>shading=&#x27;gouraud&#x27;</code> 騙了！</strong> 當窗長設到 <code>1024</code> 時，整段 2048 點的資料其實只有 <strong>5 個時間點</strong>。用 <code>gouraud</code> 平滑渲染會讓它看起來像有幾百個時間點一樣細緻，但那全是插值假象；檢驗 STFT 解析度一定要用格子狀的 <code>shading=&#x27;nearest&#x27;</code>。</p>
-<p>!<a href="../assets/solutions/sol04_resolution.png" style="color:#38bdf8">練習 1：不同窗長下的頻譜圖與 nearest vs gouraud 渲染差異</a></p>
-<p>---</p>
-<h2>練習 2：要分開兩個頻率，窗長至少要多大？</h2>
-<h3>想驗證什麼</h3>
-<p>實測要把兩個相近頻率分開（定義為中間谷底至少低於峰值 <code>-20 dB</code>），實際需要的 Hann 窗長是多少個 bins？以及這個限制對「短時間諧波訊號」有什麼影響？</p>
-<h3>實測結果</h3>
-<ul>
-<li><strong>最佳擺放（剛好對齊格點中心）</strong>：約 <strong>2.87～2.90 bins</strong>（符合常見經驗法則 <code>3 bins</code>）。</li>
-<li><strong>最壞情況保證（任意頻率落點）</strong>：需要 <strong>4.26～4.32 bins</strong>（比經驗法則多出約 49% 的窗長！）。</li>
-<li><strong>諧波訊號的結構極限</strong>：相鄰諧波間隔是 $f_0 = f_s / N$，要分開它們需要 $2.9 \sim 4.3$ 倍於整段記錄長度的窗——這在 STFT 裡物理上做不到，遇到短紀錄諧波只能改用小波或參數化譜估計（<a href="../curriculum/02_advanced/14_parametric_spectral_ar.ipynb" style="color:#38bdf8">Notebook 14</a>）。</li>
-</ul>
-<h3>工程避坑</h3>
-<p>不要直接拿 <code>3 bins</code> 當作設計規格——只要訊號頻率剛好落在兩個 bin 中間（半整數間隔），谷底深度會瞬間變淺 10 dB 以上。保守設計請抓 <strong>4.3 bins</strong>。</p>
-<p>!<a href="../assets/solutions/sol04_min_window.png" style="color:#38bdf8">練習 2：最佳擺放與最壞情況保證所需的最小窗長</a></p>
-<p>---</p>
-<h2>練習 3：重疊率（Overlap）太低還是太高會出事？</h2>
-<p>&gt; <strong>原題勘誤</strong>：原本題目以為「重疊率太高會出現幅度起伏」；實測剛好相反——<strong>起伏出現在「低」重疊率（$R \le 0.5$）</strong>，而 Hann 窗只要 $R \ge 0.75$ 且 $L/H$ 為整數就完全平坦。</p>
-<h3>想驗證什麼</h3>
-<p>把重疊率從 <code>0%</code> 掃到 <code>93.75%</code>，觀察：(1) 頻率解析度有沒有變？(2) 重疊相加（COLA）重建會不會有波浪起伏？(3) 實務運算成本差多少？</p>
-<h3>實測結果</h3>
-<ul>
-<li><strong>重疊率完全不影響頻率解析度</strong>：從 <code>0%</code> 到 <code>93.75%</code>，$\Delta f$ 永遠是 <code>3.906 Hz</code>，只是時間軸的更新率變密（例如 16 kHz 音訊下，<code>75%</code> 重疊每 <code>4 ms</code> 更新一幀，<code>50%</code> 每 <code>8 ms</code> 一幀）。</li>
-<li><strong>COLA 重建平坦度</strong>：Hann 窗要讓能量加起來完全平坦，必須滿足 $L / \text{hop}$ 是大於等於 3 的整數。<code>75%</code> 重疊（$\text{hop} = L/4$）是同時滿足所有重建條件的最小步距，這也是 <code>librosa</code> 等音訊套件預設使用 75% 重疊的原因。</li>
-</ul>
-<h3>工程避坑</h3>
-<p>「重疊率越高越安全」是錯的：例如 <code>95%</code> 以上若造成 $L / \text{hop}$ 不是整數，反而會重新引入微小的幅度起伏。乖乖用整除窗長的 <code>75%</code>（$L/4$）或 <code>87.5%</code>（$L/8$）最穩。</p>
-<p>!<a href="../assets/solutions/sol04_overlap.png" style="color:#38bdf8">練習 3：不同重疊率下的谷底深度、COLA 平坦度與計算量比較</a></p></div><details><summary>展開完整 Python 示範腳本 (04_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
+    <div class="cell cell-md" id="md-content"></div><details><summary>展開完整 Python 示範腳本 (04_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
 &quot;&quot;&quot;Article 04 — exercise solutions.
 
 Generates
@@ -843,7 +809,7 @@ theme.save(fig, &quot;sol04_overlap.png&quot;, subdir=&quot;solutions&quot;)
 print(&quot;\nSaved: assets/solutions/sol04_overlap.png&quot;)
 
 theme.banner(&quot;Article 04 exercise solutions complete&quot;)
-</code></pre></details>
+</code></pre></details><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script>document.getElementById("md-content").innerHTML = marked.parse("# 04\uff5c\u6642\u983b\u5206\u6790\u8207 STFT\uff1a\u5be6\u6230\u984c\u89e3\n\n> **\u5c0d\u61c9\u55ae\u5143**\uff1a[05 STFT \u8207\u983b\u8b5c\u5716](../curriculum/05_stft_spectrogram.html)  \n> **\u539f\u7406\u7b46\u8a18**\uff1a[04-stft.md](../math_notes/04-stft.md) \uff5c **\u9a57\u8b49\u8173\u672c**\uff1a`python solutions/04_solutions_demo.py`\n\n---\n\n## \u7df4\u7fd2 1\uff1a\u91cf\u6e2c\u89e3\u6790\u5ea6\u4e0d\u8b8a\u91cf\uff08$\\Delta t \\cdot \\Delta f = 1$\uff09\n\n### \u60f3\u9a57\u8b49\u4ec0\u9ebc\n\u628a STFT \u7684\u7a97\u9577 `nperseg` \u5f9e `64` \u4e00\u8def\u62c9\u5230 `2048`\uff08\u56fa\u5b9a 75% \u91cd\u758a\u3001\u96d9\u97f3 40 Hz \u8207 60 Hz\uff09\uff0c\u6aa2\u67e5\u983b\u7387\u89e3\u6790\u5ea6 $\\Delta f$ \u8207\u6642\u9593\u89e3\u6790\u5ea6 $\\Delta t$ \u7684\u4e58\u7a4d\u662f\u5426\u6c38\u9060\u56fa\u5b9a\uff0c\u4ee5\u53ca**\u628a\u6574\u6bb5\u9304\u97f3\u62c9\u9577\uff08$N$ \u8b8a\u5927\uff09**\u80fd\u4e0d\u80fd\u6539\u5584\u55ae\u4e00\u7a97\u7684\u983b\u7387\u89e3\u6790\u5ea6\u3002\n\n### \u5be6\u6e2c\u7d50\u679c\n- **$\\Delta t \\cdot \\Delta f = 1.000$ \u6c38\u9060\u6210\u7acb**\uff1a\u4e0d\u7ba1\u7a97\u9577\u662f `64`\uff0864 ms / 15.625 Hz\uff09\u9084\u662f `1024`\uff081024 ms / 0.977 Hz\uff09\uff0c\u5169\u8005\u76f8\u4e58\u6c38\u9060\u7b49\u65bc `1`\u3002\n- **\u62c9\u9577\u6574\u6bb5\u9304\u97f3 $N$\uff082048 \u2192 32768\uff09\u4f46\u56fa\u5b9a\u7a97\u9577 128**\uff1a\u6642\u9593\u6b04\u6578\u5f9e 61 \u6b04\u66b4\u589e\u5230 1021 \u6b04\uff0c\u4f46\u983b\u7387\u89e3\u6790\u5ea6\u6b7b\u9396\u5728 `7.812 Hz`\u3001\u5169\u97f3\u4e4b\u9593\u7684\u8c37\u5e95\u6df1\u5ea6\u4e5f\u4e00\u5b57\u4e0d\u52d5\uff08`-3.50 dB`\uff09\uff01\n  - \u63db\u53e5\u8a71\u8aaa\uff1a**\u9304\u66f4\u4e45\u53ea\u6703\u589e\u52a0\u300c\u6642\u9593\u4e0a\u6709\u5e7e\u683c\u300d\uff0c\u4e0d\u6703\u8b93\u6bcf\u4e00\u683c\u7684\u983b\u7387\u8b8a\u6e05\u695a**\u3002\n\n### \u5de5\u7a0b\u907f\u5751\n**\u4e0d\u8981\u88ab `shading='gouraud'` \u9a19\u4e86\uff01** \u7576\u7a97\u9577\u8a2d\u5230 `1024` \u6642\uff0c\u6574\u6bb5 2048 \u9ede\u7684\u8cc7\u6599\u5176\u5be6\u53ea\u6709 **5 \u500b\u6642\u9593\u9ede**\u3002\u7528 `gouraud` \u5e73\u6ed1\u6e32\u67d3\u6703\u8b93\u5b83\u770b\u8d77\u4f86\u50cf\u6709\u5e7e\u767e\u500b\u6642\u9593\u9ede\u4e00\u6a23\u7d30\u7dfb\uff0c\u4f46\u90a3\u5168\u662f\u63d2\u503c\u5047\u8c61\uff1b\u6aa2\u9a57 STFT \u89e3\u6790\u5ea6\u4e00\u5b9a\u8981\u7528\u683c\u5b50\u72c0\u7684 `shading='nearest'`\u3002\n\n![\u7df4\u7fd2 1\uff1a\u4e0d\u540c\u7a97\u9577\u4e0b\u7684\u983b\u8b5c\u5716\u8207 nearest vs gouraud \u6e32\u67d3\u5dee\u7570](../assets/solutions/sol04_resolution.png)\n\n---\n\n## \u7df4\u7fd2 2\uff1a\u8981\u5206\u958b\u5169\u500b\u983b\u7387\uff0c\u7a97\u9577\u81f3\u5c11\u8981\u591a\u5927\uff1f\n\n### \u60f3\u9a57\u8b49\u4ec0\u9ebc\n\u5be6\u6e2c\u8981\u628a\u5169\u500b\u76f8\u8fd1\u983b\u7387\u5206\u958b\uff08\u5b9a\u7fa9\u70ba\u4e2d\u9593\u8c37\u5e95\u81f3\u5c11\u4f4e\u65bc\u5cf0\u503c `-20 dB`\uff09\uff0c\u5be6\u969b\u9700\u8981\u7684 Hann \u7a97\u9577\u662f\u591a\u5c11\u500b bins\uff1f\u4ee5\u53ca\u9019\u500b\u9650\u5236\u5c0d\u300c\u77ed\u6642\u9593\u8ae7\u6ce2\u8a0a\u865f\u300d\u6709\u4ec0\u9ebc\u5f71\u97ff\uff1f\n\n### \u5be6\u6e2c\u7d50\u679c\n- **\u6700\u4f73\u64fa\u653e\uff08\u525b\u597d\u5c0d\u9f4a\u683c\u9ede\u4e2d\u5fc3\uff09**\uff1a\u7d04 **2.87\uff5e2.90 bins**\uff08\u7b26\u5408\u5e38\u898b\u7d93\u9a57\u6cd5\u5247 `3 bins`\uff09\u3002\n- **\u6700\u58de\u60c5\u6cc1\u4fdd\u8b49\uff08\u4efb\u610f\u983b\u7387\u843d\u9ede\uff09**\uff1a\u9700\u8981 **4.26\uff5e4.32 bins**\uff08\u6bd4\u7d93\u9a57\u6cd5\u5247\u591a\u51fa\u7d04 49% \u7684\u7a97\u9577\uff01\uff09\u3002\n- **\u8ae7\u6ce2\u8a0a\u865f\u7684\u7d50\u69cb\u6975\u9650**\uff1a\u76f8\u9130\u8ae7\u6ce2\u9593\u9694\u662f $f_0 = f_s / N$\uff0c\u8981\u5206\u958b\u5b83\u5011\u9700\u8981 $2.9 \\sim 4.3$ \u500d\u65bc\u6574\u6bb5\u8a18\u9304\u9577\u5ea6\u7684\u7a97\u2014\u2014\u9019\u5728 STFT \u88e1\u7269\u7406\u4e0a\u505a\u4e0d\u5230\uff0c\u9047\u5230\u77ed\u7d00\u9304\u8ae7\u6ce2\u53ea\u80fd\u6539\u7528\u5c0f\u6ce2\u6216\u53c3\u6578\u5316\u8b5c\u4f30\u8a08\uff08[Notebook 14](../curriculum/14_parametric_spectral_ar.html)\uff09\u3002\n\n### \u5de5\u7a0b\u907f\u5751\n\u4e0d\u8981\u76f4\u63a5\u62ff `3 bins` \u7576\u4f5c\u8a2d\u8a08\u898f\u683c\u2014\u2014\u53ea\u8981\u8a0a\u865f\u983b\u7387\u525b\u597d\u843d\u5728\u5169\u500b bin \u4e2d\u9593\uff08\u534a\u6574\u6578\u9593\u9694\uff09\uff0c\u8c37\u5e95\u6df1\u5ea6\u6703\u77ac\u9593\u8b8a\u6dfa 10 dB \u4ee5\u4e0a\u3002\u4fdd\u5b88\u8a2d\u8a08\u8acb\u6293 **4.3 bins**\u3002\n\n![\u7df4\u7fd2 2\uff1a\u6700\u4f73\u64fa\u653e\u8207\u6700\u58de\u60c5\u6cc1\u4fdd\u8b49\u6240\u9700\u7684\u6700\u5c0f\u7a97\u9577](../assets/solutions/sol04_min_window.png)\n\n---\n\n## \u7df4\u7fd2 3\uff1a\u91cd\u758a\u7387\uff08Overlap\uff09\u592a\u4f4e\u9084\u662f\u592a\u9ad8\u6703\u51fa\u4e8b\uff1f\n\n> **\u539f\u984c\u52d8\u8aa4**\uff1a\u539f\u672c\u984c\u76ee\u4ee5\u70ba\u300c\u91cd\u758a\u7387\u592a\u9ad8\u6703\u51fa\u73fe\u5e45\u5ea6\u8d77\u4f0f\u300d\uff1b\u5be6\u6e2c\u525b\u597d\u76f8\u53cd\u2014\u2014**\u8d77\u4f0f\u51fa\u73fe\u5728\u300c\u4f4e\u300d\u91cd\u758a\u7387\uff08$R \\le 0.5$\uff09**\uff0c\u800c Hann \u7a97\u53ea\u8981 $R \\ge 0.75$ \u4e14 $L/H$ \u70ba\u6574\u6578\u5c31\u5b8c\u5168\u5e73\u5766\u3002\n\n### \u60f3\u9a57\u8b49\u4ec0\u9ebc\n\u628a\u91cd\u758a\u7387\u5f9e `0%` \u6383\u5230 `93.75%`\uff0c\u89c0\u5bdf\uff1a(1) \u983b\u7387\u89e3\u6790\u5ea6\u6709\u6c92\u6709\u8b8a\uff1f(2) \u91cd\u758a\u76f8\u52a0\uff08COLA\uff09\u91cd\u5efa\u6703\u4e0d\u6703\u6709\u6ce2\u6d6a\u8d77\u4f0f\uff1f(3) \u5be6\u52d9\u904b\u7b97\u6210\u672c\u5dee\u591a\u5c11\uff1f\n\n### \u5be6\u6e2c\u7d50\u679c\n- **\u91cd\u758a\u7387\u5b8c\u5168\u4e0d\u5f71\u97ff\u983b\u7387\u89e3\u6790\u5ea6**\uff1a\u5f9e `0%` \u5230 `93.75%`\uff0c$\\Delta f$ \u6c38\u9060\u662f `3.906 Hz`\uff0c\u53ea\u662f\u6642\u9593\u8ef8\u7684\u66f4\u65b0\u7387\u8b8a\u5bc6\uff08\u4f8b\u5982 16 kHz \u97f3\u8a0a\u4e0b\uff0c`75%` \u91cd\u758a\u6bcf `4 ms` \u66f4\u65b0\u4e00\u5e40\uff0c`50%` \u6bcf `8 ms` \u4e00\u5e40\uff09\u3002\n- **COLA \u91cd\u5efa\u5e73\u5766\u5ea6**\uff1aHann \u7a97\u8981\u8b93\u80fd\u91cf\u52a0\u8d77\u4f86\u5b8c\u5168\u5e73\u5766\uff0c\u5fc5\u9808\u6eff\u8db3 $L / \\text{hop}$ \u662f\u5927\u65bc\u7b49\u65bc 3 \u7684\u6574\u6578\u3002`75%` \u91cd\u758a\uff08$\\text{hop} = L/4$\uff09\u662f\u540c\u6642\u6eff\u8db3\u6240\u6709\u91cd\u5efa\u689d\u4ef6\u7684\u6700\u5c0f\u6b65\u8ddd\uff0c\u9019\u4e5f\u662f `librosa` \u7b49\u97f3\u8a0a\u5957\u4ef6\u9810\u8a2d\u4f7f\u7528 75% \u91cd\u758a\u7684\u539f\u56e0\u3002\n\n### \u5de5\u7a0b\u907f\u5751\n\u300c\u91cd\u758a\u7387\u8d8a\u9ad8\u8d8a\u5b89\u5168\u300d\u662f\u932f\u7684\uff1a\u4f8b\u5982 `95%` \u4ee5\u4e0a\u82e5\u9020\u6210 $L / \\text{hop}$ \u4e0d\u662f\u6574\u6578\uff0c\u53cd\u800c\u6703\u91cd\u65b0\u5f15\u5165\u5fae\u5c0f\u7684\u5e45\u5ea6\u8d77\u4f0f\u3002\u4e56\u4e56\u7528\u6574\u9664\u7a97\u9577\u7684 `75%`\uff08$L/4$\uff09\u6216 `87.5%`\uff08$L/8$\uff09\u6700\u7a69\u3002\n\n![\u7df4\u7fd2 3\uff1a\u4e0d\u540c\u91cd\u758a\u7387\u4e0b\u7684\u8c37\u5e95\u6df1\u5ea6\u3001COLA \u5e73\u5766\u5ea6\u8207\u8a08\u7b97\u91cf\u6bd4\u8f03](../assets/solutions/sol04_overlap.png)\n");</script>
   </div>
 </body>
 </html>

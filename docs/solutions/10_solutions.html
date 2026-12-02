@@ -32,6 +32,13 @@ p, li { color: var(--text); }
 pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.cell-md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+.cell-md th, .cell-md td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.cell-md th { background: #f1f5f9; font-weight: 600; }
+.cell-md blockquote { margin: 14px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: #f8fafc; color: var(--muted); border-radius: 0 8px 8px 0; }
+.cell-md img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; border: 1px solid var(--border); }
+.cell-md a { color: var(--accent); text-decoration: none; }
+.cell-md a:hover { text-decoration: underline; }
 .output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
 .output pre { color: #0f172a; padding: 6px 0; }
 .output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
@@ -64,30 +71,7 @@ details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; 
 <body>
   <div class="container">
     <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
-    <div class="cell cell-md"><h1>10｜自適應濾波（LMS / NLMS / RLS）：實戰題解</h1>
-<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/13_adaptive_filtering_lms.ipynb" style="color:#38bdf8">13 自適應濾波 LMS</a></p>
-<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/10-adaptive-filtering.md" style="color:#38bdf8">10-adaptive-filtering.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/10_solutions_demo.py</code></p>
-<p>---</p>
-<h2>練習 1：輸入訊號越「有色」（條件數 $\kappa$ 越大），LMS 就會變慢多少？</h2>
-<h3>實測結果（<code>A_POLE</code> 從 <code>0.0</code> 掃到 <code>0.9</code>，$\kappa$ 從 <code>1.11</code> 升到 <code>74.72</code>）</h3>
-<ul>
-<li><strong>LMS 收斂時間</strong>：從 <code>512</code> samples 拉長到 <code>967</code> samples（幾乎線性成長 <code>5.9 * kappa + 606.6</code>）。更危險的是穩定步長上限 $2/\lambda_{\max}$ 從 <code>1.9285</code> 暴跌到 <strong><code>0.0899</code></strong>——固定 $\mu = 0.01$ 在白雜訊只用掉 <code>0.5%</code> 穩定預算，在有色輸入卻用掉 <code>11.1%</code>！</li>
-<li><strong>RLS 收斂時間</strong>：始終穩定在 <code>57 ~ 109</code> samples，完全不受 $\kappa$ 影響（因為 RLS 內部會把相關矩陣 $\mathbf{R}$ 反矩陣除掉）。</li>
-<li><strong>NLMS 落在中間</strong>：<code>32 → 156</code> samples，它正規化了總功率，但沒有正規化各頻率方向的形狀。</li>
-</ul>
-<p>!<a href="../assets/solutions/sol10_kappa.png" style="color:#38bdf8">練習 1：LMS、NLMS 與 RLS 在不同輸入條件數 kappa 下的收斂速度</a></p>
-<p>---</p>
-<h2>練習 2：RLS 的數值穩定性與對稱性檢查</h2>
-<p>&gt; <strong>原題勘誤</strong>：</p>
-<p>&gt; 1. 原題用 <code>trace(abs(P - P.T))</code> 檢查逆相關矩陣 $\mathbf{P}$ 是否失去對稱性——這個指標對<strong>任何矩陣永遠等於 0</strong>（因為反對稱矩陣的對角線本來就全為 0！改用 Frobenius 範數才正確，實測僅 <code>4.4e-17</code>）。</p>
-<p>&gt; 2. 原題以為提高遺忘因子 $\lambda$ 會讓 $\mathbf{P}$ 溢位（Overflow）；實測 $\mathbf{P}$ 反而會<strong>縮小</strong> 20 倍（<code>1.50e-2 → 7.57e-4</code>），真正要注意的反而是定點數下的<strong>下溢（Underflow）</strong>。</p>
-<p>!<a href="../assets/solutions/sol10_rls_stability.png" style="color:#38bdf8">練習 2：RLS 逆相關矩陣 P 隨遺忘因子 lambda 變化的數值規模與穩定性</a></p>
-<p>---</p>
-<h2>練習 3：測量雜訊 $\sigma_v$ 放大 10 倍，失調量（Misadjustment）曲線會平移幾 dB？</h2>
-<p>&gt; <strong>原題勘誤</strong>：原題猜測 <code>SIGMA_V</code> 從 <code>0.01</code> 升到 <code>0.1</code>（雜訊功率放大 100 倍）會讓兩條 dB 曲線相差 $20\log_{10}(100) = 20\text{ dB}$（先不論 $20\log_{10}100$ 其實是 <code>40 dB</code>）；實測偏移量只有 <strong><code>-0.04 ~ +0.34 dB</code></strong>（接近 <strong>0 dB</strong>）！</p>
-<h3>為什麼幾乎不動？</h3>
-<p>因為<strong>失調量（Misadjustment）本身是一個「比值」</strong>：$(\text{超額 MSE}) / (\text{背景雜訊地板})$。當背景雜訊功率變 100 倍時，分子跟分母同時乘上 100，兩者相除剛好消掉！</p>
-<p>!<a href="../assets/solutions/sol10_misadjustment.png" style="color:#38bdf8">練習 3：不同背景雜訊水準下的失調量曲線幾乎重合</a></p></div><details><summary>展開完整 Python 示範腳本 (10_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
+    <div class="cell cell-md" id="md-content"></div><details><summary>展開完整 Python 示範腳本 (10_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
 &quot;&quot;&quot;Article 10 — exercise solutions.
 
 Generates
@@ -987,7 +971,7 @@ fig.suptitle(&quot;Exercise 3 — misadjustment is a ratio, so a 100x louder flo
 p = theme.save(fig, &quot;sol10_misadjustment.png&quot;, subdir=&quot;solutions&quot;)
 print(f&quot;\nSaved: {p}&quot;)
 
-theme.banner(&quot;Article 10 exercise solutions complete&quot;)</code></pre></details>
+theme.banner(&quot;Article 10 exercise solutions complete&quot;)</code></pre></details><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script>document.getElementById("md-content").innerHTML = marked.parse("# 10\uff5c\u81ea\u9069\u61c9\u6ffe\u6ce2\uff08LMS / NLMS / RLS\uff09\uff1a\u5be6\u6230\u984c\u89e3\n\n> **\u5c0d\u61c9\u55ae\u5143**\uff1a[13 \u81ea\u9069\u61c9\u6ffe\u6ce2 LMS](../curriculum/13_adaptive_filtering_lms.html)  \n> **\u539f\u7406\u7b46\u8a18**\uff1a[10-adaptive-filtering.md](../math_notes/10-adaptive-filtering.md) \uff5c **\u9a57\u8b49\u8173\u672c**\uff1a`python solutions/10_solutions_demo.py`\n\n---\n\n## \u7df4\u7fd2 1\uff1a\u8f38\u5165\u8a0a\u865f\u8d8a\u300c\u6709\u8272\u300d\uff08\u689d\u4ef6\u6578 $\\kappa$ \u8d8a\u5927\uff09\uff0cLMS \u5c31\u6703\u8b8a\u6162\u591a\u5c11\uff1f\n\n### \u5be6\u6e2c\u7d50\u679c\uff08`A_POLE` \u5f9e `0.0` \u6383\u5230 `0.9`\uff0c$\\kappa$ \u5f9e `1.11` \u5347\u5230 `74.72`\uff09\n- **LMS \u6536\u6582\u6642\u9593**\uff1a\u5f9e `512` samples \u62c9\u9577\u5230 `967` samples\uff08\u5e7e\u4e4e\u7dda\u6027\u6210\u9577 `5.9 * kappa + 606.6`\uff09\u3002\u66f4\u5371\u96aa\u7684\u662f\u7a69\u5b9a\u6b65\u9577\u4e0a\u9650 $2/\\lambda_{\\max}$ \u5f9e `1.9285` \u66b4\u8dcc\u5230 **`0.0899`**\u2014\u2014\u56fa\u5b9a $\\mu = 0.01$ \u5728\u767d\u96dc\u8a0a\u53ea\u7528\u6389 `0.5%` \u7a69\u5b9a\u9810\u7b97\uff0c\u5728\u6709\u8272\u8f38\u5165\u537b\u7528\u6389 `11.1%`\uff01\n- **RLS \u6536\u6582\u6642\u9593**\uff1a\u59cb\u7d42\u7a69\u5b9a\u5728 `57 ~ 109` samples\uff0c\u5b8c\u5168\u4e0d\u53d7 $\\kappa$ \u5f71\u97ff\uff08\u56e0\u70ba RLS \u5167\u90e8\u6703\u628a\u76f8\u95dc\u77e9\u9663 $\\mathbf{R}$ \u53cd\u77e9\u9663\u9664\u6389\uff09\u3002\n- **NLMS \u843d\u5728\u4e2d\u9593**\uff1a`32 \u2192 156` samples\uff0c\u5b83\u6b63\u898f\u5316\u4e86\u7e3d\u529f\u7387\uff0c\u4f46\u6c92\u6709\u6b63\u898f\u5316\u5404\u983b\u7387\u65b9\u5411\u7684\u5f62\u72c0\u3002\n\n![\u7df4\u7fd2 1\uff1aLMS\u3001NLMS \u8207 RLS \u5728\u4e0d\u540c\u8f38\u5165\u689d\u4ef6\u6578 kappa \u4e0b\u7684\u6536\u6582\u901f\u5ea6](../assets/solutions/sol10_kappa.png)\n\n---\n\n## \u7df4\u7fd2 2\uff1aRLS \u7684\u6578\u503c\u7a69\u5b9a\u6027\u8207\u5c0d\u7a31\u6027\u6aa2\u67e5\n\n> **\u539f\u984c\u52d8\u8aa4**\uff1a\n> 1. \u539f\u984c\u7528 `trace(abs(P - P.T))` \u6aa2\u67e5\u9006\u76f8\u95dc\u77e9\u9663 $\\mathbf{P}$ \u662f\u5426\u5931\u53bb\u5c0d\u7a31\u6027\u2014\u2014\u9019\u500b\u6307\u6a19\u5c0d**\u4efb\u4f55\u77e9\u9663\u6c38\u9060\u7b49\u65bc 0**\uff08\u56e0\u70ba\u53cd\u5c0d\u7a31\u77e9\u9663\u7684\u5c0d\u89d2\u7dda\u672c\u4f86\u5c31\u5168\u70ba 0\uff01\u6539\u7528 Frobenius \u7bc4\u6578\u624d\u6b63\u78ba\uff0c\u5be6\u6e2c\u50c5 `4.4e-17`\uff09\u3002\n> 2. \u539f\u984c\u4ee5\u70ba\u63d0\u9ad8\u907a\u5fd8\u56e0\u5b50 $\\lambda$ \u6703\u8b93 $\\mathbf{P}$ \u6ea2\u4f4d\uff08Overflow\uff09\uff1b\u5be6\u6e2c $\\mathbf{P}$ \u53cd\u800c\u6703**\u7e2e\u5c0f** 20 \u500d\uff08`1.50e-2 \u2192 7.57e-4`\uff09\uff0c\u771f\u6b63\u8981\u6ce8\u610f\u7684\u53cd\u800c\u662f\u5b9a\u9ede\u6578\u4e0b\u7684**\u4e0b\u6ea2\uff08Underflow\uff09**\u3002\n\n![\u7df4\u7fd2 2\uff1aRLS \u9006\u76f8\u95dc\u77e9\u9663 P \u96a8\u907a\u5fd8\u56e0\u5b50 lambda \u8b8a\u5316\u7684\u6578\u503c\u898f\u6a21\u8207\u7a69\u5b9a\u6027](../assets/solutions/sol10_rls_stability.png)\n\n---\n\n## \u7df4\u7fd2 3\uff1a\u6e2c\u91cf\u96dc\u8a0a $\\sigma_v$ \u653e\u5927 10 \u500d\uff0c\u5931\u8abf\u91cf\uff08Misadjustment\uff09\u66f2\u7dda\u6703\u5e73\u79fb\u5e7e dB\uff1f\n\n> **\u539f\u984c\u52d8\u8aa4**\uff1a\u539f\u984c\u731c\u6e2c `SIGMA_V` \u5f9e `0.01` \u5347\u5230 `0.1`\uff08\u96dc\u8a0a\u529f\u7387\u653e\u5927 100 \u500d\uff09\u6703\u8b93\u5169\u689d dB \u66f2\u7dda\u76f8\u5dee $20\\log_{10}(100) = 20\\text{ dB}$\uff08\u5148\u4e0d\u8ad6 $20\\log_{10}100$ \u5176\u5be6\u662f `40 dB`\uff09\uff1b\u5be6\u6e2c\u504f\u79fb\u91cf\u53ea\u6709 **`-0.04 ~ +0.34 dB`**\uff08\u63a5\u8fd1 **0 dB**\uff09\uff01\n\n### \u70ba\u4ec0\u9ebc\u5e7e\u4e4e\u4e0d\u52d5\uff1f\n\u56e0\u70ba**\u5931\u8abf\u91cf\uff08Misadjustment\uff09\u672c\u8eab\u662f\u4e00\u500b\u300c\u6bd4\u503c\u300d**\uff1a$(\\text{\u8d85\u984d MSE}) / (\\text{\u80cc\u666f\u96dc\u8a0a\u5730\u677f})$\u3002\u7576\u80cc\u666f\u96dc\u8a0a\u529f\u7387\u8b8a 100 \u500d\u6642\uff0c\u5206\u5b50\u8ddf\u5206\u6bcd\u540c\u6642\u4e58\u4e0a 100\uff0c\u5169\u8005\u76f8\u9664\u525b\u597d\u6d88\u6389\uff01\n\n![\u7df4\u7fd2 3\uff1a\u4e0d\u540c\u80cc\u666f\u96dc\u8a0a\u6c34\u6e96\u4e0b\u7684\u5931\u8abf\u91cf\u66f2\u7dda\u5e7e\u4e4e\u91cd\u5408](../assets/solutions/sol10_misadjustment.png)\n");</script>
   </div>
 </body>
 </html>
