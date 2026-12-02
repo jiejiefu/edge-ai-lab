@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSP Intuition — Pole-Zero &amp; Filter Response Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+      --accent-2: #f472b6; --warn: #fbbf24; --ok: #34d399; --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 24px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .nav { margin-bottom: 12px; font-size: 0.88rem; }
+    .nav a { color: var(--accent); text-decoration: none; }
+    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .control-group { margin-bottom: 14px; }
+    .control-group label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+    .control-group span.val { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.92rem;
+    }
+    .status-box {
+      margin-top: 12px; padding: 12px; border-radius: 8px;
+      background: #0f172a; border: 1px solid var(--border); font-size: 0.88rem;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; }
+    .badge.ok { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
+    .badge.danger { background: rgba(248, 113, 113, 0.18); color: var(--danger); }
+    .plots-row { display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 860px) { .plots-row { grid-template-columns: 1fr; } }
+    canvas {
+      width: 100%; background: #0b1120;
+      border-radius: 8px; border: 1px solid var(--border); display: block;
+    }
+    .plot-title { font-size: 0.9rem; font-weight: 600; margin: 0 0 8px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav"><a href="index.html">← Back to Interactive Labs</a></div>
+    <header>
+      <h1>Digital Filter Pole-Zero &amp; Frequency Response Lab</h1>
+      <p class="subtitle">
+        Move a conjugate pole pair and zero pair on the Z-plane to see how geometry around the unit circle
+        shapes magnitude response, resonance, notches, and filter stability.
+      </p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="control-group">
+          <label for="preset">Filter Preset</label>
+          <select id="preset">
+            <option value="custom">Custom</option>
+            <option value="lowpass" selected>Resonant Lowpass</option>
+            <option value="bandpass">Bandpass</option>
+            <option value="notch">Notch (60 Hz-style)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label><span>Pole Radius (rₚ)</span><span class="val" id="rpVal">0.85</span></label>
+          <input type="range" id="rp" min="0.0" max="1.05" step="0.01" value="0.85" />
+        </div>
+        <div class="control-group">
+          <label><span>Pole Angle (θₚ)</span><span class="val" id="tpVal">0.20π</span></label>
+          <input type="range" id="tp" min="0" max="1" step="0.01" value="0.20" />
+        </div>
+        <div class="control-group">
+          <label><span>Zero Radius (r_z)</span><span class="val" id="rzVal">1.00</span></label>
+          <input type="range" id="rz" min="0.0" max="1.2" step="0.01" value="1.00" />
+        </div>
+        <div class="control-group">
+          <label><span>Zero Angle (θ_z)</span><span class="val" id="tzVal">1.00π</span></label>
+          <input type="range" id="tz" min="0" max="1" step="0.01" value="1.00" />
+        </div>
+
+        <div class="status-box" id="statusBox"></div>
+      </div>
+
+      <div>
+        <div class="plots-row">
+          <div class="card">
+            <div class="plot-title">Z-Plane (× Poles, ○ Zeros)</div>
+            <canvas id="zCanvas" width="260" height="260"></canvas>
+          </div>
+          <div class="card">
+            <div class="plot-title">Magnitude Response |H(e^jω)| (dB)</div>
+            <canvas id="magCanvas" width="460" height="260"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="plot-title">Impulse Response h[n] (first 40 samples)</div>
+          <canvas id="impCanvas" width="760" height="160"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const presetInput = document.getElementById("preset");
+    const rpInput = document.getElementById("rp");
+    const tpInput = document.getElementById("tp");
+    const rzInput = document.getElementById("rz");
+    const tzInput = document.getElementById("tz");
+    const rpVal = document.getElementById("rpVal");
+    const tpVal = document.getElementById("tpVal");
+    const rzVal = document.getElementById("rzVal");
+    const tzVal = document.getElementById("tzVal");
+    const statusBox = document.getElementById("statusBox");
+
+    const zCtx = document.getElementById("zCanvas").getContext("2d");
+    const mCtx = document.getElementById("magCanvas").getContext("2d");
+    const iCtx = document.getElementById("impCanvas").getContext("2d");
+
+    function applyPreset(name) {
+      if (name === "lowpass") { rpInput.value = 0.85; tpInput.value = 0.20; rzInput.value = 1.00; tzInput.value = 1.00; }
+      else if (name === "bandpass") { rpInput.value = 0.90; tpInput.value = 0.45; rzInput.value = 0.00; tzInput.value = 0.00; }
+      else if (name === "notch") { rpInput.value = 0.88; tpInput.value = 0.35; rzInput.value = 1.00; tzInput.value = 0.35; }
+      render();
+    }
+
+    function drawZPlane(rp, tp, rz, tz) {
+      const w = 260, h = 260, cx = w / 2, cy = h / 2, rUnit = 90;
+      zCtx.clearRect(0, 0, w, h);
+
+      // Axes
+      zCtx.strokeStyle = "#1e293b";
+      zCtx.beginPath(); zCtx.moveTo(0, cy); zCtx.lineTo(w, cy); zCtx.moveTo(cx, 0); zCtx.lineTo(cx, h); zCtx.stroke();
+
+      // Unit circle
+      zCtx.strokeStyle = "#475569";
+      zCtx.setLineDash([4, 4]);
+      zCtx.beginPath(); zCtx.arc(cx, cy, rUnit, 0, Math.PI * 2); zCtx.stroke();
+      zCtx.setLineDash([]);
+
+      // Zeros (o)
+      const zAng = tz * Math.PI;
+      zCtx.strokeStyle = "#38bdf8";
+      zCtx.lineWidth = 2;
+      for (const s of [1, -1]) {
+        const x = cx + rz * Math.cos(zAng) * rUnit;
+        const y = cy - s * rz * Math.sin(zAng) * rUnit;
+        zCtx.beginPath(); zCtx.arc(x, y, 6, 0, Math.PI * 2); zCtx.stroke();
+      }
+
+      // Poles (x)
+      const pAng = tp * Math.PI;
+      zCtx.strokeStyle = "#f472b6";
+      zCtx.lineWidth = 2.5;
+      for (const s of [1, -1]) {
+        const x = cx + rp * Math.cos(pAng) * rUnit;
+        const y = cy - s * rp * Math.sin(pAng) * rUnit;
+        zCtx.beginPath();
+        zCtx.moveTo(x - 5, y - 5); zCtx.lineTo(x + 5, y + 5);
+        zCtx.moveTo(x - 5, y + 5); zCtx.lineTo(x + 5, y - 5);
+        zCtx.stroke();
+      }
+    }
+
+    function render() {
+      const rp = Number(rpInput.value);
+      const tp = Number(tpInput.value);
+      const rz = Number(rzInput.value);
+      const tz = Number(tzInput.value);
+
+      rpVal.textContent = rp.toFixed(2);
+      tpVal.textContent = `${tp.toFixed(2)}π`;
+      rzVal.textContent = rz.toFixed(2);
+      tzVal.textContent = `${tz.toFixed(2)}π`;
+
+      const stable = rp < 1.0;
+      statusBox.innerHTML = `
+        <div class="badge ${stable ? "ok" : "danger"}">${stable ? "STABLE (|p| < 1)" : "UNSTABLE (|p| ≥ 1)"}</div>
+        <div>Poles inside the unit circle decay; poles on or outside grow unbounded.</div>
+      `;
+
+      drawZPlane(rp, tp, rz, tz);
+
+      // Transfer function coefficients:
+      // B(z) = 1 - 2*rz*cos(tz*pi)*z^-1 + rz^2*z^-2
+      // A(z) = 1 - 2*rp*cos(tp*pi)*z^-1 + rp^2*z^-2
+      const b1 = -2 * rz * Math.cos(tz * Math.PI), b2 = rz * rz;
+      const a1 = -2 * rp * Math.cos(tp * Math.PI), a2 = rp * rp;
+
+      // Magnitude response
+      const mw = 460, mh = 260, padB = 24, plotH = mh - padB - 14;
+      const numPts = 256;
+      const mags = new Float64Array(numPts);
+      for (let i = 0; i < numPts; i++) {
+        const w = (i / (numPts - 1)) * Math.PI;
+        const c1 = Math.cos(w), s1 = Math.sin(w);
+        const c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+        const numRe = 1 + b1 * c1 + b2 * c2, numIm = -(b1 * s1 + b2 * s2);
+        const denRe = 1 + a1 * c1 + a2 * c2, denIm = -(a1 * s1 + a2 * s2);
+        mags[i] = Math.hypot(numRe, numIm) / Math.max(Math.hypot(denRe, denIm), 1e-6);
+      }
+      const maxM = Math.max(...mags, 1e-6);
+
+      mCtx.clearRect(0, 0, mw, mh);
+      mCtx.strokeStyle = "#334155";
+      mCtx.beginPath(); mCtx.moveTo(0, mh - padB); mCtx.lineTo(mw, mh - padB); mCtx.stroke();
+
+      mCtx.strokeStyle = "#fbbf24";
+      mCtx.lineWidth = 2;
+      mCtx.beginPath();
+      for (let i = 0; i < numPts; i++) {
+        const db = Math.max(-60, 20 * Math.log10(mags[i] / maxM + 1e-9));
+        const x = (i / (numPts - 1)) * mw;
+        const y = 14 + ((0 - db) / 60) * plotH;
+        if (i === 0) mCtx.moveTo(x, y); else mCtx.lineTo(x, y);
+      }
+      mCtx.stroke();
+      mCtx.fillStyle = "#94a3b8"; mCtx.font = "11px sans-serif";
+      mCtx.fillText("0", 4, mh - 8); mCtx.fillText("π (Nyquist)", mw - 64, mh - 8);
+
+      // Impulse response h[n]
+      const N = 40;
+      const h = new Float64Array(N);
+      for (let n = 0; n < N; n++) {
+        const x0 = n === 0 ? 1 : 0;
+        const x1 = n === 1 ? 1 : 0;
+        const x2 = n === 2 ? 1 : 0;
+        const y1 = n >= 1 ? h[n - 1] : 0;
+        const y2 = n >= 2 ? h[n - 2] : 0;
+        h[n] = x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      }
+      const maxH = Math.max(...h.map(Math.abs), 1e-6);
+      const iw = 760, ih = 160, midY = ih / 2, amp = ih * 0.4;
+      iCtx.clearRect(0, 0, iw, ih);
+      iCtx.strokeStyle = "#1e293b";
+      iCtx.beginPath(); iCtx.moveTo(0, midY); iCtx.lineTo(iw, midY); iCtx.stroke();
+
+      iCtx.strokeStyle = "#38bdf8";
+      iCtx.fillStyle = "#38bdf8";
+      for (let n = 0; n < N; n++) {
+        const x = 16 + (n / (N - 1)) * (iw - 32);
+        const y = midY - (h[n] / maxH) * amp;
+        iCtx.beginPath(); iCtx.moveTo(x, midY); iCtx.lineTo(x, y); iCtx.stroke();
+        iCtx.beginPath(); iCtx.arc(x, y, 3, 0, Math.PI * 2); iCtx.fill();
+      }
+    }
+
+    presetInput.addEventListener("change", (e) => applyPreset(e.target.value));
+    [rpInput, tpInput, rzInput, tzInput].forEach((el) => {
+      el.addEventListener("input", () => { presetInput.value = "custom"; render(); });
+    });
+    render();
+  </script>
+</body>
+</html>
