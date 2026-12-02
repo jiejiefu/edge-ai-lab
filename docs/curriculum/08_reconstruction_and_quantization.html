@@ -6,49 +6,59 @@
   <title>08_reconstruction_and_quantization — DSP Intuition</title>
   <style>
 :root {
-  --bg: #0f172a; --panel: #1e293b; --border: #334155;
-  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
-  --code-bg: #0b1120;
+  --bg: #f8fafc; --panel: #ffffff; --border: #e2e8f0;
+  --text: #0f172a; --muted: #475569; --accent: #0284c7;
+  --accent-soft: #e0f2fe; --code-bg: #0f172a;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+  background: var(--bg); color: var(--text); line-height: 1.75; padding: 32px 20px;
 }
-.container { max-width: 960px; margin: 0 auto; }
-.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
-.nav a { color: var(--accent); text-decoration: none; }
-header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-h1 { margin: 0 0 6px; font-size: 1.6rem; }
-h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+.container { max-width: 980px; margin: 0 auto; }
+.nav { margin-bottom: 20px; font-size: 0.92rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.nav a:hover { text-decoration: underline; }
+header { margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+h1 { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: -0.01em; }
+h2 { margin-top: 32px; font-size: 1.3rem; color: var(--text); border-left: 4px solid var(--accent); padding-left: 10px; }
 h3 { margin-top: 20px; font-size: 1.05rem; }
 p, li { color: var(--text); }
 .muted { color: var(--muted); }
-.cell { margin-bottom: 18px; }
-.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
-.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
-pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+.cell { margin-bottom: 20px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+.cell-code { background: var(--code-bg); border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+.cell-label { font-size: 0.75rem; color: #94a3b8; padding: 6px 14px; background: #1e293b; border-bottom: 1px solid #334155; font-family: ui-monospace, monospace; }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
-.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
-.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
+.output pre { color: #0f172a; padding: 6px 0; }
+.output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin-top: 16px; }
 a.card {
-  display: block; text-decoration: none; color: inherit;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+  display: flex; flex-direction: column; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
-a.card:hover { border-color: var(--accent); }
+a.card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.12); }
+.card-thumb { width: 100%; height: 150px; object-fit: contain; background: #ffffff; border-bottom: 1px solid var(--border); padding: 8px; }
+.card-thumb-empty { width: 100%; height: 150px; background: linear-gradient(135deg, #e0f2fe, #f1f5f9); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+.card-body { padding: 16px; }
 .card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
 .card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
-details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-top: 18px; }
 summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; }
 </style>
   
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"
+  onload="hljs.highlightAll();"></script>
 
 </head>
 <body>
@@ -68,7 +78,7 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 <p>2. <strong>線性插值（Linear）</strong>：用直線把相鄰兩點連起來（看起來像折線）。</p>
 <p>3. <strong>理想 Sinc 插值（Bandlimited Sinc）</strong>：用取樣定理背後的平滑波形去疊加（最準確，但運算最貴）。</p>
 <p>下面我們用一個 <strong>5 Hz</strong> 的正弦波、取樣率 <strong>100 Hz</strong>（已經是訊號頻率的 20 倍了！）來看看這三種還原方式的誤差差多少：</p></div>
-<div class="cell cell-code"><div class="cell-label">In [2]</div><pre><code>import numpy as np
+<div class="cell cell-code"><div class="cell-label">In [2]</div><pre><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
 
 f_sig = 5.0
@@ -126,7 +136,7 @@ Max error - Sinc:   0.000939
 <p>工程師有個非常實用的估算口訣：</p>
 <p>&gt; <strong>每增加 1 個 bit 的解析度，動態範圍（SQNR）就提升約 6.02 dB（雜訊功率降為 1/4）！</strong></p>
 <p>我們直接用 Python 跑 4-bit 到 16-bit 來驗證這個口訣：</p></div>
-<div class="cell cell-code"><div class="cell-label">In [4]</div><pre><code>t_q = np.linspace(0, 1, 4000, endpoint=False)
+<div class="cell cell-code"><div class="cell-label">In [4]</div><pre><code class="language-python">t_q = np.linspace(0, 1, 4000, endpoint=False)
 x_q = np.sin(2 * np.pi * 7 * t_q)
 sig_power = np.mean(x_q ** 2)
 
