@@ -32,6 +32,13 @@ p, li { color: var(--text); }
 pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.cell-md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+.cell-md th, .cell-md td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.cell-md th { background: #f1f5f9; font-weight: 600; }
+.cell-md blockquote { margin: 14px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: #f8fafc; color: var(--muted); border-radius: 0 8px 8px 0; }
+.cell-md img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; border: 1px solid var(--border); }
+.cell-md a { color: var(--accent); text-decoration: none; }
+.cell-md a:hover { text-decoration: underline; }
 .output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
 .output pre { color: #0f172a; padding: 6px 0; }
 .output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
@@ -64,62 +71,7 @@ details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; 
 <body>
   <div class="container">
     <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
-    <div class="cell cell-md"><h1>01｜取樣、重建與量化：實戰題解</h1>
-<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/01_beginner/01_sampling_and_aliasing.ipynb" style="color:#38bdf8">01 取樣與混疊</a>、<a href="../curriculum/02_advanced/08_reconstruction_and_quantization.ipynb" style="color:#38bdf8">08 DAC 重建與量化</a></p>
-<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/01-intro.md" style="color:#38bdf8">01-intro.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/01_solutions_demo.py</code></p>
-<p>---</p>
-<h2>練習 1：取樣率加倍，重建誤差會怎麼縮？</h2>
-<h3>想驗證什麼</h3>
-<p>把取樣率從每週期 20 個樣本一路拉高到 160 個樣本（100 Hz → 800 Hz），比較<strong>零階保持（ZOH 階梯）</strong>、<strong>線性插值（折線）</strong>與<strong>理想 sinc 重建</strong>三者的誤差縮放速度。</p>
-<h3>實測結果</h3>
-<p>| 每週期樣本數 | 理想 sinc | 線性插值 | 零階保持 (ZOH) |</p>
-<p>|---|---|---|---|</p>
-<p>| 20 | 1.672e-04 | 1.216e-02 | 3.089e-01 |</p>
-<p>| 40 | 4.165e-05 | 3.073e-03 | 1.561e-01 |</p>
-<p>| 80 | 9.923e-06 | 7.704e-04 | 7.844e-02 |</p>
-<p>| 160 | 2.476e-06 | 1.927e-04 | 3.917e-02 |</p>
-<p>換算成取樣率每加倍一次的改善幅度：</p>
-<ul>
-<li><strong>線性插值</strong>：每次改善 <strong>12.002 dB</strong>（理論 $20\log_{10}2^2 = 12.04$ dB，誤差正比於 $f_s^{-2}$）。</li>
-<li><strong>零階保持（ZOH）</strong>：每次只改善 <strong>5.979 dB</strong>（理論 $20\log_{10}2^1 = 6.02$ dB，誤差正比於 $f_s^{-1}$）。</li>
-</ul>
-<h3>為什麼差兩倍？</h3>
-<p>線性插值是用斜線逼近曲線，誤差主要來自二階導數 $f&#x27;&#x27;$；零階保持用水平線硬撐，誤差直接來自一階斜率 $f&#x27;$，所以取樣率加倍時線性插值的收斂速度剛好是階梯保持的 <strong>2 倍</strong>（實測比值 2.007）。</p>
-<h3>工程避坑</h3>
-<p>就算把取樣率拉到訊號頻率的 <strong>160 倍</strong>，純靠硬體的零階保持還是有 <code>0.039</code> 的誤差——比理想 sinc（<code>2.48e-06</code>）差了 <strong>15,821 倍</strong>。這就是為什麼真實音響的 DAC 後面一定要再接一顆<strong>類比平滑濾波器</strong>，不能只靠硬體「超高速取樣」。</p>
-<p>!<a href="../assets/solutions/sol01_reconstruction_error.png" style="color:#38bdf8">練習 1：三種重建核的誤差隨每週期樣本數變化</a></p>
-<p>---</p>
-<h2>練習 2：提高取樣率（過取樣）能取代增加位元數嗎？</h2>
-<h3>想驗證什麼</h3>
-<p>在 12-bit、$\pm 5\text{ V}$ 滿刻度的條件下，比較「把取樣率 $f_s$ 狂拉 64 倍」與「直接增加 ADC 位元數」對訊號品質（SQNR）的實際效果。</p>
-<h3>實測結果</h3>
-<p>1. <strong>過取樣（固定 12-bit，取樣率從 1 kHz 升到 64 kHz）</strong>：</p>
-<ul>
-<li><strong>總量化噪聲功率幾乎不動</strong>（rms 穩定在 <code>7.0e-4 V</code>），總 SQNR 停在約 48 dB。</li>
-<li>但如果只看訊號所在的<strong>目標頻帶內（In-band SQNR）</strong>：每加倍一次取樣率提升 <strong>3.01 dB</strong>，64 倍過取樣共賺到 <strong>18.07 dB</strong>（從 67.96 dB 升到 86.03 dB）。</li>
-</ul>
-<p>2. <strong>增加位元數（固定 $f_s = 1\text{ kHz}$，8-bit → 16-bit）</strong>：</p>
-<ul>
-<li>實測斜率為 <strong>6.04 dB/bit</strong>（與經典口訣 <code>6.02 dB/bit</code> 一致），從 8-bit 升到 16-bit 直接賺到 <strong>48.28 dB</strong>！</li>
-</ul>
-<p>&gt; <strong>為什麼實驗常比 <code>6.02b + 1.76</code> 少二十幾 dB？</strong></p>
-<p>&gt; 因為經典公式假設正弦波剛好「塞滿整個滿刻度（$\pm 5\text{ V}$）」。本題測試訊號只有 $\sigma = 0.25\text{ V}$（僅佔滿刻度 5%），振幅沒吃滿，訊雜比自然先少掉約 23～26 dB。</p>
-<h3>工程避坑</h3>
-<p>過取樣 64 倍付出 64 倍資料量，只換到 18 dB；多加 3 個 bit 資料量只多 25%，卻能換到同樣的 18 dB。實務上會混用兩者：例如 CD 用適度過取樣讓類比抗混疊濾波器好設計，高解析錄音則直接拉高位元數。</p>
-<p>!<a href="../assets/solutions/sol01_quantisation.png" style="color:#38bdf8">練習 2：過取樣（3 dB/倍頻）與位元深度（6 dB/bit）的 SQNR 比較</a></p>
-<p>---</p>
-<h2>練習 3：當 DTFT 不存在時，DFT 還是會印出數字</h2>
-<p>&gt; <strong>原題勘誤</strong>：原本題目誤稱 $x[n] = e^{j0.9n}u[n]$ 的收斂域 $|z| &lt; 1$「包含單位圓」；實際上 $|z| &lt; 1$ <strong>不包含</strong> $|z| = 1$，因此這個序列在單位圓上同樣沒有 DTFT。</p>
-<h3>想驗證什麼</h3>
-<p>比較衰減序列 $0.9^n e^{j0.9n}$ 與不衰減的邊際序列 $e^{j0.9n}$、$e^{j1.5n}$ 在不同紀錄長度 $N$ 下的 DFT 最大值變化。</p>
-<h3>實測結果</h3>
-<ul>
-<li><strong>會衰減的序列</strong>（$0.9^n e^{j0.9n}$）：級數收斂，隨著 $N$ 從 16 增到 16384，DFT 峰值穩穩收斂到解析解 $1/(1-0.9) = \mathbf{10.00}$。</li>
-<li><strong>不衰減的序列</strong>（$e^{j1.5n}$）：理論上沒有 DTFT，但電腦做 DFT 照樣會吐出數字——而且這個數字會跟著 $N$ 一直往上長大（從 <code>15.16</code> 暴增到 <code>12547.74</code>），且換個長度 $N$ 就因為格點對齊不同而跳來跳去（例如振幅除以 $N$ 後在 $N=16, 32, 128, 512$ 分別讀到 <code>0.9476</code>、<code>0.7996</code>、<code>0.7080</code>、<code>0.9145</code>）。</li>
-</ul>
-<h3>工程避坑</h3>
-<p>程式沒報錯、印出看起來很合理的數字，不代表物理上真的有收斂。遇到非平穩或持續成長的訊號時，必須先確認級數是否收斂或已做好截斷加窗，否則數字只反映「你剛好切了多長」。</p>
-<p>!<a href="../assets/solutions/sol01_roc.png" style="color:#38bdf8">練習 3：衰減序列收斂到 10，不衰減序列則隨 N 發散且受格點位置影響</a></p></div><details><summary>展開完整 Python 示範腳本 (01_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
+    <div class="cell cell-md" id="md-content"></div><details><summary>展開完整 Python 示範腳本 (01_solutions_demo.py)</summary><pre><code class="language-python">#!/usr/bin/env python3
 &quot;&quot;&quot;Article 01 — exercise solutions.
 
 Generates
@@ -554,7 +506,7 @@ theme.save(fig, &quot;sol01_roc.png&quot;, subdir=&quot;solutions&quot;)
 print(&quot;\nSaved: assets/solutions/sol01_roc.png&quot;)
 
 theme.banner(&quot;Article 01 exercise solutions complete&quot;)
-</code></pre></details>
+</code></pre></details><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script>document.getElementById("md-content").innerHTML = marked.parse("# 01\uff5c\u53d6\u6a23\u3001\u91cd\u5efa\u8207\u91cf\u5316\uff1a\u5be6\u6230\u984c\u89e3\n\n> **\u5c0d\u61c9\u55ae\u5143**\uff1a[01 \u53d6\u6a23\u8207\u6df7\u758a](../curriculum/01_sampling_and_aliasing.html)\u3001[08 DAC \u91cd\u5efa\u8207\u91cf\u5316](../curriculum/08_reconstruction_and_quantization.html)  \n> **\u539f\u7406\u7b46\u8a18**\uff1a[01-intro.md](../math_notes/01-intro.md) \uff5c **\u9a57\u8b49\u8173\u672c**\uff1a`python solutions/01_solutions_demo.py`\n\n---\n\n## \u7df4\u7fd2 1\uff1a\u53d6\u6a23\u7387\u52a0\u500d\uff0c\u91cd\u5efa\u8aa4\u5dee\u6703\u600e\u9ebc\u7e2e\uff1f\n\n### \u60f3\u9a57\u8b49\u4ec0\u9ebc\n\u628a\u53d6\u6a23\u7387\u5f9e\u6bcf\u9031\u671f 20 \u500b\u6a23\u672c\u4e00\u8def\u62c9\u9ad8\u5230 160 \u500b\u6a23\u672c\uff08100 Hz \u2192 800 Hz\uff09\uff0c\u6bd4\u8f03**\u96f6\u968e\u4fdd\u6301\uff08ZOH \u968e\u68af\uff09**\u3001**\u7dda\u6027\u63d2\u503c\uff08\u6298\u7dda\uff09**\u8207**\u7406\u60f3 sinc \u91cd\u5efa**\u4e09\u8005\u7684\u8aa4\u5dee\u7e2e\u653e\u901f\u5ea6\u3002\n\n### \u5be6\u6e2c\u7d50\u679c\n\n| \u6bcf\u9031\u671f\u6a23\u672c\u6578 | \u7406\u60f3 sinc | \u7dda\u6027\u63d2\u503c | \u96f6\u968e\u4fdd\u6301 (ZOH) |\n|---|---|---|---|\n| 20 | 1.672e-04 | 1.216e-02 | 3.089e-01 |\n| 40 | 4.165e-05 | 3.073e-03 | 1.561e-01 |\n| 80 | 9.923e-06 | 7.704e-04 | 7.844e-02 |\n| 160 | 2.476e-06 | 1.927e-04 | 3.917e-02 |\n\n\u63db\u7b97\u6210\u53d6\u6a23\u7387\u6bcf\u52a0\u500d\u4e00\u6b21\u7684\u6539\u5584\u5e45\u5ea6\uff1a\n- **\u7dda\u6027\u63d2\u503c**\uff1a\u6bcf\u6b21\u6539\u5584 **12.002 dB**\uff08\u7406\u8ad6 $20\\log_{10}2^2 = 12.04$ dB\uff0c\u8aa4\u5dee\u6b63\u6bd4\u65bc $f_s^{-2}$\uff09\u3002\n- **\u96f6\u968e\u4fdd\u6301\uff08ZOH\uff09**\uff1a\u6bcf\u6b21\u53ea\u6539\u5584 **5.979 dB**\uff08\u7406\u8ad6 $20\\log_{10}2^1 = 6.02$ dB\uff0c\u8aa4\u5dee\u6b63\u6bd4\u65bc $f_s^{-1}$\uff09\u3002\n\n### \u70ba\u4ec0\u9ebc\u5dee\u5169\u500d\uff1f\n\u7dda\u6027\u63d2\u503c\u662f\u7528\u659c\u7dda\u903c\u8fd1\u66f2\u7dda\uff0c\u8aa4\u5dee\u4e3b\u8981\u4f86\u81ea\u4e8c\u968e\u5c0e\u6578 $f''$\uff1b\u96f6\u968e\u4fdd\u6301\u7528\u6c34\u5e73\u7dda\u786c\u6490\uff0c\u8aa4\u5dee\u76f4\u63a5\u4f86\u81ea\u4e00\u968e\u659c\u7387 $f'$\uff0c\u6240\u4ee5\u53d6\u6a23\u7387\u52a0\u500d\u6642\u7dda\u6027\u63d2\u503c\u7684\u6536\u6582\u901f\u5ea6\u525b\u597d\u662f\u968e\u68af\u4fdd\u6301\u7684 **2 \u500d**\uff08\u5be6\u6e2c\u6bd4\u503c 2.007\uff09\u3002\n\n### \u5de5\u7a0b\u907f\u5751\n\u5c31\u7b97\u628a\u53d6\u6a23\u7387\u62c9\u5230\u8a0a\u865f\u983b\u7387\u7684 **160 \u500d**\uff0c\u7d14\u9760\u786c\u9ad4\u7684\u96f6\u968e\u4fdd\u6301\u9084\u662f\u6709 `0.039` \u7684\u8aa4\u5dee\u2014\u2014\u6bd4\u7406\u60f3 sinc\uff08`2.48e-06`\uff09\u5dee\u4e86 **15,821 \u500d**\u3002\u9019\u5c31\u662f\u70ba\u4ec0\u9ebc\u771f\u5be6\u97f3\u97ff\u7684 DAC \u5f8c\u9762\u4e00\u5b9a\u8981\u518d\u63a5\u4e00\u9846**\u985e\u6bd4\u5e73\u6ed1\u6ffe\u6ce2\u5668**\uff0c\u4e0d\u80fd\u53ea\u9760\u786c\u9ad4\u300c\u8d85\u9ad8\u901f\u53d6\u6a23\u300d\u3002\n\n![\u7df4\u7fd2 1\uff1a\u4e09\u7a2e\u91cd\u5efa\u6838\u7684\u8aa4\u5dee\u96a8\u6bcf\u9031\u671f\u6a23\u672c\u6578\u8b8a\u5316](../assets/solutions/sol01_reconstruction_error.png)\n\n---\n\n## \u7df4\u7fd2 2\uff1a\u63d0\u9ad8\u53d6\u6a23\u7387\uff08\u904e\u53d6\u6a23\uff09\u80fd\u53d6\u4ee3\u589e\u52a0\u4f4d\u5143\u6578\u55ce\uff1f\n\n### \u60f3\u9a57\u8b49\u4ec0\u9ebc\n\u5728 12-bit\u3001$\\pm 5\\text{ V}$ \u6eff\u523b\u5ea6\u7684\u689d\u4ef6\u4e0b\uff0c\u6bd4\u8f03\u300c\u628a\u53d6\u6a23\u7387 $f_s$ \u72c2\u62c9 64 \u500d\u300d\u8207\u300c\u76f4\u63a5\u589e\u52a0 ADC \u4f4d\u5143\u6578\u300d\u5c0d\u8a0a\u865f\u54c1\u8cea\uff08SQNR\uff09\u7684\u5be6\u969b\u6548\u679c\u3002\n\n### \u5be6\u6e2c\u7d50\u679c\n\n1. **\u904e\u53d6\u6a23\uff08\u56fa\u5b9a 12-bit\uff0c\u53d6\u6a23\u7387\u5f9e 1 kHz \u5347\u5230 64 kHz\uff09**\uff1a\n   - **\u7e3d\u91cf\u5316\u566a\u8072\u529f\u7387\u5e7e\u4e4e\u4e0d\u52d5**\uff08rms \u7a69\u5b9a\u5728 `7.0e-4 V`\uff09\uff0c\u7e3d SQNR \u505c\u5728\u7d04 48 dB\u3002\n   - \u4f46\u5982\u679c\u53ea\u770b\u8a0a\u865f\u6240\u5728\u7684**\u76ee\u6a19\u983b\u5e36\u5167\uff08In-band SQNR\uff09**\uff1a\u6bcf\u52a0\u500d\u4e00\u6b21\u53d6\u6a23\u7387\u63d0\u5347 **3.01 dB**\uff0c64 \u500d\u904e\u53d6\u6a23\u5171\u8cfa\u5230 **18.07 dB**\uff08\u5f9e 67.96 dB \u5347\u5230 86.03 dB\uff09\u3002\n2. **\u589e\u52a0\u4f4d\u5143\u6578\uff08\u56fa\u5b9a $f_s = 1\\text{ kHz}$\uff0c8-bit \u2192 16-bit\uff09**\uff1a\n   - \u5be6\u6e2c\u659c\u7387\u70ba **6.04 dB/bit**\uff08\u8207\u7d93\u5178\u53e3\u8a23 `6.02 dB/bit` \u4e00\u81f4\uff09\uff0c\u5f9e 8-bit \u5347\u5230 16-bit \u76f4\u63a5\u8cfa\u5230 **48.28 dB**\uff01\n\n> **\u70ba\u4ec0\u9ebc\u5be6\u9a57\u5e38\u6bd4 `6.02b + 1.76` \u5c11\u4e8c\u5341\u5e7e dB\uff1f**  \n> \u56e0\u70ba\u7d93\u5178\u516c\u5f0f\u5047\u8a2d\u6b63\u5f26\u6ce2\u525b\u597d\u300c\u585e\u6eff\u6574\u500b\u6eff\u523b\u5ea6\uff08$\\pm 5\\text{ V}$\uff09\u300d\u3002\u672c\u984c\u6e2c\u8a66\u8a0a\u865f\u53ea\u6709 $\\sigma = 0.25\\text{ V}$\uff08\u50c5\u4f54\u6eff\u523b\u5ea6 5%\uff09\uff0c\u632f\u5e45\u6c92\u5403\u6eff\uff0c\u8a0a\u96dc\u6bd4\u81ea\u7136\u5148\u5c11\u6389\u7d04 23\uff5e26 dB\u3002\n\n### \u5de5\u7a0b\u907f\u5751\n\u904e\u53d6\u6a23 64 \u500d\u4ed8\u51fa 64 \u500d\u8cc7\u6599\u91cf\uff0c\u53ea\u63db\u5230 18 dB\uff1b\u591a\u52a0 3 \u500b bit \u8cc7\u6599\u91cf\u53ea\u591a 25%\uff0c\u537b\u80fd\u63db\u5230\u540c\u6a23\u7684 18 dB\u3002\u5be6\u52d9\u4e0a\u6703\u6df7\u7528\u5169\u8005\uff1a\u4f8b\u5982 CD \u7528\u9069\u5ea6\u904e\u53d6\u6a23\u8b93\u985e\u6bd4\u6297\u6df7\u758a\u6ffe\u6ce2\u5668\u597d\u8a2d\u8a08\uff0c\u9ad8\u89e3\u6790\u9304\u97f3\u5247\u76f4\u63a5\u62c9\u9ad8\u4f4d\u5143\u6578\u3002\n\n![\u7df4\u7fd2 2\uff1a\u904e\u53d6\u6a23\uff083 dB/\u500d\u983b\uff09\u8207\u4f4d\u5143\u6df1\u5ea6\uff086 dB/bit\uff09\u7684 SQNR \u6bd4\u8f03](../assets/solutions/sol01_quantisation.png)\n\n---\n\n## \u7df4\u7fd2 3\uff1a\u7576 DTFT \u4e0d\u5b58\u5728\u6642\uff0cDFT \u9084\u662f\u6703\u5370\u51fa\u6578\u5b57\n\n> **\u539f\u984c\u52d8\u8aa4**\uff1a\u539f\u672c\u984c\u76ee\u8aa4\u7a31 $x[n] = e^{j0.9n}u[n]$ \u7684\u6536\u6582\u57df $|z| < 1$\u300c\u5305\u542b\u55ae\u4f4d\u5713\u300d\uff1b\u5be6\u969b\u4e0a $|z| < 1$ **\u4e0d\u5305\u542b** $|z| = 1$\uff0c\u56e0\u6b64\u9019\u500b\u5e8f\u5217\u5728\u55ae\u4f4d\u5713\u4e0a\u540c\u6a23\u6c92\u6709 DTFT\u3002\n\n### \u60f3\u9a57\u8b49\u4ec0\u9ebc\n\u6bd4\u8f03\u8870\u6e1b\u5e8f\u5217 $0.9^n e^{j0.9n}$ \u8207\u4e0d\u8870\u6e1b\u7684\u908a\u969b\u5e8f\u5217 $e^{j0.9n}$\u3001$e^{j1.5n}$ \u5728\u4e0d\u540c\u7d00\u9304\u9577\u5ea6 $N$ \u4e0b\u7684 DFT \u6700\u5927\u503c\u8b8a\u5316\u3002\n\n### \u5be6\u6e2c\u7d50\u679c\n- **\u6703\u8870\u6e1b\u7684\u5e8f\u5217**\uff08$0.9^n e^{j0.9n}$\uff09\uff1a\u7d1a\u6578\u6536\u6582\uff0c\u96a8\u8457 $N$ \u5f9e 16 \u589e\u5230 16384\uff0cDFT \u5cf0\u503c\u7a69\u7a69\u6536\u6582\u5230\u89e3\u6790\u89e3 $1/(1-0.9) = \\mathbf{10.00}$\u3002\n- **\u4e0d\u8870\u6e1b\u7684\u5e8f\u5217**\uff08$e^{j1.5n}$\uff09\uff1a\u7406\u8ad6\u4e0a\u6c92\u6709 DTFT\uff0c\u4f46\u96fb\u8166\u505a DFT \u7167\u6a23\u6703\u5410\u51fa\u6578\u5b57\u2014\u2014\u800c\u4e14\u9019\u500b\u6578\u5b57\u6703\u8ddf\u8457 $N$ \u4e00\u76f4\u5f80\u4e0a\u9577\u5927\uff08\u5f9e `15.16` \u66b4\u589e\u5230 `12547.74`\uff09\uff0c\u4e14\u63db\u500b\u9577\u5ea6 $N$ \u5c31\u56e0\u70ba\u683c\u9ede\u5c0d\u9f4a\u4e0d\u540c\u800c\u8df3\u4f86\u8df3\u53bb\uff08\u4f8b\u5982\u632f\u5e45\u9664\u4ee5 $N$ \u5f8c\u5728 $N=16, 32, 128, 512$ \u5206\u5225\u8b80\u5230 `0.9476`\u3001`0.7996`\u3001`0.7080`\u3001`0.9145`\uff09\u3002\n\n### \u5de5\u7a0b\u907f\u5751\n\u7a0b\u5f0f\u6c92\u5831\u932f\u3001\u5370\u51fa\u770b\u8d77\u4f86\u5f88\u5408\u7406\u7684\u6578\u5b57\uff0c\u4e0d\u4ee3\u8868\u7269\u7406\u4e0a\u771f\u7684\u6709\u6536\u6582\u3002\u9047\u5230\u975e\u5e73\u7a69\u6216\u6301\u7e8c\u6210\u9577\u7684\u8a0a\u865f\u6642\uff0c\u5fc5\u9808\u5148\u78ba\u8a8d\u7d1a\u6578\u662f\u5426\u6536\u6582\u6216\u5df2\u505a\u597d\u622a\u65b7\u52a0\u7a97\uff0c\u5426\u5247\u6578\u5b57\u53ea\u53cd\u6620\u300c\u4f60\u525b\u597d\u5207\u4e86\u591a\u9577\u300d\u3002\n\n![\u7df4\u7fd2 3\uff1a\u8870\u6e1b\u5e8f\u5217\u6536\u6582\u5230 10\uff0c\u4e0d\u8870\u6e1b\u5e8f\u5217\u5247\u96a8 N \u767c\u6563\u4e14\u53d7\u683c\u9ede\u4f4d\u7f6e\u5f71\u97ff](../assets/solutions/sol01_roc.png)\n");</script>
   </div>
 </body>
 </html>

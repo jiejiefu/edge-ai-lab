@@ -6,6 +6,7 @@ import html
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,6 +42,13 @@ p, li { color: var(--text); }
 pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.cell-md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+.cell-md th, .cell-md td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.cell-md th { background: #f1f5f9; font-weight: 600; }
+.cell-md blockquote { margin: 14px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: #f8fafc; color: var(--muted); border-radius: 0 8px 8px 0; }
+.cell-md img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; border: 1px solid var(--border); }
+.cell-md a { color: var(--accent); text-decoration: none; }
+.cell-md a:hover { text-decoration: underline; }
 .output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
 .output pre { color: #0f172a; padding: 6px 0; }
 .output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
@@ -225,9 +233,27 @@ def build_notebooks() -> None:
     )
 
 
+def rewrite_solution_links(md_text: str) -> str:
+    """Rewrite repo-relative links in solutions/*.md to work inside docs/solutions/."""
+    md_text = re.sub(
+        r"\(\.\./curriculum/(?:01_beginner|02_advanced)/([^)]+)\.ipynb\)",
+        r"(../curriculum/\1.html)",
+        md_text,
+    )
+    md_text = md_text.replace("(../docs/math_notes/", "(../math_notes/")
+    return md_text
+
+
 def build_solutions() -> None:
     out_dir = DOCS / "solutions"
     out_dir.mkdir(parents=True, exist_ok=True)
+    assets_src = ROOT / "assets" / "solutions"
+    assets_dst = DOCS / "assets" / "solutions"
+    if assets_src.exists():
+        assets_dst.mkdir(parents=True, exist_ok=True)
+        for png in assets_src.glob("*.png"):
+            shutil.copy2(png, assets_dst / png.name)
+
     nav_root = '<a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a>'
 
     md_files = sorted(SOLUTIONS_DIR.glob("*_solutions.md"))
@@ -236,7 +262,8 @@ def build_solutions() -> None:
     for md_path in md_files:
         prefix = md_path.stem.split("_")[0]
         py_path = SOLUTIONS_DIR / f"{prefix}_solutions_demo.py"
-        md_html = md_to_html(md_path.read_text(encoding="utf-8"))
+        raw_md = rewrite_solution_links(md_path.read_text(encoding="utf-8"))
+        md_json = json.dumps(raw_md)
         py_block = ""
         if py_path.exists():
             py_src = html.escape(py_path.read_text(encoding="utf-8"))
@@ -246,14 +273,22 @@ def build_solutions() -> None:
             )
 
         out_name = f"{md_path.stem}.html"
-        body = f'<div class="cell cell-md">{md_html}</div>{py_block}'
+        body = (
+            '<div class="cell cell-md" id="md-content"></div>'
+            f'{py_block}'
+            '<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>'
+            '<script>'
+            f'document.getElementById("md-content").innerHTML = marked.parse({md_json});'
+            '</script>'
+        )
         (out_dir / out_name).write_text(
             page_wrap(f"單元 {prefix} 解答 — DSP Intuition", nav_root, body),
             encoding="utf-8",
         )
         cards.append(
-            f'<a class="card" href="{out_name}"><h3>單元 {prefix} 練習解答</h3>'
-            f'<p>含理論解析與 {py_path.name if py_path.exists() else "示範程式"}</p></a>'
+            f'<a class="card" href="{out_name}">'
+            f'<div class="card-body"><h3>單元 {prefix} 練習解答</h3>'
+            f'<p>含理論解析與 {py_path.name if py_path.exists() else "示範程式"}</p></div></a>'
         )
 
     index_body = (
