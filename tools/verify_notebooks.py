@@ -19,9 +19,9 @@ def main() -> int:
     args = parser.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    notebooks = sorted(glob.glob(os.path.join(root, "beginner", "*.ipynb")))
+    notebooks = sorted(glob.glob(os.path.join(root, "curriculum", "01_beginner", "*.ipynb")))
     if not notebooks:
-        print("No notebooks found in beginner/", file=sys.stderr)
+        print("No notebooks found in curriculum/01_beginner/", file=sys.stderr)
         return 1
 
     failed = []

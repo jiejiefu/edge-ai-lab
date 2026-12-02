@@ -1,0 +1,24 @@
+[project]
+name = "signal-processing-series"
+version = "2.0.0"
+description = "Dual-track Signal Processing curriculum: beginner interactive notebooks + advanced bilingual reference series."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.9",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+notebooks = [
+    "ipykernel>=6.0",
+    "nbformat>=5.0",
+    "nbclient>=0.8",
+]
+advanced = [
+    "PyWavelets>=1.3",
+]
+ecg = [
+    "wfdb>=4.0",
+]

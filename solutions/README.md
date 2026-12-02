@@ -35,18 +35,18 @@ Each script prints every number its markdown quotes, and writes its figures to
 
 | # | 解答 Solutions | 對應正文 Article |
 |---|--------------|----------------|
-| 01 | [01_solutions.md](01_solutions.md) | [訊號處理入門 Intro to Signal Processing](../articles/01-intro.md) |
-| 02 | [02_solutions.md](02_solutions.md) | [頻域分析與傅立葉變換 FFT & Frequency Domain](../articles/02-fft.md) |
-| 03 | [03_solutions.md](03_solutions.md) | [濾波與卷積 Filtering & Convolution](../articles/03-convolution.md) |
-| 04 | [04_solutions.md](04_solutions.md) | [時頻分析與 STFT Time-Frequency Analysis](../articles/04-stft.md) |
-| 05 | [05_solutions.md](05_solutions.md) | [深入小波技術 Advanced Wavelets](../articles/05-wavelets.md) |
-| 06 | [06_solutions.md](06_solutions.md) | [實務案例與可再現性 End-to-End Case Study](../articles/06-end-to-end.md) |
-| 07 | [07_solutions.md](07_solutions.md) | [Z 轉換與數位系統分析 Z-Transform & Digital Systems](../articles/07-z-transform.md) |
-| 08 | [08_solutions.md](08_solutions.md) | [統計訊號處理與 PSD Statistical Signal & PSD](../articles/08-statistical-psd.md) |
-| 09 | [09_solutions.md](09_solutions.md) | [FIR 濾波器設計 FIR Filter Design](../articles/09-fir-design.md) |
-| 10 | [10_solutions.md](10_solutions.md) | [自適應濾波 Adaptive Filtering](../articles/10-adaptive-filtering.md) |
-| 11 | [11_solutions.md](11_solutions.md) | [參數化譜估計 Parametric Spectral Estimation](../articles/11-parametric-spectral.md) |
-| 12 | [12_solutions.md](12_solutions.md) | [多速率訊號處理 Multirate Signal Processing](../articles/12-multirate.md) |
+| 01 | [01_solutions.md](01_solutions.md) | [訊號處理入門 Intro to Signal Processing](../curriculum/02_advanced/01-intro.md) |
+| 02 | [02_solutions.md](02_solutions.md) | [頻域分析與傅立葉變換 FFT & Frequency Domain](../curriculum/02_advanced/02-fft.md) |
+| 03 | [03_solutions.md](03_solutions.md) | [濾波與卷積 Filtering & Convolution](../curriculum/02_advanced/03-convolution.md) |
+| 04 | [04_solutions.md](04_solutions.md) | [時頻分析與 STFT Time-Frequency Analysis](../curriculum/02_advanced/04-stft.md) |
+| 05 | [05_solutions.md](05_solutions.md) | [深入小波技術 Advanced Wavelets](../curriculum/02_advanced/05-wavelets.md) |
+| 06 | [06_solutions.md](06_solutions.md) | [實務案例與可再現性 End-to-End Case Study](../curriculum/02_advanced/06-end-to-end.md) |
+| 07 | [07_solutions.md](07_solutions.md) | [Z 轉換與數位系統分析 Z-Transform & Digital Systems](../curriculum/02_advanced/07-z-transform.md) |
+| 08 | [08_solutions.md](08_solutions.md) | [統計訊號處理與 PSD Statistical Signal & PSD](../curriculum/02_advanced/08-statistical-psd.md) |
+| 09 | [09_solutions.md](09_solutions.md) | [FIR 濾波器設計 FIR Filter Design](../curriculum/02_advanced/09-fir-design.md) |
+| 10 | [10_solutions.md](10_solutions.md) | [自適應濾波 Adaptive Filtering](../curriculum/02_advanced/10-adaptive-filtering.md) |
+| 11 | [11_solutions.md](11_solutions.md) | [參數化譜估計 Parametric Spectral Estimation](../curriculum/02_advanced/11-parametric-spectral.md) |
+| 12 | [12_solutions.md](12_solutions.md) | [多速率訊號處理 Multirate Signal Processing](../curriculum/02_advanced/12-multirate.md) |
 
 ## 這份解答改變了什麼
 

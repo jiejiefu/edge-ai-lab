@@ -13,9 +13,9 @@ tags:
   - python
 ---
 
-> **← [上一篇：實務案例與可再現性](06-end-to-end.md) | [系列目錄](../README.md) | [下一篇：統計訊號處理與 PSD →](08-statistical-psd.md)**
+> **← [上一篇：實務案例與可再現性](06-end-to-end.md) | [系列目錄](../../README.md) | [下一篇：統計訊號處理與 PSD →](08-statistical-psd.md)**
 
-> **← [Previous: Case Study and Reproducibility](06-end-to-end.md) | [Series index](../README.md) | [Next: Statistical Signal Processing and PSD →](08-statistical-psd.md)**
+> **← [Previous: Case Study and Reproducibility](06-end-to-end.md) | [Series index](../../README.md) | [Next: Statistical Signal Processing and PSD →](08-statistical-psd.md)**
 
 # Abstract 摘要
 
@@ -618,9 +618,9 @@ The next article enters statistical signal processing, introducing autocorrelati
 
 The complete executable script is `scripts/07_ztransform_demo.py`, producing `assets/fig07_polezero.png`, `assets/fig07_freqz.png` and `assets/fig07_impulse.png`. It prints, in order: both systems' zeros, poles, moduli, gains and stability verdicts; the Jury cross-check; the $h[0..12]$ sequences and absolute errors for both systems compared three ways across `lfilter`, long division and the residues; both state-space matrices with their eigenvalues and simulation errors; the three-step reconstruction of `butter(4, 20 Hz)` (prototype angles, pre-warped frequency, bilinear poles, $b$ and $a$) with itemised differences; the returned filter's gain at DC, its -3 dB and -6 dB frequencies, its attenuation at 200 Hz and its group delay; System 1's magnitude, phase, group delay and raw-phase jump count; and both impulse responses with their decay/growth factors, envelope ratios and analytic bounds. Changing `B1/A1`, `B2/A2`, `FS` or `ORDER/CUTOFF` reproduces the whole comparison.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[07_solutions.md 練習解答 →](../solutions/07_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[07_solutions.md 練習解答 →](../../solutions/07_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/07_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/07_solutions.md)
 
 ## 建議練習 Exercises
 

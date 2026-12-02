@@ -18,7 +18,8 @@
 set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
-OUTPUT_HTML="$ROOT_DIR/build/articles"
+ARTICLES_DIR="$ROOT_DIR/curriculum/02_advanced"
+OUTPUT_HTML="$ROOT_DIR/build/curriculum/02_advanced"
 OUTPUT_SOLUTIONS="$ROOT_DIR/build/solutions"
 OUTPUT_PDF="$ROOT_DIR/build/pdf"
 CSS_FILE="$ROOT_DIR/tools/series.css"
@@ -50,7 +51,7 @@ cp "$CSS_FILE" "$ROOT_DIR/build/series.css"
 MD_FILES=()
 while IFS= read -r line; do
   MD_FILES+=("$line")
-done < <(find "$ROOT_DIR/articles" -maxdepth 1 -name '*.md' | sort)
+done < <(find "$ARTICLES_DIR" -maxdepth 1 -name '*.md' | sort)
 
 SOL_MD_FILES=()
 while IFS= read -r line; do
@@ -58,7 +59,7 @@ while IFS= read -r line; do
 done < <(find "$ROOT_DIR/solutions" -maxdepth 1 -name '*.md' | sort)
 
 if [ ${#MD_FILES[@]} -eq 0 ]; then
-  echo "No articles found in $ROOT_DIR/articles" >&2
+  echo "No articles found in $ARTICLES_DIR" >&2
   exit 1
 fi
 
@@ -116,17 +117,17 @@ for md_file in "${MD_FILES[@]}"; do
     --lua-filter="$LUA_FILTER" \
     --include-in-header="$LANG_HEAD" \
     --css=series.css \
-    --resource-path="$OUTPUT_HTML:$ROOT_DIR:$ROOT_DIR/articles" \
+    --resource-path="$OUTPUT_HTML:$ROOT_DIR:$ARTICLES_DIR" \
     -o "$html_out"
   printf ' html'
   built_html=$((built_html + 1))
 
-  # The figures are referenced as assets/... from within articles/, so the
+  # The figures are referenced as assets/... from within curriculum/02_advanced/, so the
   # resource path has to include the repository root as well.
   if [ "$have_xelatex" -eq 0 ]; then
     printf ' [no xelatex]'
   elif pandoc "$md_file" -s "${PDF_OPTS[@]}" \
-         --resource-path="$ROOT_DIR:$ROOT_DIR/articles" \
+         --resource-path="$ROOT_DIR:$ARTICLES_DIR" \
          -o "$pdf_out"; then
     printf ' pdf'
     built_pdf=$((built_pdf + 1))
@@ -154,7 +155,7 @@ if [ -f "$ROOT_DIR/README.md" ]; then
     --metadata title_en="Signal Processing Series" \
     --metadata pagetitle="訊號處理系列文章" \
     --css=series.css \
-    --resource-path="$ROOT_DIR/build:$ROOT_DIR:$ROOT_DIR/articles" \
+    --resource-path="$ROOT_DIR/build:$ROOT_DIR:$ARTICLES_DIR" \
     -o "$ROOT_DIR/build/README.html"
   printf ' html\n'
   built_html=$((built_html + 1))
@@ -177,14 +178,14 @@ if [ ${#SOL_MD_FILES[@]} -gt 0 ]; then
       --lua-filter="$LUA_FILTER" \
       --include-in-header="$LANG_HEAD" \
       --css=series.css \
-      --resource-path="$OUTPUT_SOLUTIONS:$ROOT_DIR:$ROOT_DIR/solutions:$ROOT_DIR/articles" \
+      --resource-path="$OUTPUT_SOLUTIONS:$ROOT_DIR:$ROOT_DIR/solutions:$ARTICLES_DIR" \
       -o "$OUTPUT_SOLUTIONS/$base_name.html"
     printf ' html'
     built_sol=$((built_sol + 1))
     if [ "$have_xelatex" -eq 0 ]; then
       printf ' [no xelatex]'
     elif pandoc "$md_file" -s "${PDF_OPTS[@]}" \
-           --resource-path="$ROOT_DIR:$ROOT_DIR/solutions:$ROOT_DIR/articles" \
+           --resource-path="$ROOT_DIR:$ROOT_DIR/solutions:$ARTICLES_DIR" \
            -o "$OUTPUT_PDF/$base_name.pdf" 2>/dev/null; then
       printf ' pdf'
       built_pdf=$((built_pdf + 1))

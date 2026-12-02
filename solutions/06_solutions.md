@@ -19,13 +19,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 7 solutions →](07_solutions.md)**
 
 
-本篇是[第六篇正文](../articles/06-end-to-end.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第六篇正文](../curriculum/02_advanced/06-end-to-end.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/06_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/06_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 06](../articles/06-end-to-end.md). Every number quoted below is printed by
+> [article 06](../curriculum/02_advanced/06-end-to-end.md). Every number quoted below is printed by
 > the companion script.
 >
 > The script first reproduces the article's base record exactly (12 beats,
@@ -753,5 +753,5 @@ finest `cD1` — **article 06's usage is correct**. (Article 05 labels `coeffs[1
 
 ## Next
 
-- Back to [article 06](../articles/06-end-to-end.md)
+- Back to [article 06](../curriculum/02_advanced/06-end-to-end.md)
 - Continue to [article 07 solutions](07_solutions.md)

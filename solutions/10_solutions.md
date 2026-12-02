@@ -19,13 +19,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 11 solutions →](11_solutions.md)**
 
 
-本篇是[第十篇正文](../articles/10-adaptive-filtering.md)三道練習的完整解答。每一道都附上可直接執行的
+本篇是[第十篇正文](../curriculum/02_advanced/10-adaptive-filtering.md)三道練習的完整解答。每一道都附上可直接執行的
 程式碼（`solutions/10_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/10_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 10](../articles/10-adaptive-filtering.md). Every number quoted below is printed
+> [article 10](../curriculum/02_advanced/10-adaptive-filtering.md). Every number quoted below is printed
 > by the companion script.
 >
 > **Exercise 1's predictions hold. Exercises 2 and 3 each contain one claim that does
@@ -736,5 +736,5 @@ negligible.
 
 ## Next
 
-- Back to [article 10](../articles/10-adaptive-filtering.md)
+- Back to [article 10](../curriculum/02_advanced/10-adaptive-filtering.md)
 - Continue to [article 11 solutions](11_solutions.md)

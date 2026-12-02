@@ -13,9 +13,9 @@ tags:
   - python
 ---
 
-> **← [系列目錄](../README.md) | [下一篇：頻域分析與 FFT →](02-fft.md)**
+> **← [系列目錄](../../README.md) | [下一篇：頻域分析與 FFT →](02-fft.md)**
 
-> **← [Series index](../README.md) | [Next: Frequency-Domain Analysis and the FFT →](02-fft.md)**
+> **← [Series index](../../README.md) | [Next: Frequency-Domain Analysis and the FFT →](02-fft.md)**
 
 # Abstract 摘要
 
@@ -475,9 +475,9 @@ The next article dives into frequency-domain analysis: the mathematics of the DF
 
 All code from this article is consolidated in `scripts/01_intro_demo.py`, which produces three figures: `assets/fig01_sampling_aliasing.png`, `assets/fig01_reconstruction.png` and `assets/fig01_windowing.png`. It prints, in order: the sampling rate and Nyquist frequency, the record length, the frequency grid $\Delta f$, the alias folding frequency and the visible components at three sampling rates, the three reconstruction errors, and the peak and side-lobe floor of each of the two windows. Changing `FS`, `F1`, `F2`, `F0`, `FS_R` or `K_TONE` re-measures the whole set.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[01_solutions.md 練習解答 →](../solutions/01_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[01_solutions.md 練習解答 →](../../solutions/01_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/01_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/01_solutions.md)
 
 ## 建議練習 Exercises
 

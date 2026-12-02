@@ -12,9 +12,9 @@ tags:
   - hrv
 ---
 
-> **← [上一篇：深入小波技術](05-wavelets.md) | [系列目錄](../README.md) | [下一篇：Z 轉換與數位系統分析 →](07-z-transform.md)**
+> **← [上一篇：深入小波技術](05-wavelets.md) | [系列目錄](../../README.md) | [下一篇：Z 轉換與數位系統分析 →](07-z-transform.md)**
 
-> **← [Previous: Advanced Wavelets](05-wavelets.md) | [Series index](../README.md) | [Next: The Z-Transform and Digital System Analysis →](07-z-transform.md)**
+> **← [Previous: Advanced Wavelets](05-wavelets.md) | [Series index](../../README.md) | [Next: The Z-Transform and Digital System Analysis →](07-z-transform.md)**
 
 # Abstract 摘要
 
@@ -531,9 +531,9 @@ The series began with the Fourier transform, progressed through convolution filt
 
 The complete executable script is `scripts/06_end_to_end_demo.py`, producing `assets/fig06_pipeline.png` and **`pipeline_report.json`, written to the repository root via `theme.REPO_ROOT` and therefore independent of the CWD**. It prints, in order: the full `CONFIG`; beat generation with the true HRV statistics; the noise budget with both SNR definitions; the cascade's -3 dB and -40 dB edges and transition widths; the group delay at three frequencies; the delay compensation and the SNR after each stage; the wavelet $\hat{\sigma}$, threshold and energy removed; the STFT resolution, ENBW and QRS-band power fraction; the detector's candidate/group/beat counts with its error and margin; the RR statistics and heart rate; and finally the JSON path and the SHA-256 digest. Changing any parameter in `CONFIG` reproduces the whole comparison.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[06_solutions.md 練習解答 →](../solutions/06_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[06_solutions.md 練習解答 →](../../solutions/06_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/06_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/06_solutions.md)
 
 ## 建議練習 Exercises
 

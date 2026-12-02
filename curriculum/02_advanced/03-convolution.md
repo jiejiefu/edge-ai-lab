@@ -12,9 +12,9 @@ tags:
   - python
 ---
 
-> **← [上一篇：頻域分析與 FFT](02-fft.md) | [系列目錄](../README.md) | [下一篇：時頻分析與 STFT →](04-stft.md)**
+> **← [上一篇：頻域分析與 FFT](02-fft.md) | [系列目錄](../../README.md) | [下一篇：時頻分析與 STFT →](04-stft.md)**
 
-> **← [Previous: Frequency-Domain Analysis and the FFT](02-fft.md) | [Series index](../README.md) | [Next: Time-Frequency Analysis and the STFT →](04-stft.md)**
+> **← [Previous: Frequency-Domain Analysis and the FFT](02-fft.md) | [Series index](../../README.md) | [Next: Time-Frequency Analysis and the STFT →](04-stft.md)**
 
 # Abstract 摘要
 
@@ -412,9 +412,9 @@ The next article introduces time-frequency analysis, for signals where the assum
 
 The complete executable script for this chapter is `scripts/03_convolution_demo.py`, which produces `assets/fig03_convolution.png`. It prints, in order: the two filter designs with their measured $|H|$, the group delay at eight frequencies, the independently measured delay, the settling time of the IIR transient, the numerical error of the convolution theorem, and the direct-versus-FFT convolution timings. Changing `CUTOFF`, `ORDER` and `FIR_TAPS` reproduces the whole comparison.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[03_solutions.md 練習解答 →](../solutions/03_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[03_solutions.md 練習解答 →](../../solutions/03_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/03_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/03_solutions.md)
 
 ## 建議練習 Suggested Exercises
 
