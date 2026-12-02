@@ -38,66 +38,33 @@ This repository provides a **progressive interactive** signal processing curricu
 | 14 | [14_parametric_spectral_ar.ipynb](curriculum/02_advanced/14_parametric_spectral_ar.ipynb) | 短資料的救星：AR 參數化譜估計 | [11-parametric-spectral.md](docs/archive_articles/11-parametric-spectral.md) |
 | 15 | [15_multirate_dsp.ipynb](curriculum/02_advanced/15_multirate_dsp.ipynb) | 多速率處理：降取樣、升取樣與分數倍變速 | [12-multirate.md](docs/archive_articles/12-multirate.md) |
 
-## 雙語 HTML 與語言切換 Bilingual HTML and Language Toggle
+## 實戰練習題解 Lab Solutions
 
-每篇文章只有一份雙語 Markdown 原始碼；HTML 由同一份來源產生，右上角的
-`EN` / `中文` 按鈕可即時切換語言，不需要另開英文版頁面。預設顯示中文；
-`?lang=en` 可直接開啟英文，選擇會記在 `localStorage` 的 `dsp-lang`，列印時
-只輸出當前語言。
-
-There is one bilingual Markdown source per article. The HTML is generated from
-that source, and the top-right `EN` / `中文` button switches languages in place;
-there is no separate English page. Chinese is the default, `?lang=en` opens
-English directly, the choice is stored in `localStorage` under `dsp-lang`, and
-printing shows only the current language.
-
-Authoring rules:
-
-- Front matter: `title` is Chinese, `title_en` is English; the filter injects a
-  bilingual title pair and hides Pandoc's original title block.
-- Level-1 headings use `# English 中文`; level-2 and deeper use
-  `## 中文 English`.
-- Body paragraphs are Chinese first, English immediately after. Tables, lists,
-  blockquotes and figure captions follow the same order.
-- Display math follows its surrounding prose. If both views need the formula,
-  repeat it after each language; each copy is hidden in the other view.
-- References are shared and remain visible in both views.
-
-The HTML build uses `tools/lang_filter.lua` for classification and
-`tools/lang_head.html` for pre-paint language initialisation; the stylesheet is
-`tools/series.css`. PDF output is still bilingual in one file, because the
-filter is applied to HTML only.
-
-## 練習解答 Exercise Solutions
-
-每篇的三道練習都有完整解答，附可執行的程式碼與 37 張量測圖：
-
-Every article's three exercises have full worked solutions, with runnable code
-and 37 measured figures. See [solutions/README.md](solutions/README.md).
+12 組延伸練習（共 36 題）皆已改寫為白話實戰題解，附可執行的 Python 驗證腳本與 37 張實測圖表，請見 [solutions/README.md](solutions/README.md)。
 
 ```bash
-for f in solutions/[01]*.py; do python3.10 "$f"; done
+make solutions
 ```
 
 ## 目錄結構 Directory Structure
 
 ```
 dsp-intuition/
-├── Makefile                    # Standard task runner (verify-notebooks, figures, build, clean)
+├── Makefile                    # Standard task runner (verify-notebooks, save-notebooks, figures, solutions)
 ├── pyproject.toml              # Modern Python project metadata & dependency groups
 ├── requirements.txt            # Pip-compatible dependency floors
-├── README.md                   # Project overview & dual-track roadmap
-├── CLAUDE.md                   # AI collaboration context & conventions
+├── README.md                   # Project overview & curriculum roadmap
+├── CLAUDE.md                   # Project context & conventions
 ├── curriculum/                 # Learning tracks
-│   ├── 01_beginner/            # Beginner interactive track (8 Jupyter notebooks + README)
-│   └── 02_advanced/            # Advanced reference track (12 bilingual paper-style articles)
-├── solutions/                  # 12 worked solution documents + verification scripts
+│   ├── 01_beginner/            # Beginner interactive track (8 Jupyter notebooks, 00–07)
+│   └── 02_advanced/            # Advanced engineering track (8 Jupyter notebooks, 08–15)
+├── solutions/                  # 12 concise lab solution guides + verification scripts
 ├── scripts/
 │   ├── theme.py                # Shared visual theme + DSP helpers
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
 │   └── experiments/            # Private local experiments (gitignored)
-├── assets/                     # 30 article PNGs + 37 solution PNGs
-├── docs/                       # Project docs, release notes & article template
+├── assets/                     # 30 math-note PNGs + 37 solution PNGs
+├── docs/                       # Math notes (archive_articles/), release notes & template
 │   ├── IMPROVEMENT_PLAN.md
 │   ├── RELEASE_NOTES.md
 │   └── templates/
