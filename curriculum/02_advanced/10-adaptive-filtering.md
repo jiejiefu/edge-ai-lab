@@ -12,9 +12,9 @@ tags:
   - python
 ---
 
-> **← [上一篇：FIR 濾波器設計方法](09-fir-design.md) | [系列目錄](../README.md) | [下一篇：參數化譜估計 →](11-parametric-spectral.md)**
+> **← [上一篇：FIR 濾波器設計方法](09-fir-design.md) | [系列目錄](../../README.md) | [下一篇：參數化譜估計 →](11-parametric-spectral.md)**
 
-> **← [Previous: FIR Filter Design Methods](09-fir-design.md) | [Series index](../README.md) | [Next: Parametric Spectral Estimation →](11-parametric-spectral.md)**
+> **← [Previous: FIR Filter Design Methods](09-fir-design.md) | [Series index](../../README.md) | [Next: Parametric Spectral Estimation →](11-parametric-spectral.md)**
 
 # Abstract 摘要
 
@@ -510,9 +510,9 @@ The next article introduces parametric spectral estimation — AR, MA and ARMA m
 
 All code from this article is consolidated in `scripts/10_adaptive_filtering_demo.py`, which produces three figures: `assets/fig10_convergence.png`, `assets/fig10_coefficients.png` and `assets/fig10_stepsize.png`. It prints, in order: the eigenvalues of the input autocorrelation matrix and the condition number, both stability limits, the settling sample and final error of all three algorithms, the max/median ratio of the unaveraged $e[n]^2$, and the full 11-point step-size sweep. Changing `A_POLE` shows the effect of $\kappa$ directly: setting it to 0 returns to the white-noise case and the LMS/RLS gap disappears with it.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[10_solutions.md 練習解答 →](../solutions/10_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[10_solutions.md 練習解答 →](../../solutions/10_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/10_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/10_solutions.md)
 
 ## 建議練習 Suggested Exercises
 

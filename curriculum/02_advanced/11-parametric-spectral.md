@@ -12,9 +12,9 @@ tags:
   - python
 ---
 
-> **← [上一篇：自適應濾波](10-adaptive-filtering.md) | [系列目錄](../README.md) | [下一篇：多速率訊號處理 →](12-multirate.md)**
+> **← [上一篇：自適應濾波](10-adaptive-filtering.md) | [系列目錄](../../README.md) | [下一篇：多速率訊號處理 →](12-multirate.md)**
 
-> **← [Previous: Adaptive Filtering](10-adaptive-filtering.md) | [Series index](../README.md) | [Next: Multirate Signal Processing →](12-multirate.md)**
+> **← [Previous: Adaptive Filtering](10-adaptive-filtering.md) | [Series index](../../README.md) | [Next: Multirate Signal Processing →](12-multirate.md)**
 
 # Abstract 摘要
 
@@ -492,9 +492,9 @@ The next article introduces multirate signal processing — decimation, interpol
 
 All code from this article is consolidated in `scripts/11_parametric_spectral_demo.py`, which produces three figures: `assets/fig11_short_data.png`, `assets/fig11_ar_process.png` and `assets/fig11_order_selection.png`. `yule_walker()` and `burg()` are the only implementations of the two estimators, `_refl_to_ar()` is the mirror recursion they share, and `model_psd()` is the single place a PSD is computed — so the normalisation has exactly one source. The script prints, in order: the Levinson versus `solve_toeplitz` difference, the PSD integration check for all three true models, the resolution measured at each order, the fitted coefficients against truth, and the full criteria-and-held-out-error table for $p = 1..32$. Changing `NOISE_SHORT` shows the effect of SNR on AR resolution directly.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[11_solutions.md 練習解答 →](../solutions/11_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[11_solutions.md 練習解答 →](../../solutions/11_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/11_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/11_solutions.md)
 
 ## 建議練習 Suggested Exercises
 

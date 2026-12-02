@@ -12,9 +12,9 @@ tags:
   - python
 ---
 
-> **← [上一篇：濾波與卷積](03-convolution.md) | [系列目錄](../README.md) | [下一篇：深入小波技術 →](05-wavelets.md)**
+> **← [上一篇：濾波與卷積](03-convolution.md) | [系列目錄](../../README.md) | [下一篇：深入小波技術 →](05-wavelets.md)**
 >
-> **← [Previous: Filtering and Convolution](03-convolution.md) | [Series index](../README.md) | [Next: Advanced Wavelets →](05-wavelets.md)**
+> **← [Previous: Filtering and Convolution](03-convolution.md) | [Series index](../../README.md) | [Next: Advanced Wavelets →](05-wavelets.md)**
 
 # Abstract 摘要
 
@@ -434,9 +434,9 @@ python3.10 scripts/04_stft_demo.py
 
 The script prints every number quoted above: the grid dimensions and resolution of each panel, the measured inter-tone null depths, the ridge RMS errors, the ENBW, the scalloping loss and the peak side lobe of each window. It writes `assets/fig04_spectrogram.png` and `assets/fig04_window_compare.png`.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[04_solutions.md 練習解答 →](../solutions/04_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[04_solutions.md 練習解答 →](../../solutions/04_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/04_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/04_solutions.md)
 
 ## 建議練習 Suggested Exercises
 

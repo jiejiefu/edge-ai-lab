@@ -18,7 +18,7 @@ tags:
 > **← [Series index](README.md) | [Next: Part 12 solutions →](12_solutions.md)**
 
 
-本篇是[第十一篇正文](../articles/11-parametric-spectral.md)三道練習的完整解答。每一道都附上可直接
+本篇是[第十一篇正文](../curriculum/02_advanced/11-parametric-spectral.md)三道練習的完整解答。每一道都附上可直接
 執行的程式碼（`solutions/11_solutions_demo.py`），程式會印出本文件引用的每一個數字。`FS`、
 `N_SHORT`、`F1`、`F2`、`F_MID`、`NOISE_SHORT` 與 `burg()` / `yule_walker()` 全部照抄正文，
 因此數字與正文表格可直接對照。
@@ -26,7 +26,7 @@ tags:
 Runnable code: `python3.10 solutions/11_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 11](../articles/11-parametric-spectral.md). Every number quoted below is
+> [article 11](../curriculum/02_advanced/11-parametric-spectral.md). Every number quoted below is
 > printed by the companion script.
 >
 > **兩處練習的預測沒有通過量測，並在下面直接更正：**
@@ -690,5 +690,5 @@ of $\max_m \lvert k_m\rvert$ from 1 must be far larger than $10^{-16}$ to be wor
 
 ## Next
 
-- Back to [article 11](../articles/11-parametric-spectral.md)
+- Back to [article 11](../curriculum/02_advanced/11-parametric-spectral.md)
 - Continue to [article 12 solutions](12_solutions.md)

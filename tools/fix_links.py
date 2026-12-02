@@ -30,10 +30,10 @@ IMG_SRC = re.compile(r'(<img\b[^>]*?\bsrc=")assets/')
 def asset_prefix_for(html_path: str) -> str:
     """Return the relative prefix pointing at the nearest ancestor assets/ dir."""
     directory = os.path.dirname(os.path.abspath(html_path))
-    if os.path.isdir(os.path.join(directory, "assets")):
-        return "assets/"
-    if os.path.isdir(os.path.join(os.path.dirname(directory), "assets")):
-        return "../assets/"
+    for depth, prefix in ((0, "assets/"), (1, "../assets/"), (2, "../../assets/")):
+        if os.path.isdir(os.path.join(directory, "assets")):
+            return prefix
+        directory = os.path.dirname(directory)
     return "assets/"
 
 
@@ -69,7 +69,7 @@ def main(argv: list[str]) -> int:
         return 2
 
     build_dir = argv[1]
-    roots = [os.path.join(build_dir, "articles"),
+    roots = [os.path.join(build_dir, "curriculum", "02_advanced"),
              os.path.join(build_dir, "solutions")]
 
     total = 0

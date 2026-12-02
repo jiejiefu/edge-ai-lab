@@ -101,7 +101,7 @@ def convert(path: str) -> tuple[int, int]:
 
 
 def main() -> int:
-    articles = sorted(glob.glob("articles/*.md"))
+    articles = sorted(glob.glob("curriculum/02_advanced/*.md"))
     if not articles:
         print("no articles found", file=sys.stderr)
         return 1

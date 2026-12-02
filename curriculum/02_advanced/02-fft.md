@@ -12,9 +12,9 @@ tags:
   - python
 ---
 
-> **← [上一篇：訊號處理入門](01-intro.md) | [系列目錄](../README.md) | [下一篇：濾波與卷積 →](03-convolution.md)**
+> **← [上一篇：訊號處理入門](01-intro.md) | [系列目錄](../../README.md) | [下一篇：濾波與卷積 →](03-convolution.md)**
 
-> **← [Previous: Introduction to Signal Processing](01-intro.md) | [Series index](../README.md) | [Next: Filtering and Convolution →](03-convolution.md)**
+> **← [Previous: Introduction to Signal Processing](01-intro.md) | [Series index](../../README.md) | [Next: Filtering and Convolution →](03-convolution.md)**
 
 # Abstract 摘要
 
@@ -480,9 +480,9 @@ The next article applies this Fourier machinery to filtering in both domains —
 
 All code from this article is consolidated in `scripts/02_fft_demo.py`, which produces three figures: `assets/fig02_window_comparison.png`, `assets/fig02_zero_padding.png` and `assets/fig02_resolution.png`. The `window_metrics()` and `scalloping()` functions are the source of every table value; changing `N` or the window definitions re-measures the whole table.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[02_solutions.md 練習解答 →](../solutions/02_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[02_solutions.md 練習解答 →](../../solutions/02_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/02_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/02_solutions.md)
 
 ## 建議練習 Suggested Exercises
 

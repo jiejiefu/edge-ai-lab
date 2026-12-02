@@ -19,13 +19,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 6 solutions →](06_solutions.md)**
 
 
-本篇是[第五篇正文](../articles/05-wavelets.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第五篇正文](../curriculum/02_advanced/05-wavelets.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/05_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/05_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 05](../articles/05-wavelets.md). Every number quoted below is printed by
+> [article 05](../curriculum/02_advanced/05-wavelets.md). Every number quoted below is printed by
 > the companion script.
 >
 > **Three of the exercise's own claims did not survive measurement**, and they are
@@ -704,5 +704,5 @@ On top of that, the output dimension of the best tree grows exponentially with d
 
 ## Next
 
-- Back to [article 05](../articles/05-wavelets.md)
+- Back to [article 05](../curriculum/02_advanced/05-wavelets.md)
 - Continue to [article 06 solutions](06_solutions.md)

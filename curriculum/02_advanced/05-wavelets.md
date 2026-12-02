@@ -13,9 +13,9 @@ tags:
   - python
 ---
 
-> **← [上一篇：時頻分析與 STFT](04-stft.md) | [系列目錄](../README.md) | [下一篇：實務案例與可再現性 →](06-end-to-end.md)**
+> **← [上一篇：時頻分析與 STFT](04-stft.md) | [系列目錄](../../README.md) | [下一篇：實務案例與可再現性 →](06-end-to-end.md)**
 
-> **← [Previous: Time-Frequency Analysis and the STFT](04-stft.md) | [Series index](../README.md) | [Next: Case Study and Reproducibility →](06-end-to-end.md)**
+> **← [Previous: Time-Frequency Analysis and the STFT](04-stft.md) | [Series index](../../README.md) | [Next: Case Study and Reproducibility →](06-end-to-end.md)**
 
 # Abstract 摘要
 
@@ -743,9 +743,9 @@ python3.10 scripts/05_wavelets_demo.py
 
 The script prints every number quoted above: both $\hat{\sigma}$ estimates, the per-band survivor counts and percentages, the full hard/soft metric table including the bias/noise decomposition, the explicit failure case with `max|hard - soft| = 0.0`, the measured level-3 packet and DWT bands, the normalised energy percentages, and all three separation cases with the band each method selected. It writes `assets/fig05_denoising.png` and `assets/fig05_wp.png`.
 
-> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[05_solutions.md 練習解答 →](../solutions/05_solutions.md)
+> **想看本篇三道練習的完整解答？** 三題都有可執行的程式碼、量測結果表格，以及解釋機制（而非只給數字）的段落：[05_solutions.md 練習解答 →](../../solutions/05_solutions.md)
 
-> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../solutions/05_solutions.md)
+> **Looking for the worked solutions to this article's three exercises?** Each has runnable code, the measured numbers, and a section on the mechanism rather than just the value: [the solutions →](../../solutions/05_solutions.md)
 
 ## 建議練習 Suggested Exercises
 
