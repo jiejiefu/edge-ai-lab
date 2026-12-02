@@ -1,10 +1,29 @@
-# 訊號處理系列文章 Signal Processing Series
+# 訊號處理系列教學 Signal Processing Series
 
-以論文風格呈現的訊號處理系列文章，雙語（中文為主、英文為輔），附可重現的 Python 腳本與生成的圖表。
+本專案提供**雙軌制**的訊號處理學習資源，所有範例皆以 Python（NumPy、SciPy、Matplotlib）實作與視覺化：
 
-A paper-style signal processing series, bilingual (Chinese primary, English secondary), with reproducible Python scripts and generated figures.
+1. **初學者互動主線（推薦入門）**：位於 [beginner/](beginner/README.md)，以 8 份循序漸進的 Jupyter Notebook（`.ipynb`）從生活直覺與動手改參數開始，零公式壓力入門。
+2. **進階理論參考軌（論文風格）**：位於 [articles/](articles/)，共 12 篇雙語文章與 [solutions/](solutions/) 36 題完整解答，涵蓋嚴謹數學推導與數值驗證。
 
-## 文章目錄 Article Index
+This repository provides a **dual-track** signal processing curriculum with reproducible Python implementations:
+
+1. **Beginner Interactive Track (Recommended starting point)**: 8 progressive Jupyter Notebooks in [beginner/](beginner/README.md) focused on intuition and hands-on experimentation.
+2. **Advanced Reference Track (Paper-style)**: 12 bilingual articles in [articles/](articles/) with 36 worked solutions in [solutions/](solutions/).
+
+## 初學者學習路線 Beginner Track ([beginner/](beginner/README.md))
+
+| 單元 | Notebook | 主題 Topic | 對應進階文章 |
+|---|---|---|---|
+| 00 | [00_hello_signal.ipynb](beginner/00_hello_signal.ipynb) | 訊號是什麼？振幅、頻率、相位與疊加 | [01-intro.md](articles/01-intro.md) |
+| 01 | [01_sampling_and_aliasing.ipynb](beginner/01_sampling_and_aliasing.ipynb) | 取樣與混疊：為什麼車輪會倒轉？ | [01-intro.md](articles/01-intro.md) |
+| 02 | [02_fft_intuition.ipynb](beginner/02_fft_intuition.ipynb) | 頻域直覺：用 `rfft` 拆解混合波 | [02-fft.md](articles/02-fft.md) |
+| 03 | [03_windowing_and_leakage.ipynb](beginner/03_windowing_and_leakage.ipynb) | 頻譜洩漏、Hann 窗與解析度迷思 | [02-fft.md](articles/02-fft.md) |
+| 04 | [04_filtering_basics.ipynb](beginner/04_filtering_basics.ipynb) | 移動平均與 Butterworth 低通濾波器 | [03-convolution.md](articles/03-convolution.md) |
+| 05 | [05_stft_spectrogram.ipynb](beginner/05_stft_spectrogram.ipynb) | STFT 與頻譜圖：看見時間的變化 | [04-stft.md](articles/04-stft.md) |
+| 06 | [06_wavelet_denoising.ipynb](beginner/06_wavelet_denoising.ipynb) | 多尺度放大鏡：Haar 小波去噪 | [05-wavelets.md](articles/05-wavelets.md) |
+| 07 | [07_ecg_capstone.ipynb](beginner/07_ecg_capstone.ipynb) | 實戰小專題：ECG 去噪與心率偵測 | [06-end-to-end.md](articles/06-end-to-end.md) |
+
+## 進階理論文章目錄 Advanced Reference Index
 
 | # | 檔案 File | 主題 Topic | 圖表 Figures |
 |---|-----------|-----------|--------------|
@@ -66,7 +85,9 @@ for f in solutions/[01]*.py; do python3.10 "$f"; done
 
 ```
 signal-processing/
-├── articles/          # 12 articles: 01-intro.md → 12-multirate.md
+├── .vscode/           # VS Code Python & Jupyter settings (.venv)
+├── beginner/          # Beginner-friendly interactive track (8 Jupyter notebooks + README)
+├── articles/          # Advanced reference track: 12 paper-style articles
 ├── assets/            # 30 article PNG figures
 │   └── solutions/     # 37 exercise-solution figures
 ├── solutions/         # 12 solution documents (NN_solutions.md) + their scripts
@@ -75,7 +96,7 @@ signal-processing/
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
 │   └── experiments/   # archived standalone scripts and media, not part of the series
 ├── templates/         # markdown-article-template.md
-├── tools/             # build_series.sh, lang_filter.lua, lang_head.html, series.css
+├── tools/             # build_series.sh, verify_notebooks.py, lang_filter.lua, series.css
 ├── build/             # generated HTML/PDF (not source)
 ├── requirements.txt   # Python dependencies
 ├── README.md          # This file
@@ -85,20 +106,16 @@ signal-processing/
 ## 快速開始 Quick Start
 
 ```bash
-# 安裝依賴 Install dependencies
-pip install -r requirements.txt
+# 使用本專案設定的 Python 環境（已於 .vscode/settings.json 指定）
+VENV_PY="/Users/jiejiefu/Documents/Visual_Studio_Code/.venv/bin/python"
 
-# 生成所有圖表 Generate all figures
-# The glob is anchored to the numbered scripts so archived experiments are skipped.
-for f in scripts/[01]*.py; do python3.10 "$f"; done
+# 1. 驗證所有初學者 Notebook 皆可順利執行
+"$VENV_PY" tools/verify_notebooks.py
 
-# 或單獨執行 Run individual scripts
-python3.10 scripts/01_intro_demo.py
-python3.10 scripts/12_multirate_demo.py
+# 2. 生成進階文章圖表（若需執行含小波的 05 腳本需安裝 PyWavelets）
+for f in scripts/[01]*.py; do "$VENV_PY" "$f"; done
 
-# 構建雙語 HTML（需 pandoc）；PDF 另外需要 xelatex + CJK 字型
-# Builds the 12 articles, the 12 solution documents and the series index.
-# HTML gets the language toggle; PDF stays bilingual in one file.
+# 3. 構建進階文章雙語 HTML（需 pandoc）；PDF 另外需要 xelatex + CJK 字型
 bash tools/build_series.sh
 ```
 

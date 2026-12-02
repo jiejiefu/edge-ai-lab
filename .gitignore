@@ -13,3 +13,9 @@ venv/
 
 # Private experiments, kept locally only and never committed
 scripts/experiments/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Local IDE settings (contains machine-specific .venv path)
+.vscode/

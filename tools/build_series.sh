@@ -199,7 +199,15 @@ fi
 # reading the repository but wrong in the output, where the built page is .html.
 # This pass fixes them in the generated HTML only.
 echo
-python3 "$ROOT_DIR/tools/fix_links.py" "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS" "$ROOT_DIR/build"
+VENV_PYTHON="/Users/jiejiefu/Documents/Visual_Studio_Code/.venv/bin/python"
+if [ -n "${PYTHON_BIN:-}" ]; then
+  PY_CMD="$PYTHON_BIN"
+elif [ -x "$VENV_PYTHON" ]; then
+  PY_CMD="$VENV_PYTHON"
+else
+  PY_CMD="python3"
+fi
+"$PY_CMD" "$ROOT_DIR/tools/fix_links.py" "$OUTPUT_HTML" "$OUTPUT_SOLUTIONS" "$ROOT_DIR/build"
 
 echo
 echo "Done. $built_html article/index HTML, $built_sol solution HTML, $built_pdf PDF"

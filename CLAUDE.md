@@ -15,7 +15,9 @@ quotes and writes to `assets/solutions/`.
 
 ```
 signal-processing/
-├── articles/          # 12 articles: 01-intro.md → 12-multirate.md
+├── .vscode/           # VS Code settings pointing to /Users/jiejiefu/Documents/Visual_Studio_Code/.venv
+├── beginner/          # Beginner interactive track: 8 Jupyter notebooks (00–07) + README.md
+├── articles/          # Advanced reference track: 12 articles (01-intro.md → 12-multirate.md)
 ├── assets/            # 30 article PNG figures
 │   └── solutions/     # 37 exercise-solution figures
 ├── solutions/         # 12 solution documents + their scripts, README.md
@@ -24,7 +26,7 @@ signal-processing/
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
 │   └── experiments/   # archived standalone scripts and media, unused
 ├── templates/         # markdown-article-template.md
-├── tools/             # build_series.sh, lang_filter.lua, lang_head.html, series.css
+├── tools/             # build_series.sh, verify_notebooks.py, lang_filter.lua, lang_head.html, series.css
 ├── build/             # generated HTML/PDF (not source)
 ├── requirements.txt
 ├── README.md
