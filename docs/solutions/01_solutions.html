@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 01 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>01｜取樣、重建與量化：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/01_beginner/01_sampling_and_aliasing.ipynb" style="color:#38bdf8">01 取樣與混疊</a>、<a href="../curriculum/02_advanced/08_reconstruction_and_quantization.ipynb" style="color:#38bdf8">08 DAC 重建與量化</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/01-intro.md" style="color:#38bdf8">01-intro.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/01_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：取樣率加倍，重建誤差會怎麼縮？</h2>
+<h3>想驗證什麼</h3>
+<p>把取樣率從每週期 20 個樣本一路拉高到 160 個樣本（100 Hz → 800 Hz），比較<strong>零階保持（ZOH 階梯）</strong>、<strong>線性插值（折線）</strong>與<strong>理想 sinc 重建</strong>三者的誤差縮放速度。</p>
+<h3>實測結果</h3>
+<p>| 每週期樣本數 | 理想 sinc | 線性插值 | 零階保持 (ZOH) |</p>
+<p>|---|---|---|---|</p>
+<p>| 20 | 1.672e-04 | 1.216e-02 | 3.089e-01 |</p>
+<p>| 40 | 4.165e-05 | 3.073e-03 | 1.561e-01 |</p>
+<p>| 80 | 9.923e-06 | 7.704e-04 | 7.844e-02 |</p>
+<p>| 160 | 2.476e-06 | 1.927e-04 | 3.917e-02 |</p>
+<p>換算成取樣率每加倍一次的改善幅度：</p>
+<ul>
+<li><strong>線性插值</strong>：每次改善 <strong>12.002 dB</strong>（理論 $20\log_{10}2^2 = 12.04$ dB，誤差正比於 $f_s^{-2}$）。</li>
+<li><strong>零階保持（ZOH）</strong>：每次只改善 <strong>5.979 dB</strong>（理論 $20\log_{10}2^1 = 6.02$ dB，誤差正比於 $f_s^{-1}$）。</li>
+</ul>
+<h3>為什麼差兩倍？</h3>
+<p>線性插值是用斜線逼近曲線，誤差主要來自二階導數 $f&#x27;&#x27;$；零階保持用水平線硬撐，誤差直接來自一階斜率 $f&#x27;$，所以取樣率加倍時線性插值的收斂速度剛好是階梯保持的 <strong>2 倍</strong>（實測比值 2.007）。</p>
+<h3>工程避坑</h3>
+<p>就算把取樣率拉到訊號頻率的 <strong>160 倍</strong>，純靠硬體的零階保持還是有 <code>0.039</code> 的誤差——比理想 sinc（<code>2.48e-06</code>）差了 <strong>15,821 倍</strong>。這就是為什麼真實音響的 DAC 後面一定要再接一顆<strong>類比平滑濾波器</strong>，不能只靠硬體「超高速取樣」。</p>
+<p>!<a href="../assets/solutions/sol01_reconstruction_error.png" style="color:#38bdf8">練習 1：三種重建核的誤差隨每週期樣本數變化</a></p>
+<p>---</p>
+<h2>練習 2：提高取樣率（過取樣）能取代增加位元數嗎？</h2>
+<h3>想驗證什麼</h3>
+<p>在 12-bit、$\pm 5\text{ V}$ 滿刻度的條件下，比較「把取樣率 $f_s$ 狂拉 64 倍」與「直接增加 ADC 位元數」對訊號品質（SQNR）的實際效果。</p>
+<h3>實測結果</h3>
+<p>1. <strong>過取樣（固定 12-bit，取樣率從 1 kHz 升到 64 kHz）</strong>：</p>
+<ul>
+<li><strong>總量化噪聲功率幾乎不動</strong>（rms 穩定在 <code>7.0e-4 V</code>），總 SQNR 停在約 48 dB。</li>
+<li>但如果只看訊號所在的<strong>目標頻帶內（In-band SQNR）</strong>：每加倍一次取樣率提升 <strong>3.01 dB</strong>，64 倍過取樣共賺到 <strong>18.07 dB</strong>（從 67.96 dB 升到 86.03 dB）。</li>
+</ul>
+<p>2. <strong>增加位元數（固定 $f_s = 1\text{ kHz}$，8-bit → 16-bit）</strong>：</p>
+<ul>
+<li>實測斜率為 <strong>6.04 dB/bit</strong>（與經典口訣 <code>6.02 dB/bit</code> 一致），從 8-bit 升到 16-bit 直接賺到 <strong>48.28 dB</strong>！</li>
+</ul>
+<p>&gt; <strong>為什麼實驗常比 <code>6.02b + 1.76</code> 少二十幾 dB？</strong></p>
+<p>&gt; 因為經典公式假設正弦波剛好「塞滿整個滿刻度（$\pm 5\text{ V}$）」。本題測試訊號只有 $\sigma = 0.25\text{ V}$（僅佔滿刻度 5%），振幅沒吃滿，訊雜比自然先少掉約 23～26 dB。</p>
+<h3>工程避坑</h3>
+<p>過取樣 64 倍付出 64 倍資料量，只換到 18 dB；多加 3 個 bit 資料量只多 25%，卻能換到同樣的 18 dB。實務上會混用兩者：例如 CD 用適度過取樣讓類比抗混疊濾波器好設計，高解析錄音則直接拉高位元數。</p>
+<p>!<a href="../assets/solutions/sol01_quantisation.png" style="color:#38bdf8">練習 2：過取樣（3 dB/倍頻）與位元深度（6 dB/bit）的 SQNR 比較</a></p>
+<p>---</p>
+<h2>練習 3：當 DTFT 不存在時，DFT 還是會印出數字</h2>
+<p>&gt; <strong>原題勘誤</strong>：原本題目誤稱 $x[n] = e^{j0.9n}u[n]$ 的收斂域 $|z| &lt; 1$「包含單位圓」；實際上 $|z| &lt; 1$ <strong>不包含</strong> $|z| = 1$，因此這個序列在單位圓上同樣沒有 DTFT。</p>
+<h3>想驗證什麼</h3>
+<p>比較衰減序列 $0.9^n e^{j0.9n}$ 與不衰減的邊際序列 $e^{j0.9n}$、$e^{j1.5n}$ 在不同紀錄長度 $N$ 下的 DFT 最大值變化。</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>會衰減的序列</strong>（$0.9^n e^{j0.9n}$）：級數收斂，隨著 $N$ 從 16 增到 16384，DFT 峰值穩穩收斂到解析解 $1/(1-0.9) = \mathbf{10.00}$。</li>
+<li><strong>不衰減的序列</strong>（$e^{j1.5n}$）：理論上沒有 DTFT，但電腦做 DFT 照樣會吐出數字——而且這個數字會跟著 $N$ 一直往上長大（從 <code>15.16</code> 暴增到 <code>12547.74</code>），且換個長度 $N$ 就因為格點對齊不同而跳來跳去（例如振幅除以 $N$ 後在 $N=16, 32, 128, 512$ 分別讀到 <code>0.9476</code>、<code>0.7996</code>、<code>0.7080</code>、<code>0.9145</code>）。</li>
+</ul>
+<h3>工程避坑</h3>
+<p>程式沒報錯、印出看起來很合理的數字，不代表物理上真的有收斂。遇到非平穩或持續成長的訊號時，必須先確認級數是否收斂或已做好截斷加窗，否則數字只反映「你剛好切了多長」。</p>
+<p>!<a href="../assets/solutions/sol01_roc.png" style="color:#38bdf8">練習 3：衰減序列收斂到 10，不衰減序列則隨 N 發散且受格點位置影響</a></p></div><details><summary>展開完整 Python 示範腳本 (01_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 01 — exercise solutions.
+
+Generates
+    assets/solutions/sol01_reconstruction_error.png   error scaling with fs
+    assets/solutions/sol01_quantisation.png           oversampling vs bit depth
+    assets/solutions/sol01_roc.png                    when the DFT has no meaning
+
+Every number quoted in solutions/01_solutions.md is printed here.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+F0 = 5.0            # the tone the article reconstructs
+DURATION = 2.0      # seconds, so the record holds a whole number of cycles
+
+
+# ==========================================================================
+# Exercise 1 — how the reconstruction error scales with the sampling rate
+# ==========================================================================
+theme.exercise(1, &quot;reconstruction error vs samples per cycle&quot;)
+
+# Linear interpolation is a piecewise-linear approximation and so converges at
+# the rate of a first-order Taylor remainder; the zero-order hold is piecewise
+# constant and so is zeroth-order. The prediction is therefore a factor of two
+# in the *exponent*, which shows up as a 2:1 slope ratio on a log-log plot.
+# Put concretely, if e ~ (f0/fs)^p then log2(e) = p log2(f0/fs) + c, so doubling
+# fs buys p * 20 dB of error reduction.
+
+def reconstruction_errors(fs: float):
+    &quot;&quot;&quot;Max |error| of each reconstruction kernel against the continuous tone.&quot;&quot;&quot;
+    n = int(round(fs * DURATION))
+    f0_snapped = round(F0 * DURATION) / DURATION      # exactly periodic
+    t = np.arange(n) / fs
+    x = np.sin(2 * np.pi * f0_snapped * t)
+
+    t_fine = np.linspace(0, t[-1], 4000)
+    truth = np.sin(2 * np.pi * f0_snapped * t_fine)
+
+    lin = np.interp(t_fine, t, x)
+    zoh = x[np.minimum((t_fine * fs).astype(int), n - 1)]
+
+    # Shannon reconstruction. The record is periodic, so the kernel sum is
+    # evaluated over several periods with wrapped indices; truncating at the
+    # record edge would leave an end transient that is an artefact of the
+    # finite record rather than a property of the interpolator.
+    periods = 4
+    half = periods * n // 2
+    sinc = np.zeros_like(t_fine)
+    for k in range(-half, half):
+        sinc += x[k % n] * np.sinc(t_fine * fs - k)
+
+    return (float(np.max(np.abs(lin - truth))),
+            float(np.max(np.abs(zoh - truth))),
+            float(np.max(np.abs(sinc - truth))),
+            fs / f0_snapped)
+
+
+RATES = [100.0, 200.0, 400.0, 800.0]
+rows = [reconstruction_errors(fs) for fs in RATES]
+
+theme.table(
+    [[f&quot;{spc:.0f}&quot;, f&quot;{lin:.3e}&quot;, f&quot;{zoh:.3e}&quot;, f&quot;{sinc:.3e}&quot;,
+      f&quot;{-20 * np.log10(lin):.2f}&quot;, f&quot;{-20 * np.log10(zoh):.2f}&quot;]
+     for lin, zoh, sinc, spc in rows],
+    [&quot;samples/cyc&quot;, &quot;linear&quot;, &quot;ZOH&quot;, &quot;ideal sinc&quot;, &quot;linear (dB)&quot;, &quot;ZOH (dB)&quot;])
+
+# The slope, fitted in log2 space. For a kernel of order p the error goes as
+# fs^-p, so log2(error) = -p * log2(samples per cycle) + c. A least-squares fit
+# over all four rates is steadier than reading the endpoints.
+s_pc = -20 * np.log10([r[0] for r in rows])
+s_zoh = -20 * np.log10([r[1] for r in rows])
+log_x = np.log2([r[3] for r in rows])
+
+
+def _fit_slope(logx, logy):
+    return float(np.polyfit(logx, logy, 1)[0])
+
+
+slope_lin = _fit_slope(log_x, s_pc)
+slope_zoh = _fit_slope(log_x, s_zoh)
+print(f&quot;\n  error improvement per doubling of fs (dB):&quot;)
+print(f&quot;    linear interpolation : {slope_lin:7.3f}   (theory 20log10(2^2) = 12.04)&quot;)
+print(f&quot;    zero-order hold      : {slope_zoh:7.3f}   (theory 20log10(2^1) =  6.02)&quot;)
+print(f&quot;    ratio                : {abs(slope_lin / slope_zoh):7.3f}   (predicted 2.000)&quot;)
+for i in range(1, len(rows)):
+    print(f&quot;      {rows[i - 1][3]:5.0f} -&gt; {rows[i][3]:5.0f} samples/cycle:&quot;
+          f&quot;  linear {s_pc[i - 1] - s_pc[i]:6.2f} dB   ZOH {s_zoh[i - 1] - s_zoh[i]:6.2f} dB&quot;)
+
+lin_err, zoh_err, sinc_err, spc_max = rows[-1]
+print(f&quot;\n  at {spc_max:.0f} samples per cycle ({RATES[-1]:.0f} Hz):&quot;)
+print(f&quot;    ideal sinc error : {sinc_err:.3e}&quot;)
+print(f&quot;    linear           : {lin_err:.3e}&quot;)
+print(f&quot;    ZOH              : {zoh_err:.3e}&quot;)
+print(f&quot;    ZOH / sinc       : {zoh_err / sinc_err:.1f}x   (the exercise asks for &gt; 100x)&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.6))
+
+ax = axes[0]
+x = np.array([r[3] for r in rows])
+for vals, lbl, col, mk in ((np.array([r[1] for r in rows]), &quot;linear interpolation&quot;, theme.C_ESTIMATE, &quot;s&quot;),
+                            (np.array([r[2] for r in rows]), &quot;zero-order hold&quot;, theme.C_ERROR, &quot;o&quot;),
+                            (np.array([r[3] for r in rows]), &quot;ideal sinc&quot;, theme.C_TRUTH, &quot;^&quot;)):
+    ax.loglog(x, vals, marker=mk, color=col, lw=1.6, ms=6, label=lbl)
+# Reference lines with the theoretical exponents, anchored at the finest rate.
+base = rows[0][2]
+for p, lbl in ((1, &quot;reference  fs^-1&quot;), (2, &quot;reference  fs^-2&quot;)):
+    ax.loglog(x, base * (x[0] / x) ** p, ls=&quot;:&quot;, color=theme.C_AXIS, lw=1.2, label=lbl)
+ax.set_xlabel(&quot;samples per cycle  ($f_s / f_0$)&quot;)
+ax.set_ylabel(&quot;max |reconstruction error|&quot;)
+ax.set_title(&quot;(a) Error falls as $f_s^{-2}$ for linear, $f_s^{-1}$ for hold&quot;)
+ax.legend(fontsize=8.5, loc=&quot;lower left&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+w_lin = np.log10(np.array([r[1] for r in rows]))
+w_zoh = np.log10(np.array([r[2] for r in rows]))
+ax.semilogx(x, s_pc, marker=&quot;s&quot;, color=theme.C_ESTIMATE, lw=1.6, label=&quot;linear&quot;)
+ax.semilogx(x, s_zoh, marker=&quot;o&quot;, color=theme.C_ERROR, lw=1.6, label=&quot;ZOH&quot;)
+ax.set_xlabel(&quot;samples per cycle  ($f_s / f_0$)&quot;)
+ax.set_ylabel(&quot;error (dB)&quot;)
+ax.set_title(f&quot;(b) Slope ratio {abs(slope_lin / slope_zoh):.2f}, predicted 2.00&quot;)
+for xv, yv in ((x[0], s_pc[0]), (x[-1], s_pc[-1])):
+    ax.annotate(f&quot;{yv:.0f} dB&quot;, xy=(xv, yv), xytext=(0, 8), textcoords=&quot;offset points&quot;,
+                fontsize=8.5, color=theme.C_ESTIMATE, ha=&quot;center&quot;)
+for xv, yv in ((x[0], s_zoh[0]), (x[-1], s_zoh[-1])):
+    ax.annotate(f&quot;{yv:.0f} dB&quot;, xy=(xv, yv), xytext=(0, -14), textcoords=&quot;offset points&quot;,
+                fontsize=8.5, color=theme.C_ERROR, ha=&quot;center&quot;)
+ax.legend(fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 1 — the reconstruction kernel&#x27;s order is visible in the slope&quot;,
+             fontsize=12.5, y=1.03)
+theme.save(fig, &quot;sol01_reconstruction_error.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol01_reconstruction_error.png&quot;)
+
+
+# ==========================================================================
+# Exercise 2 — oversampling versus extra bits
+# ==========================================================================
+theme.exercise(2, &quot;oversampling versus bit depth&quot;)
+
+# A full-scale-referenced quantiser: step size q = 2*V_fs / 2^b, and the
+# quantisation error is uniform on [-q/2, q/2], so its variance is q^2/12.
+# That single line is the whole exercise, and it has no f_s in it at all.
+def quantise(x, n_bits, v_fs):
+    &quot;&quot;&quot;Mid-tread uniform quantiser with a hard clip at the rails.&quot;&quot;&quot;
+    levels = 2 ** n_bits
+    q = 2.0 * v_fs / levels
+    return np.clip(np.round(x / q) * q, -v_fs, v_fs - q), q
+
+
+V_FS = 5.0
+SIGMA = 0.25
+BITS = 12
+FS_BASE = 1000.0
+OS_FACTORS = [1, 2, 4, 8, 16, 32, 64]
+
+# The ideal SQNR for a full-scale sinusoid: 6.02*b + 1.76 dB.
+SQNR_IDEAL = 6.02 * BITS + 1.76
+print(f&quot;\n  12-bit converter, +/-{V_FS:.0f} V full scale&quot;)
+print(f&quot;  step size q = 2*V_fs/2^b = {2 * V_FS / 2 ** BITS:.6e} V&quot;)
+print(f&quot;  predicted quantisation noise power q^2/12 = &quot;
+      f&quot;{(2 * V_FS / 2 ** BITS) ** 2 / 12:.6e} V^2&quot;)
+print(f&quot;  ideal SQNR = 6.02*{BITS} + 1.76 = {SQNR_IDEAL:.2f} dB&quot;)
+
+np.random.seed(42)
+N_OS = 200_000
+t_long = np.arange(N_OS) / (FS_BASE * max(OS_FACTORS))
+tone = SIGMA * np.sin(2 * np.pi * F0 * t_long)
+
+os_rows = []
+for osr in OS_FACTORS:
+    fs = FS_BASE * osr
+    step = int(round(N_OS / (fs * (FS_BASE * max(OS_FACTORS))) * N_OS / N_OS)) or 1
+    m = int(N_OS * fs / (FS_BASE * max(OS_FACTORS)))
+    m -= m % osr                      # keep the record a whole number of periods
+    x = tone[:m]
+    xq, _ = quantise(x, BITS, V_FS)
+    err = xq - x
+    # Discard the first period so the measurement is not contaminated by the
+    # discontinuity at t = 0.
+    burn = osr * 2
+    err = err[burn:]
+    noise_rms = float(np.sqrt(np.mean(err ** 2)))
+    sig_rms = float(np.sqrt(np.mean(x[burn:] ** 2)))
+    sqnr = 20 * np.log10(sig_rms / noise_rms)
+    # In-band noise: only the fraction 2*bw/fs of the total quantisation noise
+    # power falls inside the signal band.
+    bw = 5.0
+    inband = noise_rms ** 2 * min(1.0, 2 * bw / fs)
+    sqnr_inband = 20 * np.log10(sig_rms / np.sqrt(inband))
+    os_rows.append((osr, fs, noise_rms, sqnr, sqnr_inband, 2 * bw / fs))
+
+theme.table(
+    [[f&quot;{r[0]:3d}&quot;, f&quot;{r[1]:9.0f}&quot;, f&quot;{r[2]:.4e}&quot;, f&quot;{r[3]:7.2f}&quot;, f&quot;{r[4]:7.2f}&quot;,
+      f&quot;{r[5]:.5f}&quot;] for r in os_rows],
+    [&quot;OSR&quot;, &quot;fs (Hz)&quot;, &quot;noise rms&quot;, &quot;SQNR (dB)&quot;, &quot;SQNR in-band&quot;, &quot;2*bw/fs&quot;])
+
+print(f&quot;\n  per doubling of fs, the in-band SQNR rises by &quot;
+      f&quot;{os_rows[2][4] - os_rows[1][4]:.2f} dB &quot;
+      f&quot;(theoretical 3.01 dB for white quantisation noise)&quot;)
+print(f&quot;  total rise {os_rows[0][0]}x -&gt; {os_rows[-1][0]}x oversampling: &quot;
+      f&quot;{os_rows[-1][4] - os_rows[0][4]:.2f} dB over &quot;
+      f&quot;{3 * np.log2(os_rows[-1][0] / os_rows[0][0]):.1f} doublings&quot;)
+
+# Bit-depth sweep at a fixed rate. This is the control: the quantiser&#x27;s noise
+# depends on the bits and not at all on fs.
+bit_rows = []
+for b in (8, 10, 12, 14, 16):
+    fs = FS_BASE
+    m = int(N_OS * fs / (FS_BASE * max(OS_FACTORS)))
+    x = tone[:m]
+    xq, _ = quantise(x, b, V_FS)
+    err = xq - x
+    burn = 2000
+    nr = float(np.sqrt(np.mean(err[burn:] ** 2)))
+    sr = float(np.sqrt(np.mean(x[burn:] ** 2)))
+    bw = 5.0
+    inband = nr ** 2 * min(1.0, 2 * bw / fs)
+    bit_rows.append((b, 2 * V_FS / 2 ** b, nr, 20 * np.log10(sr / nr),
+                     20 * np.log10(sr / np.sqrt(inband)), 6.02 * b + 1.76))
+
+theme.table(
+    [[f&quot;{r[0]:2d}&quot;, f&quot;{r[1]:.4e}&quot;, f&quot;{r[2]:.4e}&quot;, f&quot;{r[3]:7.2f}&quot;, f&quot;{r[4]:7.2f}&quot;,
+      f&quot;{r[5]:7.2f}&quot;] for r in bit_rows],
+    [&quot;bits&quot;, &quot;q (V)&quot;, &quot;noise rms&quot;, &quot;SQNR (dB)&quot;, &quot;SQNR in-band&quot;, &quot;6.02b+1.76&quot;])
+
+print(f&quot;\n  bit-depth effect at a fixed fs = {FS_BASE:.0f} Hz:&quot;)
+print(f&quot;    8 -&gt; 16 bits: {bit_rows[-1][4] - bit_rows[0][4]:.2f} dB over 8 bits &quot;
+      f&quot;= {(bit_rows[-1][4] - bit_rows[0][4]) / 8:.2f} dB/bit &quot;
+      f&quot;(theoretical 6.02 dB per bit)&quot;)
+print(f&quot;    oversampling buys {os_rows[-1][4] - os_rows[0][4]:.2f} dB for &quot;
+      f&quot;{os_rows[-1][0]}x the samples,&quot;)
+print(f&quot;    4 extra bits buys {bit_rows[-1][4] - bit_rows[0][4]:.2f} dB for &quot;
+      f&quot;{2 ** 4}x the bit rate. Same dB, different bill.&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
+
+ax = axes[0]
+ax.semilogx([r[1] for r in os_rows], [r[4] for r in os_rows], marker=&quot;o&quot;,
+            color=theme.C_MEASURED, lw=1.7, label=&quot;in-band SQNR (measured)&quot;)
+ideal_curve = [SQNR_IDEAL + 3.01 * np.log2(r[0]) for r in os_rows]
+ax.semilogx([r[1] for r in os_rows], ideal_curve, ls=&quot;--&quot;, color=theme.C_TRUTH,
+            lw=1.4, label=r&quot;$6.02b+1.76+3.01\log_2(\mathrm{OSR})$&quot;)
+for r in os_rows[:2]:
+    ax.annotate(f&quot;{r[4]:.1f} dB&quot;, xy=(r[1], r[4]), xytext=(0, 9),
+                textcoords=&quot;offset points&quot;, fontsize=8.5, ha=&quot;center&quot;,
+                color=theme.C_MEASURED)
+ax.set_xlabel(&quot;sampling rate (Hz)&quot;)
+ax.set_ylabel(&quot;SQNR (dB)&quot;)
+ax.set_title(&quot;(a) Oversampling: +3 dB per doubling, same 12 bits&quot;)
+ax.legend(fontsize=8.5, loc=&quot;lower right&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+ax.semilogx([r[0] for r in bit_rows], [r[4] for r in bit_rows], marker=&quot;s&quot;,
+            color=theme.C_MEASURED, lw=1.7, label=&quot;in-band SQNR (measured)&quot;)
+ax.semilogx([r[0] for r in bit_rows], [r[5] for r in bit_rows], ls=&quot;--&quot;,
+            color=theme.C_TRUTH, lw=1.4, label=r&quot;ideal $6.02b+1.76$&quot;)
+slope_bits = (bit_rows[-1][4] - bit_rows[0][4]) / (bit_rows[-1][0] - bit_rows[0][0])
+print(f&quot;  measured slope of SQNR against bit depth: {slope_bits:.2f} dB/bit&quot;)
+ax.set_xlabel(&quot;bit depth&quot;)
+ax.set_ylabel(&quot;SQNR (dB)&quot;)
+ax.set_title(f&quot;(b) Bits: {slope_bits:.2f} dB per bit, independent of $f_s$&quot;)
+ax.legend(fontsize=8.5, loc=&quot;lower right&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 2 — oversampling and extra bits buy the same dB for &quot;
+             &quot;different money&quot;, fontsize=12.5, y=1.03)
+theme.save(fig, &quot;sol01_quantisation.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol01_quantisation.png&quot;)
+
+
+# ==========================================================================
+# Exercise 3 — the ROC decides whether the DTFT means anything
+# ==========================================================================
+theme.exercise(3, &quot;when the DFT has no physical meaning&quot;)
+
+# The DTFT is X(e^{jw}) = sum_n x[n] e^{-jwn}, and it converges absolutely only
+# when sum |x[n]| is finite. For x[n] = A r^n e^{j w0 n} u[n] with r &lt; 1 it does,
+# and X is an ordinary function. At r = 1 the series sum_n e^{-j(w-w0)n} does not
+# converge for any w, so there is no X on the unit circle at all.
+#
+# What the DFT computes anyway, for any N, is the truncated sum
+#
+#     (1/N) sum_{n=0}^{N-1} A e^{-j(w - w0) n}   =   (A/N) D_N(w - w0)
+#
+# i.e. the Dirichlet kernel. Its peak is A/N times 1 wherever the grid lands on
+# w0, and it falls off like 1/(N sin((w-w0)/2)) everywhere else. A bin that reads
+# 0.98 therefore says nothing about the signal; it says the grid nearly hit w0.
+#
+# Note where the dividing line actually falls. It is NOT at a particular
+# frequency: both r = 1 sequences below are marginal, whatever w0 is, and the
+# only difference between them is where their grid happens to land.
+
+DECAY = 0.9
+W0 = 0.9
+
+# (label, amplitude of the r^n factor, w0) -- r = 1 means marginally stable.
+CASES = [
+    (&quot;0.9^n e^{j0.9n}&quot;, DECAY, W0),
+    (&quot;e^{j0.9n}&quot;, 1.0, W0),
+    (&quot;e^{j1.5n}&quot;, 1.0, 1.5),
+]
+
+print(f&quot;\n  Convergence of sum_n |x[n]|^2 over the first 4096 terms:&quot;)
+for label, r, w0 in CASES:
+    n = np.arange(4096)
+    e = float(np.sum(np.abs(r ** n) ** 2))
+    stable = r &lt; 1.0
+    print(f&quot;    {label:16s} sum = {e:10.1f}   &quot;
+          f&quot;{&#x27;|x[n]| decays -&gt; DTFT exists&#x27; if stable else &#x27;|x[n]| = 1 -&gt; series does not converge&#x27;}&quot;)
+
+# The analytic DTFT at w = w0, for the decaying case only. It is the geometric
+# sum evaluated where every term is in phase, so it is just A / (1 - r) with the
+# complex phase carried by the exponential.
+print(f&quot;\n  analytic value at w = w0 for the decaying sequence:&quot;)
+print(f&quot;    0.9^n e^(j*{W0}n):  sum_n 0.9^n = 1/(1 - 0.9) = {1 / (1 - DECAY):.4f}&quot;)
+
+LENGTHS = [16, 64, 256, 1024, 4096, 16384]
+rows = []
+for label, r, w0 in CASES:
+    A = 1.0
+    peak, miss = [], []
+    for N in LENGTHS:
+        n = np.arange(N)
+        x = r ** n * np.exp(1j * w0 * n)
+        X = np.fft.fft(x)
+        w = 2 * np.pi * np.arange(N) / N
+        k = int(np.argmax(np.abs(X)))
+        # Normalised by the amplitude only, never by N. The decaying sequence&#x27;s
+        # X converges to a finite value; the marginal one&#x27;s grows like N, because
+        # what it computes is (A/N) D_N times N. Dividing by N would hide that.
+        peak.append(float(np.abs(X[k]) / A))
+        miss.append(float(abs(w[k] - w0)))
+    rows.append((label, r, w0, peak, miss))
+
+theme.table(
+    [[f&quot;{label:16s}&quot;, *[f&quot;{v:11.3f}&quot; for v in peak]] for label, _, _, peak, _ in rows],
+    [&quot;max |X[k]| / A&quot;, *[f&quot;N={N}&quot; for N in LENGTHS]])
+theme.table(
+    [[f&quot;{label:16s}&quot;, *[f&quot;{v:8.4f}&quot; for v in miss]] for label, _, _, _, miss in rows],
+    [&quot;grid miss |w-w0|&quot;, *[f&quot;N={N}&quot; for N in LENGTHS]])
+
+print(f&quot;\n  The decaying sequence settles at {1 / (1 - DECAY):.2f}, which is the analytic&quot;)
+print(f&quot;  value of its DTFT at w = w0. The two marginal sequences do not settle at&quot;)
+print(f&quot;  anything: their largest bin grows like N and then oscillates, because what&quot;)
+print(f&quot;  they compute is (A/N) x |D_N| at whichever grid point came closest to w0,&quot;)
+print(f&quot;  and whether the grid lands on w0 at all is a coincidence of N against w0.&quot;)
+for label, r, w0, peak, miss in rows:
+    conv = f&quot;settles at {peak[-1]:.2f}&quot; if r &lt; 1 else &quot;no limit, tracks N&quot;
+    print(f&quot;    {label:16s} {min(peak):10.2f} .. {max(peak):10.2f}&quot;
+          f&quot;   smallest grid miss {min(miss):.4f}   {conv}&quot;)
+
+# The sharpest demonstration: one sequence, several lengths, different answers.
+print(f&quot;\n  x[n] = e^{{j1.5n}} at three record lengths:&quot;)
+for N in (16, 32, 128, 512):
+    n = np.arange(N)
+    x = np.exp(1j * 1.5 * n)
+    w = 2 * np.pi * np.arange(N) / N
+    D = np.abs(np.fft.fft(x)) / N
+    k = int(np.argmax(D))
+    nearest = w[int(np.argmin(np.abs(w - 1.5)))]
+    print(f&quot;    N={N:4d}  spacing {2 * np.pi / N:.4f}  nearest grid point to 1.5 is &quot;
+          f&quot;{nearest:.4f}  -&gt;  largest bin {D[k]:.4f} at w = {w[k]:.4f}&quot;)
+print(f&quot;  Nothing about the signal changed. What changed is the grid.&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.6))
+
+ax = axes[0]
+colors = [theme.C_TRUTH, theme.C_ERROR, theme.C_ERROR]
+marks = [&quot;o&quot;, &quot;s&quot;, &quot;^&quot;]
+for (label, r, w0, peak, miss), col, mk in zip(rows, colors, marks):
+    ax.loglog(LENGTHS, peak, marker=mk, color=col, lw=1.7, ms=6, label=label)
+ax.loglog(LENGTHS, LENGTHS, ls=&quot;:&quot;, color=theme.C_AXIS, lw=1.3,
+          label=r&quot;$|X[k]| \propto N$ (no DTFT)&quot;)
+ax.axhline(1 / (1 - DECAY), color=theme.C_TRUTH, ls=&quot;--&quot;, lw=1.4)
+ax.annotate(f&quot;analytic $1/(1-0.9) = {1 / (1 - DECAY):.1f}$&quot;,
+            xy=(LENGTHS[0], 1 / (1 - DECAY)), xytext=(16, 6.2), fontsize=8.5,
+            color=theme.C_TRUTH,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_TRUTH, lw=1.1))
+ax.set_xlabel(&quot;DFT length $N$&quot;)
+ax.set_ylabel(r&quot;$\max_k |X[k]| / A$&quot;)
+ax.set_title(&quot;(a) Only the decaying sequence converges&quot;)
+ax.legend(fontsize=8.5, loc=&quot;upper right&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+for N, col, ls in ((16, theme.C_MEASURED, &quot;-&quot;), (128, theme.C_ESTIMATE, &quot;--&quot;),
+                   (512, theme.C_REFERENCE, &quot;:&quot;)):
+    n = np.arange(N)
+    x = np.exp(1j * 1.5 * n)
+    w = 2 * np.pi * np.arange(N) / N
+    D = np.abs(np.fft.fft(x)) / N
+    ax.semilogy(w, np.maximum(D, 1e-4), color=col, lw=1.5, ls=ls, label=f&quot;$N = {N}$&quot;)
+ax.axvline(1.5, color=theme.C_ERROR, ls=&quot;-.&quot;, lw=1.6)
+ax.annotate(r&quot;$\omega_0 = 1.5$, where the DTFT does not exist&quot;, xy=(1.5, 1.0),
+            xytext=(2.5, 2.2), fontsize=8.5, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1))
+ax.annotate(&quot;each curve peaks where the grid\nlands nearest 1.5 -- that is the grid,\nnot the signal&quot;,
+            xy=(3.0, 0.35), fontsize=8.5, color=theme.C_MEASURED)
+ax.set_xlim(0, 2 * np.pi)
+ax.set_ylim(1e-4, 8)
+ax.set_xlabel(r&quot;$\omega$ (rad/sample)&quot;)
+ax.set_ylabel(r&quot;$|X[k]| / N$&quot;)
+ax.set_title(&quot;(b) Same signal, three answers&quot;)
+ax.legend(fontsize=8.5, loc=&quot;upper left&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 3 — the DFT prints numbers whether or not the DTFT exists&quot;,
+             fontsize=12.5, y=1.03)
+theme.save(fig, &quot;sol01_roc.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol01_roc.png&quot;)
+
+theme.banner(&quot;Article 01 exercise solutions complete&quot;)
+</code></pre></details>
+  </div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>課程總覽 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="../interactive/index.html">互動實驗室</a> <a href="../solutions/index.html">練習解答</a></nav>
+    <header><h1>完整課程 Notebooks</h1><p class='muted'>收錄基礎篇與進階篇共 16 份 Jupyter Notebook 完整內容、程式碼與輸出圖表。</p></header><h2>基礎篇 (Beginner)</h2><div class='cards'><a class="card" href="00_hello_signal.html"><h3>00_hello_signal</h3><p>7 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="01_sampling_and_aliasing.html"><h3>01_sampling_and_aliasing</h3><p>7 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="02_fft_intuition.html"><h3>02_fft_intuition</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="03_windowing_and_leakage.html"><h3>03_windowing_and_leakage</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="04_filtering_basics.html"><h3>04_filtering_basics</h3><p>7 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="05_stft_spectrogram.html"><h3>05_stft_spectrogram</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="06_wavelet_denoising.html"><h3>06_wavelet_denoising</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="07_ecg_capstone.html"><h3>07_ecg_capstone</h3><p>9 個單元格（含程式碼與輸出圖表）</p></a></div><h2>進階篇 (Advanced)</h2><div class='cards'><a class="card" href="08_reconstruction_and_quantization.html"><h3>08_reconstruction_and_quantization</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="09_phase_delay_and_circular_conv.html"><h3>09_phase_delay_and_circular_conv</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="10_z_transform_and_stability.html"><h3>10_z_transform_and_stability</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="11_psd_and_welch.html"><h3>11_psd_and_welch</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="12_fir_filter_design.html"><h3>12_fir_filter_design</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="13_adaptive_filtering_lms.html"><h3>13_adaptive_filtering_lms</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="14_parametric_spectral_ar.html"><h3>14_parametric_spectral_ar</h3><p>3 個單元格（含程式碼與輸出圖表）</p></a><a class="card" href="15_multirate_dsp.html"><h3>15_multirate_dsp</h3><p>5 個單元格（含程式碼與輸出圖表）</p></a></div>
+  </div>
+</body>
+</html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSP Intuition — Interactive Labs</title>
+  <title>DSP Intuition — 互動式實驗室</title>
   <style>
     :root {
       --bg: #0f172a; --panel: #1e293b; --border: #334155;
@@ -11,10 +11,12 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.6; padding: 32px 24px;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.7; padding: 32px 24px;
     }
     .container { max-width: 900px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; font-size: 0.9rem; display: flex; gap: 16px; }
+    .nav a { color: var(--accent); text-decoration: none; }
     header { margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
     h1 { margin: 0 0 8px; font-size: 1.75rem; }
     p { margin: 0; color: var(--muted); }
@@ -31,22 +33,27 @@
 </head>
 <body>
   <div class="container">
+    <nav class="nav">
+      <a href="../index.html">← 回首頁</a>
+      <a href="../curriculum/index.html">課程 Notebooks</a>
+      <a href="../solutions/index.html">練習解答</a>
+    </nav>
     <header>
-      <h1>DSP Intuition — Interactive Labs</h1>
-      <p>Zero-install, browser-based experiments to build intuition for sampling, spectra, and digital filters.</p>
+      <h1>互動式 DSP 實驗室</h1>
+      <p>免安裝、純瀏覽器執行的實驗工具，透過即時調整參數建立取樣、頻譜與濾波器直覺。</p>
     </header>
     <div class="cards">
       <a class="card" href="sampling_aliasing.html">
-        <h2>1. Sampling, Aliasing &amp; Audio</h2>
-        <p>Adjust signal frequency and sampling rate, inspect reconstruction, and hear aliasing fold back in real time.</p>
+        <h2>1. 取樣、混疊與即時音訊</h2>
+        <p>調整訊號頻率與取樣率，觀察波形重建，並透過 Web Audio 親耳聽見混疊現象。</p>
       </a>
       <a class="card" href="windowing_leakage.html">
-        <h2>2. Windowing &amp; Spectral Leakage</h2>
-        <p>Compare Rectangular, Hann, Hamming, and Blackman windows, off-bin leakage, and zero-padding interpolation.</p>
+        <h2>2. 窗函數與頻譜洩漏</h2>
+        <p>比較 Rectangular、Hann、Hamming 與 Blackman 窗函數、非整數 bin 洩漏與補零內插。</p>
       </a>
       <a class="card" href="filter_pole_zero.html">
-        <h2>3. Pole-Zero &amp; Filter Response</h2>
-        <p>Move conjugate poles and zeros around the unit circle to see magnitude response, impulse response, and stability.</p>
+        <h2>3. 數位濾波器極零點與響應</h2>
+        <p>在單位圓上移動共軛極點與零點，即時觀察振幅響應、脈衝響應與系統穩定度。</p>
       </a>
     </div>
   </div>

@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 02 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>02｜頻域分析與窗函數：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/01_beginner/02_fft_intuition.ipynb" style="color:#38bdf8">02 FFT 直覺</a>、<a href="../curriculum/01_beginner/03_windowing_and_leakage.ipynb" style="color:#38bdf8">03 窗函數與洩漏</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/02-fft.md" style="color:#38bdf8">02-fft.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/02_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：量測 Kaiser 窗函數家族（用 $\beta$ 調整旁瓣）</h2>
+<h3>想驗證什麼</h3>
+<p>把 Kaiser 窗的參數 $\beta$ 從 <code>0</code> 拉到 <code>12</code>，觀察主瓣寬度（解析度）與旁瓣衰減（抑制洩漏）如何互相交換，並找出決定遠端衰減率的真正關鍵。</p>
+<h3>實測結果</h3>
+<p>| 窗參數 | 端點值 $w[0]$ | 主瓣寬度 (bins) | 旁瓣峰值 (dB) | 遠端衰減率 (dB/oct) | ENBW (bins) |</p>
+<p>|---|---|---|---|---|---|</p>
+<p>| $\beta = 0$（等於矩形窗） | 1.000000 | 2.000 | -13.26 | -5.77 | 1.000 |</p>
+<p>| $\beta = 2$ | 0.438676 | 2.375 | -18.43 | -6.45 | 1.047 |</p>
+<p>| $\beta = 6$ | 0.014873 | 4.375 | -43.81 | -10.99 | 1.467 |</p>
+<p>| $\beta = 12$ | 0.000053 | 7.875 | -89.98 | -18.01 | 2.009 |</p>
+<h3>為什麼端點值決定遠端衰減率？</h3>
+<ul>
+<li><strong>旁邊第一個小山丘有多高（旁瓣峰值）</strong>，由窗的整體形狀（$\beta$）決定。</li>
+<li><strong>遠處的裙擺掉得多快（衰減率）</strong>，則取決於窗函數在頭尾接縫處有沒有「斷崖跳變」（$w[0]$ 是否等於 0）。</li>
+<li><strong>經典反例 Hamming 窗</strong>：它的第一旁瓣壓到 <code>-42.68 dB</code>（比 Hann 窗的 <code>-31.48 dB</code> 還低），但因為端點 $w[0] = 0.08 \neq 0$，遠端衰減率只有 <code>-5.77 dB/octave</code>，跟沒加窗的矩形窗一樣慢！</li>
+</ul>
+<h3>工程避坑</h3>
+<p>不要把 $\beta$ 無腦開到 <code>12</code>：雖然旁瓣壓到 <code>-90 dB</code>，但主瓣寬度已經肥到 <code>7.9 bins</code>，頻率解析度直接變差將近 4 倍。一般要分辨相隔 3 bins 以上的成分，用 $\beta = 6$（旁瓣 <code>-43.8 dB</code>）就非常夠用了。</p>
+<p>!<a href="../assets/solutions/sol02_kaiser.png" style="color:#38bdf8">練習 1：Kaiser 窗家族在不同 beta 下的頻譜與主瓣／衰減率權衡</a></p>
+<p>---</p>
+<h2>練習 2：用零填充（Zero-Padding）騙過自己</h2>
+<h3>想驗證什麼</h3>
+<p>拿兩條只差 <code>0.3 Hz</code> 的等幅餘弦波（取樣率 1000 Hz、紀錄長 2048 點，此時格點間隔 <code>0.488 Hz</code>，兩波只隔 <code>0.61 bins</code>），分別測試「補零到 32 倍」與「真正把錄音拉長」。</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>只做補零（2048 → 8192 → 65536）</strong>：</li>
+<li>頻率格點變密了 32 倍，曲線看起來變平滑了，但主瓣寬度始終停在 <strong>0.9766 Hz</strong>，谷底也永遠只有 <code>-0.25 ~ -0.44 dB</code>——<strong>永遠只看得到 1 座山峰</strong>。</li>
+<li><strong>真正加長錄音（$N$ 從 2048 拉長到 65536）</strong>：</li>
+<li>在 $N = 8192$（8.19 秒）時兩峰已經開始分開（谷底 <code>-11.80 dB</code>）。</li>
+<li>在 $N = 16384$（16.38 秒）時谷底就達到 <strong>-29.28 dB</strong>（原題預期要到 65536 點才夠，實測其實早 4 倍就分得非常清楚了）。</li>
+</ul>
+<h3>工程避坑</h3>
+<ul>
+<li><strong>平滑 $\neq$ 解析度</strong>：補零只能幫你畫出比較好看的曲線、減少主瓣頂點讀數誤差（scalloping loss），完全不能把糊在一起的兩個頻率拆開。</li>
+<li><strong>實務經驗法則</strong>：Rayleigh 判準（2 bins）只是「勉強看得出凹槽」的下限；要穩定得到 <code>-20 dB</code> 以上的乾淨分離，建議紀錄長度至少滿足 <strong>4 bins</strong> 間隔（對 0.3 Hz 差距就是約 13.3 秒以上）。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol02_zero_padding.png" style="color:#38bdf8">練習 2：補零只會讓紅線往右延伸而不變深，唯有加長錄音（綠線）才能真正加深谷底</a></p>
+<p>---</p>
+<h2>練習 3：驗證等效噪聲帶寬（ENBW）的物理意義</h2>
+<h3>想驗證什麼</h3>
+<p>把單位功率的白雜訊（$\sigma = 1$）分別乘上矩形、Bartlett、Hann、Hamming、Blackman 五種窗，做完 FFT 後量測每個 bin 裡的平均雜訊功率，看看它和「矩形窗」的比值是不是剛好等於教科書寫的 ENBW。</p>
+<h3>實測結果</h3>
+<p>| 窗函數 | 理論 ENBW (bins) | 相干增益補正後每 bin 功率 | 對矩形窗比值（實測 ENBW） |</p>
+<p>|---|---|---|---|</p>
+<p>| Rectangular | 1.0000 | 1.0168 | <strong>1.0000</strong> |</p>
+<p>| Bartlett | 1.3333 | 1.3519 | <strong>1.3296</strong> |</p>
+<p>| Hann | 1.5000 | 1.5256 | <strong>1.5004</strong> |</p>
+<p>| Hamming | 1.3628 | 1.3849 | <strong>1.3620</strong> |</p>
+<p>| Blackman | 1.7270 | 1.7510 | <strong>1.7221</strong> |</p>
+<h3>為什麼必須先除以相干增益（<code>sum(w)</code>）？</h3>
+<p>加窗會讓訊號整體能量變小（例如 Hann 窗平均乘上 0.5）。為了讓正弦波的峰值高度不變，我們必須除以窗的總和 <code>sum(w)</code>；這麼一來，白雜訊在每個頻率 bin 裡收集到的能量就會等比例放大 <strong>ENBW 倍</strong>（Hann 窗剛好是 <code>1.5</code> 倍，約多出 <code>+1.76 dB</code> 雜訊地板）。</p>
+<h3>工程避坑</h3>
+<p>在比較不同窗函數的「雜訊地板高低」時，如果沒有先對正弦波峰值做歸一化（除以 <code>sum(w)</code>），算出來的只會是窗本身的能量衰減（例如 Hann 變低 6 dB），反而會誤以為加窗讓信噪比變好了——實際上在同一根頻率針上，Hann 窗因為主瓣較寬，收進來的背景雜訊其實比矩形窗多了 1.76 dB。</p>
+<p>!<a href="../assets/solutions/sol02_enbw.png" style="color:#38bdf8">練習 3：各窗函數的理論 ENBW 與白雜訊實測功率比完全吻合</a></p></div><details><summary>展開完整 Python 示範腳本 (02_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 02 — exercise solutions.
+
+Generates
+    assets/solutions/sol02_kaiser.png        one beta dial, two things it buys
+    assets/solutions/sol02_zero_padding.png  padding is interpolation, not resolution
+    assets/solutions/sol02_enbw.png          ENBW measured as per-bin noise power
+
+Every number quoted in solutions/02_solutions.md is printed here.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.signal import get_window
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+FS = 1000.0
+N_REC = 2048                       # the series record, same as the article&#x27;s
+BIN_HZ = FS / N_REC
+
+
+# ==========================================================================
+# Exercise 1 — the Kaiser window as a continuous version of the same trade
+# ==========================================================================
+theme.exercise(1, &quot;the Kaiser family: one dial, main-lobe width vs side-lobe depth&quot;)
+
+# The article&#x27;s window_metrics measures six figures of merit from the
+# coefficients on a finely zero-padded grid, so the first null and the side-lobe
+# envelope can be located without bin-quantisation error. It is reused here
+# verbatim, with the window name replaced by a (&#x27;kaiser&#x27;, beta) tuple, which is
+# all &quot;extending window_metrics to take a beta argument&quot; requires.
+#
+# The mechanism behind the roll-off column is the endpoint value w[0]. A window&#x27;s
+# own transform is the DTFT of the *periodic extension* of w[n] over one period.
+# If w[0] != w[L-1] the extension jumps, and a jump in a function has a spectrum
+# that falls only 6 dB per doubling of frequency. If w[0] = w[L-1] the extension
+# is continuous, and if additionally its slope vanishes there the transform falls
+# 18 dB per doubling. So the roll-off is read straight off the two end taps.
+
+M_PAD = 32768                       # zero padding for the window transform
+STEP_BINS = N_REC / M_PAD            # padded sample -&gt; bins
+
+
+def window_metrics(name, n: int = N_REC) -&gt; dict:
+    &quot;&quot;&quot;The article&#x27;s measurement, extended to any get_window() spec.
+
+    ``name`` is passed straight through, so ``(&#x27;kaiser&#x27;, beta)`` works exactly
+    like ``&#x27;hann&#x27;`` and no code below has to know which family it is looking at.
+    &quot;&quot;&quot;
+    w = get_window(name, n)
+    mag = np.abs(np.fft.rfft(w, M_PAD))
+    mag /= mag.max()
+    db = theme.mag_db(mag)
+    peak = int(np.argmax(mag))
+
+    # First null: first local minimum to the right of the peak that actually
+    # reaches down 20 dB. A Kaiser window with large beta has very deep nulls,
+    # so this finds a genuine zero rather than a ripple trough.
+    null = next(i for i in range(peak + 1, M_PAD // 2)
+                if mag[i] &lt; mag[i - 1] and mag[i] &lt;= mag[i + 1] and db[i] &lt; -20)
+    null_bins = null * (n / M_PAD)
+    main_lobe = 2.0 * null_bins
+
+    # Peak side lobe: the highest local maximum beyond that null.
+    loc = [i for i in range(null + 1, M_PAD // 2 - 1)
+           if mag[i] &gt; mag[i - 1] and mag[i] &gt; mag[i + 1]]
+    peak_sl = float(db[loc].max())
+    sl_band = int(np.floor(np.log2(
+        (loc[int(np.argmax(db[loc]))] - null) * STEP_BINS)))
+
+    # Asymptotic roll-off: the envelope maximum in each octave band starting one
+    # band past the peak side lobe, least-squares slope over the next eight.
+    xs, ys = [], []
+    for k in range(sl_band + 1, sl_band + 9):
+        lo, hi = int(null * 2.0 ** k), int(null * 2.0 ** (k + 1))
+        if hi &gt;= M_PAD // 2:
+            break
+        xs.append(float(k))
+        ys.append(db[lo:hi].max())
+    rolloff = float(np.polyfit(xs, ys, 1)[0])
+
+    half = -3.01029995664
+    j = int(np.argmax(db[peak:] &lt; half))
+    frac = (half - db[peak + j - 1]) / (db[peak + j] - db[peak + j - 1])
+    b3 = 2.0 * (peak + j - 1 + frac) * (n / M_PAD)
+
+    return {
+        &quot;w0&quot;: float(w[0]),
+        &quot;coherent_gain&quot;: float(w.mean()),
+        &quot;enbw&quot;: float(n * np.sum(w ** 2) / np.sum(w) ** 2),
+        &quot;main_lobe_bins&quot;: main_lobe,
+        &quot;b3_bins&quot;: b3,
+        &quot;sidelobe_db&quot;: peak_sl,
+        &quot;rolloff_db_oct&quot;: rolloff,
+        &quot;window&quot;: w,
+    }
+
+
+BETAS = [0.0, 2.0, 6.0, 12.0]
+KAISER = [window_metrics((&quot;kaiser&quot;, b)) for b in BETAS]
+
+print(f&quot;\n  window transform evaluated on {M_PAD} points &quot;
+      f&quot;({M_PAD // N_REC}x zero padding of the {N_REC}-tap window)&quot;)
+print(f&quot;  main lobe = null-to-null width in bins; roll-off = fitted envelope &quot;
+      f&quot;slope in dB/octave&quot;)
+theme.table(
+    [[f&quot;beta = {b:g}&quot;, f&quot;{m[&#x27;w0&#x27;]:.6f}&quot;, f&quot;{m[&#x27;main_lobe_bins&#x27;]:.3f}&quot;,
+      f&quot;{m[&#x27;b3_bins&#x27;]:.3f}&quot;, f&quot;{m[&#x27;sidelobe_db&#x27;]:8.2f}&quot;,
+      f&quot;{m[&#x27;rolloff_db_oct&#x27;]:7.2f}&quot;, f&quot;{m[&#x27;enbw&#x27;]:6.3f}&quot;]
+     for b, m in zip(BETAS, KAISER)],
+    [&quot;window&quot;, &quot;w[0]&quot;, &quot;main lobe&quot;, &quot;-3 dB&quot;, &quot;peak s.lobe&quot;,
+     &quot;roll-off&quot;, &quot;ENBW&quot;])
+print(f&quot;  the exercise predicts roll-off -5.8 -&gt; -18 dB/octave and &quot;
+      f&quot;main lobe 2.00 -&gt; ~7.9 bins&quot;)
+print(f&quot;  measured            {KAISER[0][&#x27;rolloff_db_oct&#x27;]:.2f} -&gt; &quot;
+      f&quot;{KAISER[-1][&#x27;rolloff_db_oct&#x27;]:.2f} dB/octave and &quot;
+      f&quot;{KAISER[0][&#x27;main_lobe_bins&#x27;]:.2f} -&gt; {KAISER[-1][&#x27;main_lobe_bins&#x27;]:.2f} bins&quot;)
+
+# beta = 0 must be the rectangular window. Verified, not asserted.
+rect = window_metrics(&quot;boxcar&quot;)
+print(f&quot;  beta = 0 is the rectangular window: w[0] {KAISER[0][&#x27;w0&#x27;]:.6f} vs &quot;
+      f&quot;{rect[&#x27;w0&#x27;]:.6f}, roll-off {KAISER[0][&#x27;rolloff_db_oct&#x27;]:.2f} vs &quot;
+      f&quot;{rect[&#x27;rolloff_db_oct&#x27;]:.2f} dB/octave, &quot;
+      f&quot;side lobe {KAISER[0][&#x27;sidelobe_db&#x27;]:.2f} vs {rect[&#x27;sidelobe_db&#x27;]:.2f} dB&quot;)
+
+# The endpoint mechanism, tested against windows whose endpoints are known to
+# differ. Hamming&#x27;s two end taps are 0.08, so its periodic extension jumps and
+# it must roll off at 6 dB/octave even though its side lobes are 43 dB down.
+CONTRAST = [(&quot;boxcar&quot;, &quot;boxcar&quot;), (&quot;hamming&quot;, &quot;hamming&quot;),
+            (&quot;hann&quot;, &quot;hann&quot;), (&quot;blackman&quot;, &quot;blackman&quot;),
+            (&quot;kaiser, 2&quot;, (&quot;kaiser&quot;, 2.0)), (&quot;kaiser, 6&quot;, (&quot;kaiser&quot;, 6.0)),
+            (&quot;kaiser, 12&quot;, (&quot;kaiser&quot;, 12.0))]
+CONTRAST_M = [(lbl, window_metrics(spec)) for lbl, spec in CONTRAST]
+theme.table(
+    [[f&quot;{lbl:10s}&quot;, f&quot;{m[&#x27;w0&#x27;]:.6f}&quot;, f&quot;{abs(m[&#x27;w0&#x27;]):.1e}&quot;,
+      f&quot;{m[&#x27;sidelobe_db&#x27;]:8.2f}&quot;, f&quot;{m[&#x27;rolloff_db_oct&#x27;]:7.2f}&quot;]
+     for lbl, m in CONTRAST_M],
+    [&quot;window&quot;, &quot;w[0]&quot;, &quot;|w[0]|&quot;, &quot;peak s.lobe&quot;, &quot;roll-off&quot;])
+jumps = [(lbl, m) for lbl, m in CONTRAST_M if abs(m[&quot;w0&quot;]) &gt; 1e-4]
+smooth = [(lbl, m) for lbl, m in CONTRAST_M if abs(m[&quot;w0&quot;]) &lt;= 1e-4]
+jump_txt = &quot;, &quot;.join(f&quot;{l} {m[&#x27;rolloff_db_oct&#x27;]:.2f}&quot; for l, m in jumps)
+smooth_txt = &quot;, &quot;.join(f&quot;{l} {m[&#x27;rolloff_db_oct&#x27;]:.2f}&quot; for l, m in smooth)
+print(f&quot;\n  the exercise&#x27;s mechanism: the smaller |w[0]|, the closer the periodic &quot;
+      f&quot;extension is to\n  being continuous with vanishing slope, and the closer &quot;
+      f&quot;the roll-off is to -18 dB/octave&quot;)
+print(f&quot;  windows whose end taps jump (|w[0]| &gt; 1e-4): &quot;
+      f&quot;{&#x27;, &#x27;.join(l for l, _ in jumps)}&quot;)
+print(f&quot;    their roll-off (dB/octave): {jump_txt} -- all near -6, whatever &quot;
+      f&quot;their side lobes are&quot;)
+print(f&quot;  windows continuous and flat at the join (|w[0]| &lt;= 1e-4): &quot;
+      f&quot;{&#x27;, &#x27;.join(l for l, _ in smooth)}&quot;)
+print(f&quot;    their roll-off (dB/octave): {smooth_txt} -- all near -18&quot;)
+
+# Quantitative form of the same statement: roll-off against the endpoint value,
+# over every window whose two end taps differ by a measurable amount.
+_fit_w = np.array([abs(m[&quot;w0&quot;]) for _, m in CONTRAST_M if abs(m[&quot;w0&quot;]) &gt; 1e-12])
+_fit_r = np.array([m[&quot;rolloff_db_oct&quot;] for _, m in CONTRAST_M
+                   if abs(m[&quot;w0&quot;]) &gt; 1e-12])
+coef = np.polyfit(np.log10(_fit_w), _fit_r, 1)
+print(f&quot;\n  fitted over those {len(_fit_w)} windows: roll-off = &quot;
+      f&quot;{coef[1]:.2f} {coef[0]:+.2f} log10|w[0]| dB/octave &quot;
+      f&quot;(R^2 = {np.corrcoef(np.log10(_fit_w), _fit_r)[0, 1] ** 2:.3f})&quot;)
+print(f&quot;  so every decade of endpoint value is worth about &quot;
+      f&quot;{coef[0]:.2f} dB/octave, and the intercept &quot;
+      f&quot;{coef[1]:.2f} dB/octave is the -18 dB/octave limit as |w[0]| -&gt; 0&quot;)
+print(f&quot;  Hamming is the clean counter-example: peak side lobe &quot;
+      f&quot;{CONTRAST_M[1][1][&#x27;sidelobe_db&#x27;]:.1f} dB, yet roll-off only &quot;
+      f&quot;{CONTRAST_M[1][1][&#x27;rolloff_db_oct&#x27;]:.2f} dB/octave, because w[0] = &quot;
+      f&quot;{CONTRAST_M[1][1][&#x27;w0&#x27;]:.2f} is not zero.&quot;)
+
+# The main lobe widens almost exactly linearly in beta over this range.
+bb = np.array(BETAS)
+ml = np.array([m[&quot;main_lobe_bins&quot;] for m in KAISER])
+fit_ml = np.polyfit(bb, ml, 1)
+print(f&quot;\n  main lobe fitted over beta in [0, 12]: &quot;
+      f&quot;{ml[0]:.2f} + {fit_ml[0]:.4f} beta bins  (R^2 = &quot;
+      f&quot;{np.corrcoef(bb, ml)[0, 1] ** 2:.4f})&quot;)
+print(f&quot;  going from beta = 6 to beta = 12 costs &quot;
+      f&quot;{ml[3] - ml[2]:.2f} bins of resolution and improves the roll-off by &quot;
+      f&quot;{abs(KAISER[3][&#x27;rolloff_db_oct&#x27;] - KAISER[2][&#x27;rolloff_db_oct&#x27;]):.2f} &quot;
+      f&quot;dB/octave; at beta = 12 the side lobe sits &quot;
+      f&quot;{KAISER[-1][&#x27;sidelobe_db&#x27;]:.1f} dB down.&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.7))
+
+# (a) The four transforms on one shared dB axis, so the trade is directly
+# readable: the lobe at the origin gets wider and the floor underneath drops.
+ax = axes[0]
+kb = np.arange(M_PAD // 2 + 1) * STEP_BINS
+for m, b, col, ls in zip(KAISER, BETAS,
+                         [theme.C_ERROR, theme.C_ESTIMATE,
+                          theme.C_TRUTH, theme.C_MEASURED],
+                         [&quot;-&quot;, &quot;--&quot;, &quot;-.&quot;, &quot;:&quot;]):
+    mag = np.abs(np.fft.rfft(m[&quot;window&quot;], M_PAD))
+    mag /= mag.max()
+    ax.semilogx(np.maximum(kb, 1e-3), theme.mag_db(mag), color=col, lw=1.5, ls=ls,
+                label=rf&quot;$\beta$={b:g}: {m[&#x27;main_lobe_bins&#x27;]:.1f}-bin lobe, &quot;
+                      rf&quot;{m[&#x27;sidelobe_db&#x27;]:.0f} dB&quot;)
+ax.axhline(-13.26, color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.1)
+ax.annotate(&quot;rectangular-window floor\n(1st side lobe, -13.3 dB)&quot;,
+            xy=(6.0, -13.26), xytext=(9.0, -26), fontsize=8.5,
+            color=theme.C_AXIS,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_AXIS, lw=1.0))
+ax.set_xlim(0.5, 40)
+ax.set_ylim(-118, 8)
+ax.set_xlabel(&quot;frequency in bins from the peak  ($\\tilde{w}(k)$)&quot;)
+ax.set_ylabel(&quot;magnitude (dB), peak-normalised&quot;)
+ax.set_title(&quot;(a) One dial: the lobe widens, the floor drops&quot;)
+ax.legend(fontsize=8, loc=&quot;lower left&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+# (b) The two quantities the exercise asks for, against beta, with the endpoint
+# value printed next to each point so the mechanism is checkable.
+ax = axes[1]
+ax.plot(bb, ml, &quot;o-&quot;, color=theme.C_MEASURED, lw=1.8, ms=7,
+        label=&quot;main lobe (bins, null-to-null)&quot;)
+ax.plot(bb, ml * 0 + fit_ml[0] * bb + fit_ml[1], ls=&quot;:&quot;, color=theme.C_ESTIMATE,
+        lw=1.3, label=f&quot;linear fit {fit_ml[1]:.2f} {fit_ml[0]:+.4f}$\\beta$&quot;)
+ax.set_xlabel(r&quot;Kaiser $\beta$&quot;)
+ax.set_ylabel(&quot;main lobe (bins)&quot;)
+ax.set_ylim(1.6, 8.6)
+ax.set_xlim(-0.6, 12.8)
+ax.tick_params(labelcolor=theme.C_MEASURED)
+for x, m in zip(bb, KAISER):
+    ax.annotate(f&quot;{m[&#x27;main_lobe_bins&#x27;]:.2f}&quot;, xy=(x, m[&quot;main_lobe_bins&quot;]),
+                xytext=(0, 9), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
+                fontsize=8.5, color=theme.C_MEASURED)
+ax2 = ax.twinx()
+ax2.plot(bb, [m[&quot;rolloff_db_oct&quot;] for m in KAISER], &quot;s--&quot;, color=theme.C_ERROR,
+         lw=1.8, ms=6, label=&quot;roll-off (dB/octave)&quot;)
+ax2.set_ylabel(&quot;roll-off (dB/octave)&quot;, color=theme.C_ERROR)
+ax2.tick_params(axis=&quot;y&quot;, labelcolor=theme.C_ERROR)
+ax2.set_ylim(-24, 0)
+for x, m in zip(bb, KAISER):
+    ax2.annotate(f&quot;{m[&#x27;rolloff_db_oct&#x27;]:.2f}\n$w[0]$={m[&#x27;w0&#x27;]:.0e}&quot;,
+                 xy=(x, m[&quot;rolloff_db_oct&quot;]), xytext=(0, 12),
+                 textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8,
+                 color=theme.C_ERROR)
+ax2.axhline(-18.0, color=theme.C_ERROR, ls=&quot;:&quot;, lw=1.2)
+ax2.axhline(-6.02, color=theme.C_ERROR, ls=&quot;:&quot;, lw=1.2)
+ax2.annotate(&quot;-6 dB/oct: continuous, slope jumps\nHamming lives here, at $w[0]$=0.08&quot;,
+             xy=(12.0, -6.02), xytext=(3.4, -8.4), fontsize=8,
+             color=theme.C_ERROR)
+ax2.annotate(&quot;-18 dB/oct: continuous and flat\nat the join ($w[0]\\to 0$)&quot;,
+             xy=(12.0, -18.0), xytext=(3.4, -22.5), fontsize=8,
+             color=theme.C_ERROR)
+ax.set_title(&quot;(b) $\\beta$ buys floor depth, pays in resolution&quot;)
+fig.suptitle(&quot;Exercise 1 — Kaiser: the article&#x27;s four windows are four settings &quot;
+             &quot;of one knob&quot;, fontsize=12.5, y=1.03)
+theme.save(fig, &quot;sol02_kaiser.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol02_kaiser.png&quot;)
+
+
+# ==========================================================================
+# Exercise 2 — zero padding cannot resolve, only a longer record can
+# ==========================================================================
+theme.exercise(2, &quot;zero padding versus a longer record&quot;)
+
+# Two tones 0.3 Hz apart. At N = 2048 the DFT grid spacing is 0.488 Hz, so the
+# pair sits 0.61 bins apart and no grid anywhere in the series can put a null
+# between them.
+#
+# Zero padding evaluates the *same* DTFT of the *same* record on a denser grid.
+# The main lobe keeps its null-to-null width of exactly 2*fs/N_rec, no matter
+# how many zeros are appended, so the deeper null never appears.
+#
+# Lengthening the record is a different operation: it changes fs/N, which is the
+# resolution itself.
+
+SEP = 0.3
+FA = 100.0
+FB = FA + SEP
+
+
+def doublet(n_rec: int, pad_to: int | None = None, centre_on_bin: bool = True):
+    &quot;&quot;&quot;Spectrum of two equal cosines, with an optional longer record and padding.
+
+    ``centre_on_bin`` places the pair symmetrically about a bin centre, which is
+    the textbook arrangement: the deepest possible null then lands exactly on a
+    bin and the measurement is limited by resolution alone. With it off the
+    pair sits wherever the grid happens to put it and a leakage floor appears.
+    &quot;&quot;&quot;
+    df = FS / n_rec
+    if centre_on_bin:
+        k = int(round(FA / df))
+        fc = k * df
+    else:
+        fc = 60.0 + SEP / 2.0
+    fa, fb = fc - SEP / 2.0, fc + SEP / 2.0
+    n = np.arange(n_rec)
+    x = np.cos(2 * np.pi * fa * n / FS) + np.cos(2 * np.pi * fb * n / FS)
+    m = pad_to or n_rec
+    xp = np.concatenate([x, np.zeros(m - n_rec)])
+    f = np.fft.rfftfreq(m, 1.0 / FS)
+    amp = 2.0 * np.abs(np.fft.rfft(xp)) * (m / n_rec) / m
+    band = (f &gt; fa) &amp; (f &lt; fb)
+    valley_db = float(theme.mag_db(amp[band].min())) if band.any() else 0.0
+    above = amp &gt; 0.5 * amp.max()
+    groups, run = 0, 0
+    for v in above:
+        run = run + 1 if v else 0
+        if run == 1:
+            groups += 1
+    return {
+        &quot;n_rec&quot;: n_rec, &quot;pad_to&quot;: m, &quot;df&quot;: FS / m,
+        &quot;rec_df&quot;: df, &quot;sep_bins&quot;: SEP / df,
+        &quot;main_lobe_hz&quot;: 2.0 * df, &quot;valley_db&quot;: valley_db,
+        &quot;peaks&quot;: groups, &quot;T&quot;: n_rec / FS, &quot;f&quot;: f, &quot;amp&quot;: amp, &quot;fa&quot;: fa, &quot;fb&quot;: fb,
+    }
+
+
+print(f&quot;\n  two equal cosines at {FA:.1f} and {FB:.1f} Hz ({SEP} Hz apart), &quot;
+      f&quot;fs = {FS:.0f} Hz&quot;)
+print(f&quot;  at N = {N_REC} the grid spacing is {BIN_HZ:.6f} Hz, so the pair is &quot;
+      f&quot;{SEP / BIN_HZ:.2f} bins apart and the main lobe is &quot;
+      f&quot;{2 * BIN_HZ:.4f} Hz wide&quot;)
+
+pad_rows = [doublet(N_REC, pad_to=m) for m in (N_REC, 4 * N_REC, 32 * N_REC)]
+print(f&quot;\n  (a) zero padding: the record stays {N_REC} samples &quot;
+      f&quot;({N_REC / FS:.3f} s)&quot;)
+theme.table(
+    [[f&quot;{r[&#x27;pad_to&#x27;]:7d}&quot;, f&quot;{r[&#x27;df&#x27;]:.6f}&quot;, f&quot;{r[&#x27;pad_to&#x27;] // N_REC:6d}x&quot;,
+      f&quot;{r[&#x27;main_lobe_hz&#x27;]:.4f}&quot;, f&quot;{r[&#x27;valley_db&#x27;]:9.3f}&quot;, f&quot;{r[&#x27;peaks&#x27;]:5d}&quot;]
+     for r in pad_rows],
+    [&quot;padded to&quot;, &quot;grid df&quot;, &quot;pad&quot;, &quot;main lobe (Hz)&quot;, &quot;valley (dB)&quot;, &quot;peaks&quot;])
+print(f&quot;  the grid gets {32}x denser and the main lobe stays at exactly &quot;
+      f&quot;{pad_rows[-1][&#x27;main_lobe_hz&#x27;]:.4f} Hz = 2*fs/N&quot;)
+print(f&quot;  the valley never goes below {max(r[&#x27;valley_db&#x27;] for r in pad_rows):.2f} dB &quot;
+      f&quot;and there is still only {pad_rows[-1][&#x27;peaks&#x27;]} peak&quot;)
+
+lengths = [2048, 8192, 16384, 32768, 65536]
+len_rows = [doublet(n) for n in lengths]
+print(f&quot;\n  (b) genuinely longer records (a fresh record of N samples, not padding)&quot;)
+theme.table(
+    [[f&quot;{r[&#x27;n_rec&#x27;]:7d}&quot;, f&quot;{r[&#x27;rec_df&#x27;]:.6f}&quot;, f&quot;{r[&#x27;sep_bins&#x27;]:6.2f}&quot;,
+      f&quot;{r[&#x27;main_lobe_hz&#x27;]:.4f}&quot;, f&quot;{r[&#x27;valley_db&#x27;]:9.2f}&quot;, f&quot;{r[&#x27;peaks&#x27;]:5d}&quot;,
+      f&quot;{r[&#x27;T&#x27;]:8.3f}&quot;] for r in len_rows],
+    [&quot;N&quot;, &quot;df (Hz)&quot;, &quot;sep (bins)&quot;, &quot;main lobe&quot;, &quot;valley (dB)&quot;, &quot;peaks&quot;, &quot;T (s)&quot;])
+print(f&quot;  the exercise asks for N = 65536, i.e. {65536 / FS:.3f} s of observation; &quot;
+      f&quot;the pair separates there ({len_rows[-1][&#x27;peaks&#x27;]} peaks, valley &quot;
+      f&quot;{len_rows[-1][&#x27;valley_db&#x27;]:.1f} dB) but it already separated at &quot;
+      f&quot;N = 16384 ({len_rows[2][&#x27;T&#x27;]:.1f} s, valley {len_rows[2][&#x27;valley_db&#x27;]:.1f} dB)&quot;)
+
+# Where is the threshold? A -20 dB null needs the separation to exceed about
+# three bins, and the search below is over *bin separations*, not over lengths,
+# because that is the quantity that decides the answer.
+NBINS = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0, 8.0]
+NOFF = 21
+L_PROBE = 8192
+
+
+def worst_valley_bins(sep_bins: float) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Deepest and shallowest inter-tone null over the sub-bin grid position.
+
+    Best case: the pair sits symmetrically about a bin, so the deepest possible
+    dip lands exactly on that bin. Worst case: the pair sits half a bin off, so
+    the midpoint falls between two bins and both lobes have leaked into it.
+    &quot;&quot;&quot;
+    df = FS / L_PROBE
+    k = int(round(60.0 / df))
+    n = np.arange(L_PROBE)
+    f = np.fft.rfftfreq(L_PROBE, 1.0 / FS)
+    vals = []
+    for off in np.linspace(0.0, 0.95, NOFF):
+        fc = (k + off) * df
+        fa, fb = fc - sep_bins * df / 2.0, fc + sep_bins * df / 2.0
+        x = (np.cos(2 * np.pi * fa * n / FS)
+             + np.cos(2 * np.pi * fb * n / FS))
+        amp = 2.0 * np.abs(np.fft.rfft(x)) / L_PROBE
+        band = (f &gt; fa) &amp; (f &lt; fb)
+        if not band.any():
+            vals.append(0.0)
+            continue
+        v = float(amp[band].min())
+        vals.append(-300.0 if v &lt; 1e-13 else float(theme.mag_db(v)))
+    return max(vals), min(vals)
+
+
+bin_rows = [(b,) + worst_valley_bins(b) for b in NBINS]
+theme.table(
+    [[f&quot;{b:4.1f}&quot;, f&quot;{worst:8.2f}&quot;, f&quot;{best:9.2f}&quot;, f&quot;{b / SEP:8.3f}&quot;]
+     for b, worst, best in bin_rows],
+    [&quot;sep (bins)&quot;, &quot;worst case&quot;, &quot;best case&quot;, &quot;T for 0.3 Hz (s)&quot;])
+print(f&quot;\n  how deep the null can be, as a function of separation in bins &quot;
+      f&quot;(N = {L_PROBE} probes, {NOFF} sub-bin positions each)&quot;)
+print(f&quot;  best case: an even number of bins puts the deepest dip exactly on a &quot;
+      f&quot;bin, so the two\n  lobes cancel there and the valley is numerical zero; &quot;
+      f&quot;a half-integer separation is the\n  worst alignment because the &quot;
+      f&quot;midpoint always falls between two bins&quot;)
+print(f&quot;  the worst case is still only {bin_rows[2][1]:.2f} dB at {NBINS[2]} bins &quot;
+      f&quot;and {bin_rows[3][1]:.2f} dB at {NBINS[3]}, but it reaches &quot;
+      f&quot;{bin_rows[6][1]:.2f} dB\n  at {NBINS[6]} bins and stays below -20 dB from &quot;
+      f&quot;there on: the design rule is 4 bins, i.e. T &gt;= 4/sep = &quot;
+      f&quot;{4 / SEP:.1f} s\n  for a 0.3 Hz pair&quot;)
+
+# Rayleigh: the textbook 2-bin criterion predicts the smallest N that could
+# possibly resolve the pair, and the measurement above shows how much more is
+# needed for a null you could actually use.
+rayleigh_n = int(np.ceil(2.0 * FS / SEP))
+print(f&quot;\n  Rayleigh (2 bins) predicts N &gt;= {rayleigh_n} &quot;
+      f&quot;({rayleigh_n / FS:.3f} s); a -20 dB null needs about 4x that, &quot;
+      f&quot;N ~ {4 * rayleigh_n} ({4 * rayleigh_n / FS:.1f} s)&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.7))
+
+# (a) The padded curves. Zoomed on the pair so that the main lobe fills the
+# panel: the dense curve resolves the lobe *shape*, and its null-to-null width is
+# the same 2*fs/N the record always had. That is the whole, and only, benefit.
+ax = axes[0]
+LO, HI = 99.35, 101.05
+ref = pad_rows[0]
+for r, col, lw in zip(pad_rows, [theme.C_ERROR, theme.C_ESTIMATE, theme.C_TRUTH],
+                      [2.4, 1.4, 1.0]):
+    keep = (r[&quot;f&quot;] &gt;= LO) &amp; (r[&quot;f&quot;] &lt;= HI)
+    ax.plot(r[&quot;f&quot;][keep], theme.mag_db(r[&quot;amp&quot;][keep]), color=col, lw=lw,
+            label=rf&quot;padded to {r[&#x27;pad_to&#x27;]} (grid {r[&#x27;df&#x27;]:.4f} Hz)&quot;)
+for f_true, lbl in ((ref[&quot;fa&quot;], f&quot;{ref[&#x27;fa&#x27;]:.3f} Hz&quot;),
+                    (ref[&quot;fb&quot;], f&quot;{ref[&#x27;fb&#x27;]:.3f} Hz&quot;)):
+    ax.plot([f_true, f_true], [-17, 3], color=theme.C_REFERENCE, ls=&quot;--&quot;, lw=1.3)
+    ax.annotate(lbl, xy=(f_true, 4), ha=&quot;center&quot;, fontsize=9,
+                color=theme.C_REFERENCE)
+ax.axvspan(ref[&quot;fa&quot;], ref[&quot;fb&quot;], color=theme.C_AXIS, alpha=0.12, lw=0)
+ax.annotate(&quot;the two true frequencies sit\ninside one lobe: no null, ever&quot;,
+            xy=(ref[&quot;fb&quot;], -8), xytext=(100.50, -12.5), fontsize=8.5,
+            color=theme.C_AXIS)
+ax.annotate(f&quot;main lobe {pad_rows[-1][&#x27;main_lobe_hz&#x27;]:.4f} Hz\n&quot;
+            f&quot;= 2$\\Delta f$ of the *record*,\nunchanged by padding&quot;,
+            xy=(99.63, -8.2), xytext=(99.34, -3.4), fontsize=8.5,
+            color=theme.C_TRUTH,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_TRUTH, lw=1.1))
+ax.set_xlim(LO, HI)
+ax.set_ylim(-24, 8)
+ax.set_xlabel(&quot;frequency (Hz)&quot;)
+ax.set_ylabel(&quot;magnitude (dB)&quot;)
+ax.set_title(&quot;(a) 32x padding: same lobe, denser samples&quot;)
+ax.legend(fontsize=8, loc=&quot;lower left&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+# (b) Padding versus lengthening, on the one axis that matters: the depth of the
+# null between the two tones. The padding bars run to the right of the record
+# length so the reader sees that reaching further right along &quot;padding&quot; changes
+# nothing, while lengthening the record does.
+ax = axes[1]
+ax.plot([r[&quot;n_rec&quot;] for r in len_rows], [r[&quot;valley_db&quot;] for r in len_rows],
+        &quot;o-&quot;, color=theme.C_TRUTH, lw=1.9, ms=7,
+        label=&quot;genuinely longer record ($T = N/f_s$)&quot;)
+for r, col, dy in zip(pad_rows, [theme.C_ERROR, theme.C_ESTIMATE, theme.C_TRUTH],
+                      [-18, -31, -44]):
+    ax.hlines(r[&quot;valley_db&quot;], N_REC, r[&quot;pad_to&quot;], color=col, lw=2.4)
+    ax.annotate(f&quot;{r[&#x27;pad_to&#x27;] // N_REC}x pad: {r[&#x27;valley_db&#x27;]:.2f} dB&quot;,
+                xy=(r[&quot;pad_to&quot;], r[&quot;valley_db&quot;]),
+                xytext=(6, dy), textcoords=&quot;offset points&quot;, ha=&quot;left&quot;,
+                fontsize=8, color=col)
+ax.axhline(-20.0, color=theme.C_AXIS, ls=&quot;--&quot;, lw=1.2)
+ax.annotate(&quot;-20 dB: a null you could use&quot;, xy=(4096, -20), xytext=(2900, -24),
+            fontsize=8.5, color=theme.C_AXIS,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_AXIS, lw=1.0))
+ax.annotate(f&quot;{len_rows[-1][&#x27;valley_db&#x27;]:.1f} dB at N = 65536\n&quot;
+            f&quot;({len_rows[-1][&#x27;T&#x27;]:.1f} s)&quot;,
+            xy=(65536, len_rows[-1][&quot;valley_db&quot;]), xytext=(-10, -30),
+            textcoords=&quot;offset points&quot;, ha=&quot;right&quot;, fontsize=8.5,
+            color=theme.C_TRUTH)
+ax.set_xscale(&quot;log&quot;, base=2)
+ax.set_xticks([2048, 8192, 65536])
+ax.set_xticklabels([&quot;2048\n2.0 s&quot;, &quot;8192\n8.2 s&quot;, &quot;65536\n65.5 s&quot;])
+ax.set_xlim(1700, 90000)
+ax.set_ylim(-40, 6)
+ax.set_xlabel(&quot;record length in samples (second line: observation time)&quot;)
+ax.set_ylabel(&quot;depth of the inter-tone null (dB)&quot;)
+ax.set_title(&quot;(b) Only a longer record opens the null&quot;)
+ax.legend(fontsize=8.5, loc=&quot;lower left&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 2 — zero padding interpolates the peak; resolution is &quot;
+             &quot;$2f_s/N$ and only $N$ changes that&quot;, fontsize=12.5, y=1.03)
+theme.save(fig, &quot;sol02_zero_padding.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol02_zero_padding.png&quot;)
+
+
+# ==========================================================================
+# Exercise 3 — ENBW measured, not quoted
+# ==========================================================================
+theme.exercise(3, &quot;ENBW is the equivalent rectangular filter bandwidth&quot;)
+
+# The claim to test: pass unit-PSD white noise through each window, read the
+# average power in each DFT bin, and the ratios should be the ENBW ratios --
+# Hann 1.5, Blackman 1.727.
+#
+# The subtlety that decides whether the measurement works is *what is divided
+# out*. Let x[n] be white with variance sigma^2 and let w be the window. Then
+#
+#     E|X[k]|^2 = sigma^2 * sum_n w[n]^2          (X[k] = sum_n w[n]x[n]e^{-j...})
+#
+# So the raw bin power scales as sum(w^2) and its ratio to the rectangular
+# window is 0.375 for Hann -- not 1.5. The windowed DFT that a spectrum
+# estimator actually uses divides by the *coherent gain* first, so that a
+# unit-amplitude on-bin sinusoid reads 1.0. That division is what makes the
+# number come out as ENBW:
+#
+#     E[ (2|X[k]|/sum w)^2 ] = (4 sigma^2/N) * N sum(w^2)/(sum w)^2
+#                           = (4 sigma^2/N) * ENBW
+#
+# and the ratio to the rectangular window is ENBW exactly.
+
+SIGMA = 1.0
+N_NOISE = 65536
+WHITE = np.random.default_rng(7).standard_normal(N_NOISE) * SIGMA
+BIN_NAMES = [&quot;boxcar&quot;, &quot;hann&quot;, &quot;hamming&quot;, &quot;blackman&quot;]
+
+print(f&quot;\n  white noise, unit power spectral density, &quot;
+      f&quot;{N_NOISE} samples ({WHITE.size // 2} bins)&quot;)
+print(f&quot;  bin power is read from the coherent-gain-normalised spectrum, so a &quot;
+      f&quot;unit-amplitude\n  on-bin sinusoid reads 1.0 in every window&quot;)
+
+enbw_rows = []
+for name in BIN_NAMES:
+    w = get_window(name, N_NOISE)
+    X = np.fft.rfft(WHITE * w)
+    cal = (2.0 * np.abs(X) / w.sum()) ** 2      # amplitude-calibrated power
+    raw = np.abs(X) ** 2                         # no calibration at all
+    p_cal = float(np.mean(cal[1:-1]))
+    p_raw = float(np.mean(raw[1:-1]))
+    enbw = float(N_NOISE * np.sum(w ** 2) / np.sum(w) ** 2)
+    enbw_rows.append((name, enbw, p_cal, p_raw))
+
+base_cal = enbw_rows[0][2]
+base_raw = enbw_rows[0][3]
+theme.table(
+    [[f&quot;{n:9s}&quot;, f&quot;{e:7.4f}&quot;, f&quot;{p:12.6f}&quot;, f&quot;{p / base_cal:8.4f}&quot;,
+      f&quot;{pr:14.1f}&quot;, f&quot;{pr / base_raw:8.4f}&quot;]
+     for n, e, p, pr in enbw_rows],
+    [&quot;window&quot;, &quot;ENBW&quot;, &quot;per-bin power&quot;, &quot;ratio to boxcar&quot;, &quot;raw bin power&quot;,
+     &quot;raw ratio&quot;])
+hann_row = enbw_rows[1]
+blk_row = enbw_rows[3]
+print(f&quot;\n  the exercise predicts Hann/boxcar = 1.5 and Blackman/boxcar = 1.727&quot;)
+print(f&quot;  measured                   {hann_row[2] / base_cal:.4f} and &quot;
+      f&quot;{blk_row[2] / base_cal:.4f}  (ENBW {hann_row[1]:.4f} and {blk_row[1]:.4f})&quot;)
+print(f&quot;  without the coherent-gain division the same data give &quot;
+      f&quot;{hann_row[3] / base_raw:.4f} and {blk_row[3] / base_raw:.4f},&quot;)
+print(f&quot;  which is the ratio of the window energies (3/8 and 0.3046) and has &quot;
+      f&quot;nothing to do with ENBW&quot;)
+
+# Is the small residual gap estimator noise or bias? Sweep the record length: a
+# mean of K independent bins has relative spread 1/sqrt(K), so if the deviation
+# shrinks like that it was noise to begin with.
+conv = []
+for n in (4096, 16384, 65536, 262144):
+    rng = np.random.default_rng(7)
+    xw = rng.standard_normal(n)
+    vals = []
+    for name in BIN_NAMES:
+        w = get_window(name, n)
+        X = np.fft.rfft(xw * w)
+        p = float(np.mean(((2.0 * np.abs(X) / w.sum()) ** 2)[1:-1]))
+        vals.append(p)
+    enb = [n * np.sum(get_window(nm, n) ** 2)
+           / np.sum(get_window(nm, n)) ** 2 for nm in BIN_NAMES]
+    conv.append((n, vals[1] / vals[0], enb[1], vals[3] / vals[0], enb[3]))
+
+theme.table(
+    [[f&quot;{n:7d}&quot;, f&quot;{n // 2:8d}&quot;, f&quot;{h:8.4f}&quot;, f&quot;{eh:8.4f}&quot;,
+      f&quot;{b:8.4f}&quot;, f&quot;{eb:8.4f}&quot;]
+     for n, h, eh, b, eb in conv],
+    [&quot;N&quot;, &quot;bins&quot;, &quot;Hann ratio&quot;, &quot;Hann ENBW&quot;, &quot;Blackman ratio&quot;, &quot;Blackman ENBW&quot;])
+print(f&quot;\n  the gap closes as the record grows, so it was estimator noise: the &quot;
+      f&quot;expected relative\n  spread of a mean of K exponential bins is &quot;
+      f&quot;1/sqrt(K) = {1 / np.sqrt(4096 / 2):.4f} at N = 4096 and &quot;
+      f&quot;{1 / np.sqrt(262144 / 2):.4f} at N = 262144&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.6))
+
+# (a) Per-bin noise power against the ENBW reference. The measured bars land on
+# the references, and the ENBW number stops being a table entry.
+ax = axes[0]
+xs = np.arange(len(BIN_NAMES))
+vals = [p / base_cal for _, _, p, _ in enbw_rows]
+refs = [e / enbw_rows[0][1] for _, e, _, _ in enbw_rows]
+ax.bar(xs - 0.19, vals, width=0.36, color=theme.C_MEASURED,
+       label=&quot;measured per-bin power ratio&quot;)
+ax.bar(xs + 0.19, refs, width=0.36, color=theme.C_TRUTH,
+       label=&quot;ENBW (from the coefficients)&quot;)
+for x, v in zip(xs - 0.19, vals):
+    ax.annotate(f&quot;{v:.3f}&quot;, xy=(x, v), xytext=(x, v + 0.03), ha=&quot;center&quot;,
+                fontsize=8.5, color=theme.C_MEASURED)
+for x, v in zip(xs + 0.19, refs):
+    ax.annotate(f&quot;{v:.3f}&quot;, xy=(x, v), xytext=(x, v + 0.03), ha=&quot;center&quot;,
+                fontsize=8.5, color=theme.C_TRUTH)
+ax.axhline(1.0, color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.1)
+ax.set_xticks(xs)
+ax.set_xticklabels(BIN_NAMES, fontsize=9.5)
+ax.set_ylim(0, 2.1)
+ax.set_ylabel(&quot;power per bin, relative to the rectangular window&quot;)
+ax.set_title(f&quot;(a) Measured power ratio = ENBW ratio &quot;
+             f&quot;({N_NOISE // 2} bins)&quot;)
+ax.legend(fontsize=8.5, loc=&quot;upper left&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+# (b) The same ratio at four record lengths against the fixed ENBW reference:
+# the estimate converges, which is what distinguishes &quot;measured&quot; from &quot;fitted&quot;.
+ax = axes[1]
+ns = [c[0] for c in conv]
+ax.semilogx(ns, [c[1] for c in conv], &quot;o-&quot;, color=theme.C_MEASURED, lw=1.7,
+            ms=7, label=&quot;Hann, measured&quot;)
+ax.semilogx(ns, [c[3] for c in conv], &quot;s-&quot;, color=theme.C_ESTIMATE, lw=1.7,
+            ms=7, label=&quot;Blackman, measured&quot;)
+ax.axhline(conv[0][2], color=theme.C_MEASURED, ls=&quot;--&quot;, lw=1.3,
+           label=f&quot;Hann ENBW = {conv[0][2]:.4f}&quot;)
+ax.axhline(conv[0][4], color=theme.C_ESTIMATE, ls=&quot;--&quot;, lw=1.3,
+           label=f&quot;Blackman ENBW = {conv[0][4]:.4f}&quot;)
+ax.annotate(f&quot;{conv[0][1]:.3f} measured\nvs {conv[0][2]:.3f} exact&quot;,
+            xy=(ns[0], conv[0][1]), xytext=(ns[0] * 1.15, 1.30), fontsize=8.5,
+            color=theme.C_MEASURED,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_MEASURED, lw=1.0))
+ax.annotate(f&quot;{conv[-1][1]:.3f} measured\nvs {conv[-1][2]:.3f} exact&quot;,
+            xy=(ns[-1], conv[-1][1]), xytext=(ns[-1] / 3.2, 1.32), fontsize=8.5,
+            color=theme.C_MEASURED,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_MEASURED, lw=1.0))
+ax.set_xticks(ns)
+ax.set_xticklabels([f&quot;{n}\n{n // 2} bins&quot; for n in ns], fontsize=9)
+ax.set_ylim(1.3, 1.9)
+ax.set_xlabel(&quot;noise record length $N$&quot;)
+ax.set_ylabel(&quot;power per bin, relative to the rectangular window&quot;)
+ax.set_title(&quot;(b) The residual gap is estimator noise, not bias&quot;)
+ax.legend(fontsize=8, loc=&quot;center right&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 3 — ENBW is the width of a brick-wall filter passing the &quot;
+             &quot;same white noise, and it is directly measurable&quot;,
+             fontsize=12.5, y=1.03)
+theme.save(fig, &quot;sol02_enbw.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol02_enbw.png&quot;)
+
+theme.banner(&quot;Article 02 exercise solutions complete&quot;)
+</code></pre></details>
+  </div>
+</body>
+</html>

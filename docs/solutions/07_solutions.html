@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 07 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>07｜Z 轉換與數位系統分析：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/10_z_transform_and_stability.ipynb" style="color:#38bdf8">10 Z 轉換與穩定性</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/07-z-transform.md" style="color:#38bdf8">07-z-transform.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/07_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：從類比原型推導 Chebyshev I 濾波器係數</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題聲稱 Chebyshev 分母係數比同階 Butterworth「大得多」；實測最大係數只大 <strong>4.9%</strong>，而且若直接用相同的 <code>20 Hz</code> 標籤比較，Chebyshev 在 100 Hz 的阻帶反而差 <code>1.40 dB</code>。真正的優勢要在<strong>對齊相同的 −3 dB 點</strong>時才看得出來。</p>
+<h3>想驗證什麼</h3>
+<p>自己手推 4 階 Chebyshev I（通帶紋波 $r_p = 0.1\text{ dB}$、截止 20 Hz）的極點、預畸變與雙線性轉換係數，跟 <code>scipy.signal.cheby1(4, 0.1, 20, fs=1000)</code> 比對，並釐清它和 Butterworth 的真實差異。</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>手算與 SciPy 完全吻合</strong>：數位極點最大誤差僅 <code>6.9e-14</code>，分母係數誤差 <code>8.9e-16</code>。</li>
+<li><strong>極點幾何差異</strong>：Butterworth 四個極點等距落在圓上；Chebyshev I 的極點則壓扁在一條<strong>橢圓</strong>上（實部乘 $\cosh\mu$、虛部乘 $\sinh\mu$），極點更靠近虛軸，換來更陡的過渡帶。</li>
+<li><strong>「20 Hz」標籤的陷阱</strong>：</li>
+<li><code>butter(4, 20)</code> 的 20 Hz 是 <strong>−3 dB 半功率點</strong>（實測 <code>19.99 Hz</code>）。</li>
+<li><code>cheby1(4, 0.1, 20)</code> 的 20 Hz 是 <strong>0.1 dB 紋波邊界</strong>，它的 −3 dB 點其實已經跑到 <strong><code>24.24 Hz</code></strong>！</li>
+<li>把 Butterworth 的 −3 dB 點也對齊到 <code>24.24 Hz</code> 再比較，Chebyshev 的過渡帶（−3 → −40 dB）寬度為 <code>36.91 Hz</code>，比 Butterworth 的 <code>51.12 Hz</code> <strong>窄了 27.8%</strong>。</li>
+</ul>
+<h3>工程避坑</h3>
+<p>1. 公式裡的 $\varepsilon = \sqrt{10^{r_p/10}-1} = 0.1526$，別錯算成 $10^{-r_p/20}$。</p>
+<p>2. 比較不同濾波器家族時，一定要對齊相同的 <strong>−3 dB 點</strong>，不能只看參數傳入的 <code>Wn=20</code> 就直接比誰的阻帶深。</p>
+<p>!<a href="../assets/solutions/sol07_chebyshev.png" style="color:#38bdf8">練習 1：Butterworth（圓）與 Chebyshev I（橢圓）極點比較及對齊後的頻率響應</a></p>
+<p>---</p>
+<h2>練習 2：相同的極零點，不同的收斂域（ROC）決定系統命運</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題寫的反因果解 $-(-0.5)^n u[-n-1]$ 正負號錯誤；因為極點在正半軸 $z = +0.5$，正確的反因果脈衝響應是 $-0.5^{-n} u[-n-1]$（即 $-2, -4, -8, \dots$，全部為負且不交錯變號）。</p>
+<h3>想驗證什麼</h3>
+<p>針對 $H(z) = 1/(1 - 0.5z^{-1})$，分別計算因果（$|z| &gt; 0.5$）與反因果（$|z| &lt; 0.5$）兩種系統的脈衝響應，並加上一個 $z = -1$ 的零點觀察「最小相位」條件。</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>因果解（$|z| &gt; 0.5$，包含單位圓）</strong>：$h[n] = 0.5^n u[n]$，隨時間衰減、穩定、存在 DTFT（與 <code>lfilter</code> 誤差 <code>0.00</code>）。</li>
+<li><strong>反因果解（$|z| &lt; 0.5$，不包含單位圓）</strong>：$h[n] = -0.5^{-n}u[-n-1]$，往負時間軸指數爆炸，不穩定也沒有 DTFT。</li>
+<li><strong>單位圓上的零點不算「最小相位」</strong>：加上 $(1 + z^{-1})$ 後，系統反轉會在 $z = -1$ 出現極點（$|z| = 1$ 臨界穩定），一旦輸入帶雜訊就會震盪不衰減。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol07_roc.png" style="color:#38bdf8">練習 2：同一極點 $z=+0.5$ 在兩種 ROC 下的時域行為與穩定性差異</a></p>
+<p>---</p>
+<h2>練習 3：為什麼相位圖一定要用 <code>np.unwrap</code>？</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題把未展開（raw）相位的跳變歸因於「相位非單調」；實際上對稱 FIR（<code>firwin(65, 20, fs=1000)</code>）的相位在通帶<strong>嚴格單調</strong>（群延遲固定 <code>32.0000</code> samples），那 59 次跳變只是阻帶衰減到 <code>-56 dB</code> 以下後的數值雜訊與 <code>±π</code> 折返。</p>
+<h3>實測結果</h3>
+<p>用 <code>np.angle()</code> 直接畫相位會被強制折在 $[-\pi, \pi]$ 之間，每遇到 $-\pi$ 就突然跳回 $+\pi$（產生 360° 假跳變）。加上 <code>np.unwrap()</code> 把折返接起來後，FIR 的相位變成一條乾淨的斜直線，群延遲也才能正確算出來。</p>
+<p>!<a href="../assets/solutions/sol07_phase.png" style="color:#38bdf8">練習 3：未展開相位（鋸齒假跳變）vs np.unwrap 展開後的真實線性相位</a></p></div><details><summary>展開完整 Python 示範腳本 (07_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 07 — exercise solutions.
+
+Generates
+    assets/solutions/sol07_chebyshev.png     Chebyshev I by hand: the ellipse, the
+                                            ripple, and the -3 dB convention
+    assets/solutions/sol07_roc.png           the ROC decides the system: two
+                                            systems, one pole-zero plot
+    assets/solutions/sol07_phase.png         raw-phase crossings: no formula, and
+                                            not even a well-defined property
+
+Every number quoted in solutions/07_solutions.md is printed here.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.signal import (bilinear, butter, cheby1, firwin, freqz, group_delay,
+                          lfilter, tf2zpk)
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+FS = 1000.0
+NYQUIST = FS / 2.0
+
+
+def edge_freq(b, a, level_db, fs=FS, n=800_001):
+    &quot;&quot;&quot;Interpolated frequency where |H| first falls below ``level_db``.&quot;&quot;&quot;
+    w, h = freqz(b, a, worN=n, fs=fs)
+    g = theme.mag_db(np.abs(h))
+    i = int(np.argmax(g &lt; level_db))
+    return float(np.interp(level_db, g[i - 1:i + 1][::-1], w[i - 1:i + 1][::-1]))
+
+
+def zeros_poles(b, a):
+    &quot;&quot;&quot;Finite zeros and poles of H(z) from b, a given as ascending in z^-1.
+
+    tf2zpk drops the poles at z = 0 that come from the z^-(N-1) factor, and they are
+    not droppable here: they contribute -N*z/z = -N to the bracket, i.e. exactly
+    (N - 1) samples of group delay for an M-tap linear-phase FIR. So build the two
+    z-polynomials explicitly and re-attach the origin roots that roots() cannot see.
+    &quot;&quot;&quot;
+    n = max(len(b), len(a)) - 1
+    nb = np.zeros(n + 1)
+    na = np.zeros(n + 1)
+    nb[:len(b)] = b
+    na[:len(a)] = a
+    iz = int(np.argmax(nb != 0.0))
+    ia = int(np.argmax(na != 0.0))
+    num, den = nb[iz:], na[ia:]
+    z_k = list(np.roots(num))
+    p_m = list(np.roots(den))
+    z_k += [0.0] * (n - (num.size - 1))
+    p_m += [0.0] * (n - (den.size - 1))
+    return np.asarray(z_k), np.asarray(p_m)
+
+
+def group_delay_zpk(b, a, w_hz, fs=FS):
+    &quot;&quot;&quot;Group delay from the residue form, which avoids scipy&#x27;s near-singularity
+    warning.
+
+    For H(z) = k prod(z - z_k)/prod(z - p_m) and z = e^{j omega},
+        tau_g(omega) = -d arg H / d omega
+                      = -Im{ j z [ sum_k 1/(z - z_k) - sum_m 1/(z - p_m) ] },
+    because ln H = ln|H| + j arg H, so d arg H / d omega is the IMAGINARY
+    part of d ln H / d omega, and d/dw ln(z - a) = j z / (z - a).
+    The direct-form version scipy uses forms convolve(b, conj(a[::-1])) and
+    evaluates it with polyval, which loses all significance when the result is
+    smaller than 10 * eps. This form has no such cancellation, but it is
+    singular exactly where the response has a zero on the unit circle (here at
+    z = -1, i.e. Nyquist), so the caller must stay below it.
+    &quot;&quot;&quot;
+    z_k, p_m = zeros_poles(b, a)
+    zz = np.exp(1j * 2.0 * np.pi * np.asarray(w_hz, dtype=float) / fs)
+    g = np.zeros_like(zz)
+    for zi in z_k:
+        g += 1.0 / (zz - zi)
+    for pi_ in p_m:
+        g -= 1.0 / (zz - pi_)
+    return -np.imag(1j * zz * g)
+
+
+def cross_count(w, h, thr_db=None):
+    &quot;&quot;&quot;Adjacent raw-phase pairs that jump by more than 180 deg.&quot;&quot;&quot;
+    raw = np.angle(h)
+    step = np.abs(np.diff(raw))
+    keep = np.ones_like(step, dtype=bool)
+    if thr_db is not None:
+        mag = theme.mag_db(np.abs(h))
+        keep = 0.5 * (mag[:-1] + mag[1:]) &gt; thr_db
+    return int(np.sum((step &gt; np.pi) &amp; keep)), int(np.sum(step &gt; np.pi))
+
+
+# ==========================================================================
+# Exercise 1 — the bilinear transform generalised to any prototype
+# ==========================================================================
+theme.exercise(1, &quot;Chebyshev I from the prototype to cheby1()&quot;)
+
+# scipy.signal.chebb1ap parameterises the normalised Chebyshev I prototype as
+#
+#     p_k = -sinh(mu + j theta_k),   theta_k = pi m / (2N),  m = -N+1, -N+3, ..., N-1
+#     mu  = arcsinh(1/eps) / N,      eps = sqrt(10^(rp/10) - 1)
+#
+# Note the eps convention: it is sqrt(10^(rp/10) - 1), NOT 10^(-rp/20). Both
+# appear in the literature and they are not interchangeable.
+N, RP, FC = 4, 0.1, 20.0
+WN = FC / NYQUIST
+EPS = float(np.sqrt(10.0 ** (0.1 * RP) - 1.0))
+MU = float(np.arcsinh(1.0 / EPS) / N)
+M = np.arange(-N + 1, N, 2)
+THETA = np.pi * M / (2 * N)
+P_ANALOG = -np.sinh(MU + 1j * THETA)
+K_ANALOG = float(np.prod(-P_ANALOG).real)
+if N % 2 == 0:
+    K_ANALOG /= np.sqrt(1.0 + EPS ** 2)
+
+# Step two: pre-warp. Wn is the RIPPLE LIMIT for Chebyshev, so this is Omega_p.
+OMEGA_P = 2.0 * FS * np.tan(np.pi * WN / 2.0)
+A_SEMI = OMEGA_P * np.sinh(MU)          # the ellipse the Chebyshev poles sit on
+B_SEMI = OMEGA_P * np.cosh(MU)
+P_SCALED = OMEGA_P * P_ANALOG
+
+# Step three: the bilinear transform, applied to the polynomial form.
+B_DERIVED, A_DERIVED = bilinear(np.array([K_ANALOG]), np.poly(P_SCALED), fs=FS)
+B_SCIPY, A_SCIPY = cheby1(N, RP, FC, fs=FS)
+
+print(f&quot;\n  Chebyshev I, N = {N}, rp = {RP} dB, fc = {FC:.0f} Hz, fs = {FS:.0f} Hz&quot;)
+print(f&quot;  eps = sqrt(10^(rp/10) - 1) = {EPS:.6f}   (NOT 10^(-rp/20) = &quot;
+      f&quot;{10.0 ** (-RP / 20.0):.6f})&quot;)
+print(f&quot;  mu = arcsinh(1/eps)/N = {MU:.6f}&quot;)
+print(f&quot;  semi-axes of the pole ellipse: sinh(mu) = {np.sinh(MU):.6f}, &quot;
+      f&quot;cosh(mu) = {np.cosh(MU):.6f}&quot;)
+print(f&quot;  in rad/s: a = {A_SEMI:.1f}, b = {B_SEMI:.1f} (the two values the figure &quot;
+      f&quot;draws)&quot;)
+print(f&quot;  foci at +-sqrt(b^2 - a^2) = &quot;
+      f&quot;{np.sqrt(np.cosh(MU) ** 2 - np.sinh(MU) ** 2):.6f} (i.e. at the origin)&quot;)
+print(f&quot;  pre-warped passband edge Omega_p = 2 fs tan(pi Wn/2) = {OMEGA_P:.4f} rad/s&quot;
+      f&quot;   (unwarped 2 pi fc = {2 * np.pi * FC:.4f}, &quot;
+      f&quot;ratio {OMEGA_P / (2 * np.pi * FC):.6f})&quot;)
+
+print(&quot;\n  analogue poles = Omega_p * [-sinh(mu + j theta_k)]:&quot;)
+print(f&quot;      {&#x27;k&#x27;:&gt;3} {&#x27;theta (deg)&#x27;:&gt;12} {&#x27;Re(s)&#x27;:&gt;12} {&#x27;Im(s)&#x27;:&gt;12} &quot;
+      f&quot;{&#x27;(Re/a)^2+(Im/b)^2&#x27;:&gt;18}&quot;)
+for k, p in zip(M, P_SCALED):
+    chk = (p.real / (OMEGA_P * np.sinh(MU))) ** 2 + (p.imag / (OMEGA_P * np.cosh(MU))) ** 2
+    print(f&quot;      {k:3d} {np.degrees(np.pi * k / (2 * N)):12.3f} {p.real:12.5f} &quot;
+          f&quot;{p.imag:12.5f} {chk:18.9f}&quot;)
+print(&quot;  every pole satisfies the ellipse equation to 9 decimal places -- this is &quot;
+      &quot;the origin of &#x27;the&quot;)
+print(&quot;  poles of a Chebyshev filter lie on an ellipse&#x27;, and it is exactly the &quot;
+      &quot;cosine/sine split of&quot;)
+print(&quot;  cosh(mu + j theta) that puts them there.&quot;)
+
+Z_DERIVED = (2.0 * FS + P_SCALED) / (2.0 * FS - P_SCALED)
+zz_s, pp_s, k_s = tf2zpk(B_SCIPY, A_SCIPY)
+zp_s = pp_s[np.argsort(np.angle(pp_s))]
+zd_s = Z_DERIVED[np.argsort(np.angle(Z_DERIVED))]
+print(&quot;\n  digital poles after the bilinear transform, ours vs. scipy:&quot;)
+print(f&quot;      {&#x27;ours&#x27;:&gt;26} {&#x27;|z|&#x27;:&gt;10} {&#x27;scipy&#x27;:&gt;26} {&#x27;|z|&#x27;:&gt;10}&quot;)
+for a1, b1 in zip(zd_s, zp_s):
+    print(f&quot;      {a1.real:11.8f}{a1.imag:+11.8f}j {abs(a1):10.8f} &quot;
+          f&quot;{b1.real:11.8f}{b1.imag:+11.8f}j {abs(b1):10.8f}&quot;)
+print(f&quot;  max |pole difference| = {np.max(np.abs(zd_s - zp_s)):.3e}&quot;)
+print(f&quot;  max |a difference|    = {np.max(np.abs(A_DERIVED - A_SCIPY)):.3e}&quot;)
+
+# The numerator differs only by a constant scale, which is a convention. Fix it
+# by matching the passband peak, then the comparison is meaningful.
+WW = np.linspace(0.0, FC, 100_001)
+PEAK_D = float(np.abs(freqz(B_DERIVED, A_DERIVED, worN=WW, fs=FS)[1]).max())
+PEAK_S = float(np.abs(freqz(B_SCIPY, A_SCIPY, worN=WW, fs=FS)[1]).max())
+B_NORM = B_DERIVED * (PEAK_S / PEAK_D)
+print(f&quot;  the raw numerator carries an arbitrary scale: passband peak &quot;
+      f&quot;{PEAK_D:.3e} vs {PEAK_S:.6f}.&quot;)
+print(f&quot;  after matching the passband peak, max |b difference| = &quot;
+      f&quot;{np.max(np.abs(B_NORM - B_SCIPY)):.3e}&quot;)
+print(f&quot;  max |H difference| over 0-500 Hz = &quot;
+      f&quot;{np.max(np.abs(freqz(B_NORM, A_DERIVED, worN=5000, fs=FS)[1] - freqz(B_SCIPY, A_SCIPY, worN=5000, fs=FS)[1])):.3e}&quot;)
+
+# --- the three qualitative claims -----------------------------------------
+# The analogue Butterworth prototype, for the same Omega_p, so that the two
+# pole patterns can be drawn on one s-plane.
+S_BUT_ANALOG = (2.0 * np.pi * FC
+                * np.exp(1j * np.pi * (2 * np.arange(N) + N + 1) / (2 * N)))
+MOD_P = np.abs(P_SCALED)
+MOD_B = np.abs(S_BUT_ANALOG)
+print(&quot;\n  (a) poles on an ellipse, not equally spaced&quot;)
+print(f&quot;      Butterworth  |s| : {np.round(np.sort(MOD_B), 4)}  &quot;
+      f&quot;(all equal, equal angular spacing)&quot;)
+print(f&quot;      Chebyshev I  |s| : {np.round(np.sort(MOD_P), 4)}  &quot;
+      f&quot;(spread {MOD_P.max() / MOD_P.min():.3f}x)&quot;)
+print(f&quot;      Butterworth  angles (deg): &quot;
+      f&quot;{np.round(np.sort(np.degrees(np.angle(S_BUT_ANALOG))), 3)}&quot;)
+print(f&quot;      Butterworth analogue radius uses 2 pi fc = {2 * np.pi * FC:.4f} &quot;
+      f&quot;(no pre-warp needed: its -3 dB point IS the edge)&quot;)
+print(f&quot;      Chebyshev I  angles (deg): &quot;
+      f&quot;{np.round(np.sort(np.degrees(np.angle(P_SCALED))), 3)}&quot;)
+
+A_BUT = butter(N, FC, fs=FS)[1]
+print(&quot;\n  (b) denominator coefficients against the Butterworth of the same order&quot;)
+print(f&quot;      Butterworth a : {np.round(A_BUT, 4)}&quot;)
+print(f&quot;      Chebyshev  a : {np.round(A_SCIPY, 4)}&quot;)
+print(f&quot;      max |a_k|     : Butterworth {np.max(np.abs(A_BUT)):.4f}, &quot;
+      f&quot;Chebyshev {np.max(np.abs(A_SCIPY)):.4f} &quot;
+      f&quot;({100 * (np.max(np.abs(A_SCIPY)) / np.max(np.abs(A_BUT)) - 1):.1f} % larger)&quot;)
+print(f&quot;      the exercise says &#x27;much larger&#x27;; measured, it is &quot;
+      f&quot;{100 * (np.max(np.abs(A_SCIPY)) / np.max(np.abs(A_BUT)) - 1):.1f} %.&quot;)
+
+W_B, H_B = freqz(B_SCIPY, A_SCIPY, worN=400_001, fs=FS)
+MAG_C = theme.mag_db(np.abs(H_B))
+W_U, H_U = freqz(*butter(N, FC, fs=FS), worN=400_001, fs=FS)
+MAG_U = theme.mag_db(np.abs(H_U))
+print(&quot;\n  (c) what happens inside the band both filters call &#x27;0-20 Hz&#x27;&quot;)
+for lbl, w, g in ((&quot;Butterworth&quot;, W_U, MAG_U), (&quot;Chebyshev I&quot;, W_B, MAG_C)):
+    sel = w &lt;= FC
+    # Count real turning points on a 0.0025 Hz grid, then keep only the ones
+    # whose excursion is a real fraction of the band&#x27;s total excursion. On a
+    # dense grid a monotone curve still shows thousands of sign changes in its
+    # finite differences, but all of them are ~1e-13 dB deep.
+    gb = g[sel]
+    wb = w[sel]
+    span = float(gb.max() - gb.min())
+    half = int(5.0 / (wb[1] - wb[0]))            # +/- 5 Hz
+    dd = np.diff(gb)
+    sg = np.sign(dd)
+    sg[sg == 0] = 1.0
+    turns = np.flatnonzero(sg[:-1] * sg[1:] &lt; 0)
+    deep = [i for i in turns
+            if float(np.abs(gb[max(0, i - half):i + half + 1] - gb[i]).max())
+            &gt; 0.5 * span]
+    minima = sum(1 for i in deep if gb[i] &lt; gb[i - 1])
+    maxima = sum(1 for i in deep if gb[i] &gt; gb[i - 1])
+    print(f&quot;      {lbl:12s} 0-{FC:.0f} Hz : min {gb.min():+.4f} dB, &quot;
+          f&quot;max {gb.max():+.4f} dB, excursion {span:.4f} dB, &quot;
+          f&quot;{len(deep)} turning points ({minima} minima, {maxima} maxima)&quot;)
+print(&quot;      the Butterworth figure is not ripple, it is a monotone 3.01 dB of &quot;
+      &quot;roll-off inside its own&quot;)
+print(&quot;      &#x27;passband&#x27;, because its -3 dB point sits at the very edge. The &quot;
+      &quot;Chebyshev figure is genuine&quot;)
+print(&quot;      ripple. Confusing the two is exactly the fc convention problem.&quot;)
+loc = [i for i in range(1, int(np.sum(W_B &lt;= FC)) - 1)
+       if (MAG_C[i] - MAG_C[i - 1]) * (MAG_C[i + 1] - MAG_C[i]) &lt; 0]
+loc_min = [i for i in loc if MAG_C[i] &lt; MAG_C[i - 1]]
+loc_max = [i for i in loc if MAG_C[i] &gt; MAG_C[i - 1]]
+print(f&quot;      Chebyshev I turning points in the passband: {len(loc)} = N - 1 = {N - 1}&quot;)
+print(f&quot;        minima at {np.round(W_B[loc_min], 2)} Hz &quot;
+      f&quot;(values {np.round(MAG_C[loc_min], 4)} dB)&quot;)
+print(f&quot;        maxima at {np.round(W_B[loc_max], 2)} Hz &quot;
+      f&quot;(values {&#x27;, &#x27;.join(f&#x27;{v:+.2e}&#x27; for v in MAG_C[loc_max])} dB -- &quot;
+      f&quot;exactly the ripple ceiling)&quot;)
+print(f&quot;      |H| at DC = {abs(H_B[0]):.6f} = 20 log10 of {MAG_C[0]:+.6f} dB &quot;
+      f&quot;(even order: DC sits on a minimum)&quot;)
+
+F3_C = edge_freq(B_SCIPY, A_SCIPY, -3.0)
+F3_U = edge_freq(*butter(N, FC, fs=FS), -3.0)
+F40_C = edge_freq(B_SCIPY, A_SCIPY, -40.0)
+F40_U = edge_freq(*butter(N, FC, fs=FS), -40.0)
+F6_C = edge_freq(B_SCIPY, A_SCIPY, -6.0)
+F60_C = edge_freq(B_SCIPY, A_SCIPY, -60.0)
+F60_U = edge_freq(*butter(N, FC, fs=FS), -60.0)
+print(&quot;\n  (d) the -3 dB point, and why the two conventions must not be mixed&quot;)
+print(f&quot;      Butterworth(4, 20 Hz)   : -3 dB at {F3_U:.4f} Hz  (spec 20 Hz, &quot;
+      f&quot;error {F3_U - FC:+.4f} Hz)&quot;)
+print(f&quot;      Chebyshev I(4, 0.1 dB, 20 Hz): -3 dB at {F3_C:.4f} Hz  &quot;
+      f&quot;({F3_C - FC:+.4f} Hz from the specification)&quot;)
+print(f&quot;      passband peak is {MAG_C[W_B &lt;= FC].max():+.6f} dB, so &#x27;absolute -3 dB&#x27; and&quot;)
+print(f&quot;      &#x27;3 dB below the passband peak&#x27; coincide here; the Chebyshev -3 dB &quot;
+      f&quot;point is {100 * (F3_C / F3_U - 1):.1f} % higher&quot;)
+print(f&quot;      than the Butterworth one for the same &#x27;20 Hz&#x27; label, because 20 Hz &quot;
+      f&quot;is the RIPPLE LIMIT.&quot;)
+print(f&quot;      -6 dB point: {F6_C:.4f} Hz ; -40 dB: {F40_C:.4f} Hz ; &quot;
+      f&quot;-60 dB: {F60_C:.4f} Hz&quot;)
+
+print(&quot;\n  The honest version of &#x27;ripple bought at the price of stopband&#x27;: compare &quot;
+      &quot;at a MATCHED -3 dB point&quot;)
+B_MATCH, A_MATCH = butter(N, F3_C, fs=FS)
+F40_MATCH = edge_freq(B_MATCH, A_MATCH, -40.0)
+F60_MATCH = edge_freq(B_MATCH, A_MATCH, -60.0)
+print(f&quot;      Butterworth(4, {F3_C:.3f} Hz) : -40 dB at {F40_MATCH:.3f} Hz, &quot;
+      f&quot;-60 dB at {F60_MATCH:.3f} Hz&quot;)
+print(f&quot;      Chebyshev I(4, 0.1, 20 Hz)     : -40 dB at {F40_C:.3f} Hz, &quot;
+      f&quot;-60 dB at {F60_C:.3f} Hz&quot;)
+print(f&quot;      transition width -3 to -40 dB  : &quot;
+      f&quot;{F40_MATCH - F3_C:.3f} Hz vs {F40_C - F3_C:.3f} Hz &quot;
+      f&quot;({100 * (1 - (F40_C - F3_C) / (F40_MATCH - F3_C)):.1f} % narrower)&quot;)
+print(f&quot;      transition width -3 to -60 dB  : &quot;
+      f&quot;{F60_MATCH - F3_C:.3f} Hz vs {F60_C - F3_C:.3f} Hz &quot;
+      f&quot;({100 * (1 - (F60_C - F3_C) / (F60_MATCH - F3_C)):.1f} % narrower)&quot;)
+print(&quot;      THIS is the Chebyshev advantage: not more attenuation at a given &quot;
+      &quot;frequency for the same&quot;)
+print(&quot;      order and the same passband label, but a narrower transition for the &quot;
+      &quot;same -3 dB point.&quot;)
+print(f&quot;      For the record, the stopband at the SAME 20 Hz passband label: &quot;
+      f&quot;|H| at 100 Hz is {np.interp(100.0, W_B, MAG_C):.2f} dB for Chebyshev&quot;)
+print(f&quot;      and {np.interp(100.0, W_U, MAG_U):.2f} dB for Butterworth -- a gap of &quot;
+      f&quot;{np.interp(100.0, W_U, MAG_U) - np.interp(100.0, W_B, MAG_C):.2f} dB.&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.2))
+
+ax = axes[0]
+tt = np.linspace(0, 2 * np.pi, 2000)
+ax.plot(-A_SEMI * np.cos(tt), B_SEMI * np.sin(tt), color=theme.C_ERROR, lw=1.3,
+        ls=&quot;:&quot;, label=f&quot;ellipse  $a$ = {A_SEMI:.1f},  $b$ = {B_SEMI:.1f} rad/s&quot;)
+ax.plot(S_BUT_ANALOG.real, S_BUT_ANALOG.imag, &quot;o&quot;, ms=9, color=theme.C_MEASURED,
+        label=f&quot;Butterworth analogue poles, all $|s|$ = &quot;
+              f&quot;{np.abs(S_BUT_ANALOG).mean():.1f}, equal angles&quot;)
+ax.plot(P_SCALED.real, P_SCALED.imag, &quot;s&quot;, ms=8, color=theme.C_TRUTH,
+        label=&quot;Chebyshev I poles, $|s|$ spread &quot;
+              f&quot;{MOD_P.min():.0f}-{MOD_P.max():.0f} rad/s&quot;)
+ax.plot([0], [0], marker=&quot;x&quot;, ms=11, mew=2.4, color=theme.C_AXIS)
+ax.text(6.0, -B_SEMI * 0.30, &quot;focus at $s = 0$&quot;, fontsize=8.5, color=theme.C_AXIS,
+        rotation=90, ha=&quot;center&quot;, va=&quot;center&quot;)
+for pz in P_SCALED:
+    if pz.imag &gt; 0:
+        ax.annotate(f&quot;{np.degrees(np.angle(pz)):.1f}$\\degree$&quot;,
+                    xy=(pz.real, pz.imag), xytext=(-8, 8),
+                    textcoords=&quot;offset points&quot;, fontsize=8, color=theme.C_TRUTH,
+                    ha=&quot;right&quot;)
+ax.axvline(0, color=theme.C_AXIS, lw=0.8)
+ax.axhline(0, color=theme.C_AXIS, lw=0.8)
+ax.set_xlim(-1.35 * A_SEMI, 0.35 * A_SEMI)
+ax.set_ylim(-1.35 * B_SEMI, 1.35 * B_SEMI)
+ax.set_xlabel(&quot;$\\Re s$ (rad/s)&quot;)
+ax.set_ylabel(&quot;$\\Im s$ (rad/s)&quot;)
+ax.set_title(&quot;(a) Chebyshev poles on an ellipse whose focus\nsits at the origin&quot;)
+ax.legend(loc=&quot;lower right&quot;, fontsize=8.5)
+theme.style_axes(ax, grid=&quot;both&quot;)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+sel = W_B &lt;= 110.0
+ax.semilogx(W_U[sel], MAG_U[sel], color=theme.C_MEASURED, lw=1.7,
+            label=&quot;Butterworth(4, 20 Hz)&quot;)
+ax.semilogx(W_B[sel], MAG_C[sel], color=theme.C_ESTIMATE, lw=1.7,
+            label=&quot;Chebyshev I(4, 0.1 dB, 20 Hz)&quot;)
+ax.axhline(-3.0, color=theme.C_REFERENCE, ls=&quot;:&quot;, lw=1.1)
+for f, col, lbl in ((F3_U, theme.C_MEASURED, f&quot;Butterworth -3 dB: {F3_U:.2f} Hz&quot;),
+                    (F3_C, theme.C_ESTIMATE, f&quot;Chebyshev -3 dB: {F3_C:.2f} Hz&quot;)):
+    ax.axvline(f, color=col, ls=&quot;--&quot;, lw=1.3)
+    ax.annotate(lbl, xy=(f, -3.0), xytext=(6, 12 if col == theme.C_ESTIMATE else -22),
+                textcoords=&quot;offset points&quot;, fontsize=8.5, color=col)
+ax.annotate(f&quot;{RP:.1f} dB ripple,\n{N - 1} minima&quot;, xy=(10.0, -0.05),
+            xytext=(-6, -30), textcoords=&quot;offset points&quot;, fontsize=8.5,
+            color=theme.C_ESTIMATE, ha=&quot;center&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ESTIMATE, lw=1.1))
+ax.set_xlim(1.0, 110.0)
+ax.set_ylim(-70, 8)
+ax.set_xlabel(&quot;Frequency (Hz, log scale)&quot;)
+ax.set_ylabel(&quot;Magnitude (dB)&quot;)
+ax.set_title(&quot;(b) Both filters are labelled &#x27;20 Hz&#x27;; their -3 dB points\n&quot;
+             &quot;differ by 21 %&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 1 — the prototype&#x27;s $\\varepsilon$ convention and the $f_c$ &quot;
+             &quot;convention both have to be right before anything matches&quot;,
+             fontsize=12.5, y=1.02)
+theme.save(fig, &quot;sol07_chebyshev.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol07_chebyshev.png&quot;)
+
+
+# ==========================================================================
+# Exercise 2 — the example where the ROC decides the system
+# ==========================================================================
+theme.exercise(2, &quot;one pole-zero plot, two systems: H(z) = 1 / (1 - 0.5 z^-1)&quot;)
+
+P = 0.5
+B1, A1 = [1.0], [1.0, -P]
+
+# Route 1: causal version against lfilter&#x27;s direct-form recursion.
+imp = np.zeros(40)
+imp[0] = 1.0
+H_LFILTER = lfilter(B1, A1, imp)
+
+# Route 2: residues. Pad numerator and denominator to equal degree in z, and
+# note the exponent of p is n-1, not n.
+D_POLY = np.array([-P, 1.0])                    # 1 * z - P
+D_PRIME = 1.0                                   # dD/dz
+N_POLY = np.array([0.0, 1.0])                   # N(z) = z, same ratio after dividing by z
+RESIDUE = float(P / D_PRIME)                    # N(p)/D&#x27;(p) = p/1 evaluated AT the pole
+B0 = float(N_POLY[-1])                          # the direct term of the partial fractions
+H_RESIDUE = np.concatenate([[B0],
+                            [RESIDUE * P ** (k - 1) for k in range(1, 40)]])
+
+# Route 3: long division in NEGATIVE powers of z, i.e. a power series in z about
+# the origin, which is what the interior ROC requires.
+#   z/(z - P) = -sum_{n&gt;=1} P^-n z^n  -&gt;  h[-n] = -P^-n
+ANTI_SERIES = np.array([-P ** (-k) for k in range(1, 21)])
+
+print(f&quot;\n  H(z) = 1 / (1 - {P} z^-1), one pole at z = {P} &gt; 0&quot;)
+print(&quot;\n  Route 1 -- causal version against lfilter:&quot;)
+print(f&quot;      h[0..6] from lfilter   : {np.round(H_LFILTER[:7], 8)}&quot;)
+print(f&quot;      h[0..6] from the residues: {np.round(H_RESIDUE[:7], 8)}&quot;)
+print(f&quot;      max |difference| over 40 samples: &quot;
+      f&quot;{np.max(np.abs(H_LFILTER - H_RESIDUE)):.3e}&quot;)
+print(f&quot;      residue r = N(p)/D&#x27;(p) = {RESIDUE:.6f}, and h[n] = r p^(n-1): using &quot;
+      f&quot;p^n instead of p^(n-1)&quot;)
+print(f&quot;      would give h[1] = {RESIDUE * P:.6f} instead of &quot;
+      f&quot;{H_RESIDUE[1]:.6f} -- a one-sample shift of the whole sequence.&quot;)
+
+print(&quot;\n  Route 2 -- anti-causal version by long division in negative powers of z:&quot;)
+print(f&quot;      h[-1..-6] = -{P}^(-n)    : {np.round(ANTI_SERIES[:6], 6)}&quot;)
+print(f&quot;      the alternative -(-0.5)^n u[-n-1] (the exercise&#x27;s stated answer):&quot;)
+alt = np.array([-(-P) ** (-k) for k in range(1, 7)])
+print(f&quot;      {np.round(alt, 6)}   &lt;- wrong: the pole is at +{P}, not -{P}&quot;)
+for k, a_, c_ in zip(range(1, 5), alt, ANTI_SERIES):
+    resid = a_ - P * alt[k - 1] if k &lt; alt.size else np.nan
+    resid_c = c_ - P * ANTI_SERIES[k - 1] if k &lt; ANTI_SERIES.size else np.nan
+    print(f&quot;      difference equation h[n] - {P} h[n-1] = delta[n] at n = {-k}: &quot;
+          f&quot;stated answer {resid:+.4f}, correct {resid_c:+.4f}&quot;)
+
+print(&quot;\n  Stability, causality and the DTFT:&quot;)
+print(f&quot;      causal    ROC |z| &gt; {P}: contains the unit circle -&gt; DTFT exists, &quot;
+      f&quot;|h| -&gt; 0 as n -&gt; +inf&quot;)
+print(f&quot;      anti-causal ROC |z| &lt; {P}: does NOT contain the unit circle -&gt; the &quot;
+      f&quot;DTFT does not exist&quot;)
+print(f&quot;      |h[-k]| for the correct anti-causal sequence: &quot;
+      f&quot;{np.round(np.abs(ANTI_SERIES[:5]), 4)} -- it GROWS as n -&gt; -inf&quot;)
+print(f&quot;      so the interior-ROC system is not BIBO stable: &quot;
+      f&quot;sum_n |h[n]|^2 diverges&quot;)
+
+# The zero at z = -1.
+B2, A2 = [1.0, 1.0], [1.0, -P]
+W2, H2 = freqz(B2, A2, worN=400_001, fs=FS)
+MAG2 = np.abs(H2)
+GG = np.linspace(20.0, 480.0, 921)
+GD2 = group_delay_zpk(B2, A2, GG)
+GD1 = group_delay_zpk(B1, A1, GG)
+print(&quot;\n  Adding a zero at z = -1: H2(z) = (1 + z^-1) / (1 - 0.5 z^-1)&quot;)
+print(f&quot;      |H2| at 0 Hz = {abs(H2[0]):.6f} ({theme.mag_db(abs(H2[0])):+.1f} dB, &quot;
+      f&quot;resonance), at 180 Hz = {np.interp(180.0, W2, MAG2):.6f}&quot;)
+print(f&quot;      |H2| at Nyquist = {MAG2[-1]:.3e} = {theme.mag_db(MAG2[-1]):.1f} dB &quot;
+      f&quot;-- the null sits exactly on the unit circle&quot;)
+print(f&quot;      group delay of H2 over 20-480 Hz: {GD2.min():.4f} to &quot;
+      f&quot;{GD2.max():.4f} samples&quot;)
+print(f&quot;      group delay of H1 over the same range: {GD1.min():.4f} to &quot;
+      f&quot;{GD1.max():.4f} samples&quot;)
+print(&quot;      minimum phase requires causal AND stable AND every zero strictly &quot;
+      &quot;inside |z| &lt; 1.&quot;)
+print(&quot;      H1 has no finite zeros, so it IS minimum phase: its inverse &quot;
+      &quot;1 - 0.5 z^-1 is a&quot;)
+print(&quot;      two-tap FIR, trivially stable.&quot;)
+print(&quot;      H2 has a zero ON the unit circle, so it is NOT minimum phase: its &quot;
+      &quot;inverse has a pole at&quot;)
+print(&quot;      z = -1, |z| = 1.000000 exactly, which is marginally stable -- the &quot;
+      &quot;impulse response (-1)^n u[n]&quot;)
+print(&quot;      is bounded but does not decay, so any noise makes the inverse diverge.&quot;)
+print(&quot;      The anti-causal version is not causal at all, so the phrase does not &quot;
+      &quot;even apply to it.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.1))
+
+ax = axes[0]
+th = np.linspace(0, 2 * np.pi, 800)
+# Shade the exterior ROC as the whole panel, then punch out the interior disc.
+ax.fill_between([-1.6, 2.0], -1.5, 1.5, color=theme.C_TRUTH, alpha=0.13, zorder=0,
+                label=f&quot;ROC $|z| &gt; {P}$ (causal, stable, DTFT exists)&quot;)
+ax.fill(P * np.cos(th), P * np.sin(th), color=&quot;white&quot;, zorder=1)
+ax.fill(P * np.cos(th), P * np.sin(th), color=theme.C_ERROR, alpha=0.16, zorder=2,
+        label=f&quot;ROC $|z| &lt; {P}$ (anti-causal, unstable, no DTFT)&quot;)
+ax.plot(np.cos(th), np.sin(th), color=theme.C_AXIS, lw=1.1, ls=&quot;--&quot;, zorder=3,
+        label=&quot;unit circle: the DTFT exists only if the ROC covers it&quot;)
+ax.plot(np.cos(th), np.sin(th), color=theme.C_ERROR, lw=1.1, ls=&quot;:&quot;, zorder=3)
+ax.plot([P], [0], &quot;x&quot;, ms=14, mew=2.8, color=theme.C_ERROR, zorder=5,
+        label=&quot;pole at z = +0.5&quot;)
+ax.annotate(&quot;no other choice: the ROC\nmay not contain a pole&quot;,
+            xy=(0.5 * P, 0.30 * P), xytext=(-1.45, 1.15), fontsize=8.5,
+            color=theme.C_ERROR, ha=&quot;left&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1))
+ax.set_xlim(-1.6, 2.0)
+ax.set_ylim(-1.5, 1.5)
+ax.set_aspect(&quot;equal&quot;)
+ax.set_xlabel(&quot;Re z&quot;)
+ax.set_ylabel(&quot;Im z&quot;)
+ax.set_title(&quot;(a) One pole-zero plot, two admissible ROCs&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.5)
+theme.style_axes(ax, grid=&quot;none&quot;)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+nn = np.arange(-9, 10)
+causal = np.where(nn &gt;= 0, P ** nn, np.nan)
+anti = np.where(nn &lt;= -1, -P ** nn, np.nan)
+wrong = np.where(nn &lt;= -1, -(-P) ** nn, np.nan)
+ax.semilogy(nn, causal, &quot;o-&quot;, ms=5, color=theme.C_MEASURED, lw=1.8,
+            label=r&quot;$0.5^n\,u[n]$   (ROC $|z|&gt;0.5$)&quot;)
+ax.semilogy(nn, anti, &quot;s-&quot;, ms=5, color=theme.C_ESTIMATE, lw=1.8,
+            label=r&quot;$-(0.5)^n\,u[-n-1]$   (ROC $|z|&lt;0.5$)&quot;)
+ax.semilogy(nn, wrong, &quot;^--&quot;, ms=5, lw=1.3, color=theme.C_ERROR,
+            label=r&quot;$-(-0.5)^n\,u[-n-1]$  (the exercise&#x27;s answer)&quot;)
+ax.set_yscale(&quot;symlog&quot;, linthresh=1e-3)
+ax.axvline(0, color=theme.C_AXIS, lw=0.8)
+ax.axhline(0, color=theme.C_AXIS, lw=0.6)
+ax.set_xlim(-9, 9)
+ax.set_ylim(-700, 700)
+ax.set_xlabel(&quot;n&quot;)
+ax.set_ylabel(&quot;$h[n]$ (symlog: sign and magnitude)&quot;)
+ax.set_title(&quot;(b) Same $|h[n]|$, different signs: the two candidate\n&quot;
+             &quot;anti-causal sequences are not interchangeable&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+sel = W2 &lt;= 500.0
+ax.semilogx(W2[sel], theme.mag_db(MAG2[sel]), color=theme.C_TRUTH, lw=1.8,
+            label=r&quot;$H_2(z)=(1+z^{-1})/(1-0.5z^{-1})$&quot;)
+W1, H1 = freqz(B1, A1, worN=400_001, fs=FS)
+s1 = W1 &lt;= 500.0
+ax.semilogx(W1[s1], theme.mag_db(np.abs(H1[s1])), color=theme.C_MEASURED, lw=1.5,
+            ls=&quot;--&quot;, label=r&quot;$H_1(z)=1/(1-0.5z^{-1})$&quot;)
+ax.axvline(500.0, color=theme.C_ERROR, ls=&quot;:&quot;, lw=1.5)
+ax.annotate(f&quot;zero ON the unit circle:\n$|H_2|$ at Nyquist = &quot;
+            f&quot;{theme.mag_db(MAG2[-1]):.1f} dB,\nso the inverse has a pole at $z=-1$&quot;,
+            xy=(500.0, theme.mag_db(MAG2[-1])), xytext=(-20, 36),
+            textcoords=&quot;offset points&quot;, fontsize=8.5, color=theme.C_ERROR,
+            ha=&quot;right&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1))
+ax.annotate(f&quot;DC resonance: $|H_2(0)|$ = {abs(H2[0]):.3f} &quot;
+            f&quot;({theme.mag_db(abs(H2[0])):+.1f} dB)&quot;,
+            xy=(1.2, theme.mag_db(abs(H2[0]))), xytext=(0, -14),
+            textcoords=&quot;offset points&quot;, fontsize=8.5, color=theme.C_TRUTH,
+            va=&quot;top&quot;)
+ax.annotate(&quot;$H_1$ has no finite zeros, so its inverse\n&quot;
+            &quot;$1-0.5z^{-1}$ is a two-tap FIR: $H_1$ IS minimum phase&quot;,
+            xy=(60.0, theme.mag_db(np.interp(60.0, W1, np.abs(H1)))),
+            xytext=(0, -46), textcoords=&quot;offset points&quot;, fontsize=8.5,
+            color=theme.C_MEASURED)
+ax.set_xlim(0.5, 600)
+ax.set_ylim(-130, 24)
+ax.set_xlabel(&quot;Frequency (Hz, log scale)&quot;)
+ax.set_ylabel(&quot;Magnitude (dB)&quot;)
+ax.set_title(&quot;(c) A zero ON the unit circle is the\n&quot;
+             &quot;minimum-phase boundary case&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+
+fig.suptitle(&quot;Exercise 2 — the pole-zero plot is identical for both systems; the &quot;
+             &quot;ROC is the only thing that differs&quot;, fontsize=12.5, y=1.02)
+theme.save(fig, &quot;sol07_roc.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol07_roc.png&quot;)
+
+
+# ==========================================================================
+# Exercise 3 — refuting the &quot;formula&quot; for the number of phase crossings
+# ==========================================================================
+theme.exercise(3, &quot;phase crossings: the counts are reproducible, the formula is not&quot;)
+
+ORDERS = (1, 2, 3, 4, 6, 8)
+GRID = 8192
+print(f&quot;\n  Raw-phase crossings on {GRID} freqz points, 0-{FS / 2:.0f} Hz, &quot;
+      f&quot;cutoff 20 Hz&quot;)
+print(f&quot;  {&#x27;filter&#x27;:&gt;14} {&#x27;guess&#x27;:&gt;6} {&#x27;raw jumps&#x27;:&gt;10} {&#x27;&gt;-20 dB&#x27;:&gt;8} {&#x27;&gt;-40 dB&#x27;:&gt;8} &quot;
+      f&quot;{&#x27;&gt;-60 dB&#x27;:&gt;8} {&#x27;net sweep (deg)&#x27;:&gt;16}&quot;)
+jump_rows = []
+for N in ORDERS:
+    bb, aa = butter(N, 20, fs=FS)
+    w, h = freqz(bb, aa, worN=GRID, fs=FS)
+    net = float(np.degrees(np.unwrap(np.angle(h))[-1]))
+    guess = (N - 1) // 2
+    _, raw = cross_count(w, h)
+    g20 = cross_count(w, h, -20.0)[0]
+    g40 = cross_count(w, h, -40.0)[0]
+    g60 = cross_count(w, h, -60.0)[0]
+    jump_rows.append((N, guess, raw, g20, g40, g60, net))
+    print(f&quot;  butter N={N:&lt;7d} {guess:6d} {raw:10d} {g20:8d} {g40:8d} {g60:8d} &quot;
+          f&quot;{net:+16.1f}&quot;)
+print(f&quot;  the exercise&#x27;s measured sequence 0, 0, 1, 1, 4, 22 is reproduced exactly.&quot;)
+print(f&quot;  the guess floor((N-1)/2) = 0, 0, 1, 1, 2, 3 matches for N &lt;= 4 and fails &quot;
+      f&quot;from N = 6 upwards.&quot;)
+
+b6, a6 = butter(6, 20, fs=FS)
+w6, h6 = freqz(b6, a6, worN=GRID, fs=FS)
+i6 = np.flatnonzero(np.abs(np.diff(np.angle(h6))) &gt; np.pi)
+b8, a8 = butter(8, 20, fs=FS)
+w8, h8 = freqz(b8, a8, worN=GRID, fs=FS)
+i8 = np.flatnonzero(np.abs(np.diff(np.angle(h8))) &gt; np.pi)
+print(f&quot;\n  where the crossings sit:&quot;)
+print(f&quot;    N = 6: {w6[i6].size} crossings at &quot;
+      f&quot;{&#x27;, &#x27;.join(f&#x27;{v:.2f}&#x27; for v in w6[i6])} Hz&quot;)
+print(f&quot;    N = 8: {w8[i8].size} crossings, {int(np.sum(w8[i8] &gt; 400))} of them &quot;
+      f&quot;above 400 Hz (max |H| there is &quot;
+      f&quot;{theme.mag_db(np.abs(h8[w8 &gt; 400])).max():.1f} dB)&quot;)
+print(f&quot;    and {int(np.sum(w8[i8] &lt;= 100))} at or below 100 Hz: &quot;
+      f&quot;{&#x27;, &#x27;.join(f&#x27;{v:.2f}&#x27; for v in w8[i8][w8[i8] &lt;= 100])} Hz&quot;)
+print(&quot;    -&gt; most crossings are NOT near the cutoff. They sit where |H| has &quot;
+      &quot;collapsed into&quot;)
+print(&quot;       round-off, and there np.angle of a tiny complex number is numerical &quot;
+      &quot;noise.&quot;)
+W8B = np.linspace(11.0, 200.0, 1891)
+GD8 = group_delay_zpk(b8, a8, W8B)
+print(f&quot;\n  group delay of butter(8, 20 Hz) over {W8B.min():.0f}-{W8B.max():.0f} Hz: &quot;
+      f&quot;{GD8.min():.2f} to {GD8.max():.2f} samples, peaking at &quot;
+      f&quot;{W8B[int(np.argmax(GD8))]:.2f} Hz&quot;)
+W8N = np.linspace(400.0, 499.0, 991)
+GD8N = group_delay_zpk(b8, a8, W8N)
+print(f&quot;  and it diverges towards Nyquist: {GD8N.min():.1f} to {GD8N.max():.1f} samples &quot;
+      f&quot;over {W8N.min():.0f}-{W8N.max():.0f} Hz, where the response is already -240 dB&quot;)
+print(f&quot;  tau_g at the two low crossings: {np.interp(w8[i8][w8[i8] &lt;= 100][0], W8B, GD8):.1f} &quot;
+      f&quot;and {np.interp(w8[i8][w8[i8] &lt;= 100][1], W8B, GD8):.1f} samples, &quot;
+      f&quot;against {group_delay_zpk(b8, a8, np.array([300.0]))[0]:.1f} at 300 Hz&quot;)
+
+B_FIR = firwin(65, 20, fs=FS)
+W_FIR, H_FIR = freqz(B_FIR, [1.0], worN=GRID, fs=FS)
+j_all = cross_count(W_FIR, H_FIR)
+j40 = cross_count(W_FIR, H_FIR, -40.0)[0]
+WF = W_FIR[W_FIR &gt;= 5.0]
+GD_FIR = group_delay_zpk(B_FIR, [1.0], WF)
+print(f&quot;\n  firwin(65, 20 Hz, fs = {FS:.0f}) -- relative degree M - 1 = {65 - 1}&quot;)
+print(f&quot;    raw crossings {j_all[1]} (the exercise&#x27;s number: 59); &quot;
+      f&quot;restricted to |H| &gt; -40 dB: {j40}&quot;)
+print(f&quot;    the guess floor(64/2) = {64 // 2}&quot;)
+print(f&quot;    group delay over 5-{FS / 2:.0f} Hz: {GD_FIR.min():.4f} to &quot;
+      f&quot;{GD_FIR.max():.4f} samples -- CONSTANT, and equal to (M-1)/2 = &quot;
+      f&quot;{(65 - 1) / 2:.1f}&quot;)
+print(f&quot;    unwrapped phase is therefore exactly linear, so the exercise&#x27;s &quot;
+      f&quot;&#x27;again because the phase is&quot;)
+print(f&quot;    non-monotone&#x27; is FALSE for this filter. The {j_all[1]} crossings are &quot;
+      f&quot;round-off in the stopband:&quot;)
+print(f&quot;    |H| is {np.interp(50.0, W_FIR, theme.mag_db(np.abs(H_FIR))):.1f} dB at &quot;
+      f&quot;50 Hz, {np.interp(200.0, W_FIR, theme.mag_db(np.abs(H_FIR))):.1f} dB at &quot;
+      f&quot;200 Hz and &quot;
+      f&quot;{theme.mag_db(np.abs(H_FIR[-1])):.1f} dB at Nyquist&quot;)
+
+print(&quot;\n  Why article 03&#x27;s group delays cannot be an &#x27;average of -d phi / d omega&#x27;&quot;)
+at = np.array([5.0, 20.0, 45.0])
+B4, A4 = butter(4, 20, fs=FS)
+gd_at_scipy = group_delay((B4, A4), w=at, fs=FS)[1]
+gd_at = group_delay_zpk(B4, A4, at)
+print(f&quot;    cross-check of group_delay_zpk against scipy&#x27;s group_delay at 5 / 20 / 45 Hz:&quot;)
+print(f&quot;      scipy : {&#x27;, &#x27;.join(f&#x27;{v:.6f}&#x27; for v in gd_at_scipy)} samples&quot;)
+print(f&quot;      ours  : {&#x27;, &#x27;.join(f&#x27;{v:.6f}&#x27; for v in gd_at)} samples&quot;)
+print(f&quot;      max |difference| = {np.max(np.abs(gd_at - gd_at_scipy)):.3e} samples&quot;)
+W4, _ = freqz(B4, A4, worN=4096, fs=FS)
+GD4 = group_delay_zpk(B4, A4, W4)
+band = (W4 &gt;= 5.0) &amp; (W4 &lt;= 45.0)
+gd_mean = float(GD4[band].mean())
+nearest = int(np.argmin(np.abs(gd_at - gd_mean)))
+print(f&quot;    tau_g(5, 20, 45 Hz) = {gd_at[0]:.2f}, {gd_at[1]:.2f}, {gd_at[2]:.2f} &quot;
+      f&quot;samples (max/min = {gd_at.max() / gd_at.min():.2f}x)&quot;)
+print(f&quot;    over the whole 5-45 Hz band: {GD4[band].min():.2f} to &quot;
+      f&quot;{GD4[band].max():.2f} samples, mean {gd_mean:.2f}&quot;)
+print(f&quot;    the mean is closest to none of the three: the nearest is &quot;
+      f&quot;{gd_at[nearest]:.2f} samples, {abs(gd_at[nearest]) - gd_mean:.2f} away&quot;)
+print(f&quot;    the phase is the INTEGRAL of the group delay, &quot;
+      f&quot;phi(w) = -integral_0^w tau_g(u) du, not an average of it.&quot;)
+print(f&quot;    a single number cannot reproduce a function: using the mean &quot;
+      f&quot;{GD4[band].mean():.2f} samples instead of tau_g(f) mistimes 5 Hz by &quot;
+      f&quot;{abs(GD4[band].mean() - gd_at[0]):.2f} samples&quot;)
+print(f&quot;    and 45 Hz by {abs(GD4[band].mean() - gd_at[2]):.2f} samples &quot;
+      f&quot;({1000.0 * abs(GD4[band].mean() - gd_at[2]) / FS:.1f} ms at {FS:.0f} Hz).&quot;)
+print(f&quot;    article 06&#x27;s band-pass has tau_g spanning 2.49 samples over 5-40 Hz, &quot;
+      f&quot;and its residual&quot;)
+print(f&quot;    5-sample (13.9 ms) R-peak error is the direct consequence: a single &quot;
+      f&quot;constant shift aligns&quot;)
+print(f&quot;    exactly one frequency, so every other frequency in the QRS is left &quot;
+      f&quot;mistimed by tau_g(f) - tau_g(f0).&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.1))
+
+ax = axes[0]
+xs = np.arange(len(ORDERS))
+guesses = [r[1] for r in jump_rows]
+raws = [r[2] for r in jump_rows]
+g40s = [r[4] for r in jump_rows]
+ax.plot(xs, raws, &quot;o-&quot;, color=theme.C_ERROR, lw=1.9,
+        label=&quot;raw phase crossings (the exercise&#x27;s count)&quot;)
+ax.plot(xs, g40s, &quot;s-&quot;, color=theme.C_TRUTH, lw=1.7,
+        label=r&quot;same count restricted to $|H|&gt;-40$ dB&quot;)
+ax.plot(xs, guesses, &quot;^--&quot;, color=theme.C_MEASURED, lw=1.6,
+        label=r&quot;guess $\lfloor (N-1)/2 \rfloor$&quot;)
+for x, r, g in zip(xs, raws, guesses):
+    ax.annotate(f&quot;{r}&quot;, xy=(x, r), xytext=(0, 9), textcoords=&quot;offset points&quot;,
+                ha=&quot;center&quot;, fontsize=8.5, color=theme.C_ERROR,
+                fontweight=&quot;bold&quot;)
+    ax.annotate(f&quot;{g}&quot;, xy=(x, g), xytext=(0, -15), textcoords=&quot;offset points&quot;,
+                ha=&quot;center&quot;, fontsize=8.5, color=theme.C_MEASURED)
+ax.set_yscale(&quot;symlog&quot;, linthresh=1.0)
+ax.set_xticks(xs)
+ax.set_xticklabels([f&quot;N={n}&quot; for n in ORDERS])
+ax.set_xlabel(&quot;Butterworth order&quot;)
+ax.set_ylabel(&quot;crossings &gt; 180 deg (symlog)&quot;)
+ax.set_title(&quot;(a) The raw count is reproducible but the\n&quot;
+             &quot;formula is not -- and the gated count is 1 or 2&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+raw8 = np.degrees(np.angle(h8))
+band = w8 &lt;= 200.0
+ax.plot(w8[band], raw8[band], color=theme.C_MEASURED, lw=0.8,
+        label=&quot;raw $\\arg H$ (butter 8)&quot;)
+ax.plot(w8[band], np.degrees(np.unwrap(np.angle(h8)))[band], color=theme.C_ESTIMATE,
+        lw=1.8, label=&quot;unwrapped phase&quot;)
+sel_low = (w8[i8] &lt;= 200.0)
+ax.scatter(w8[i8][sel_low], raw8[np.minimum(i8[sel_low] + 1, raw8.size - 1)],
+           s=40, zorder=6, color=theme.C_ERROR,
+           label=f&quot;{int(sel_low.sum())} of the {i8.size} crossings below 200 Hz&quot;)
+ax.annotate(f&quot;the other {i8.size - int(sel_low.sum())} crossings sit above\n&quot;
+            f&quot;400 Hz, where $|H|$ &lt; &quot;
+            f&quot;{theme.mag_db(np.abs(h8[w8 &gt; 400.0])).max():.0f} dB&quot;,
+            xy=(150, -85), fontsize=8.5, color=theme.C_ERROR, ha=&quot;center&quot;)
+ax2 = ax.twinx()
+b8m = (w8 &gt;= 5.0) &amp; (w8 &lt;= 200.0)
+GD8_plot = group_delay_zpk(b8, a8, w8[b8m])
+ax2.plot(w8[b8m], GD8_plot, color=theme.C_TRUTH, lw=1.8)
+ax2.set_ylabel(r&quot;$\tau_g(\omega)$ (samples)&quot;, color=theme.C_TRUTH)
+ax2.tick_params(axis=&quot;y&quot;, colors=theme.C_TRUTH)
+ax2.spines[&quot;top&quot;].set_visible(False)
+ax2.set_ylim(0.0, 80.0)
+ax.set_xlim(0, 200)
+ax.set_ylim(-200, 200)
+ax.set_xlabel(&quot;Frequency (Hz)&quot;)
+ax.set_ylabel(&quot;Phase (deg)&quot;)
+ax.set_title(&quot;(b) The crossings near the cutoff sit where $\\tau_g$ is\n&quot;
+             &quot;steep; the other 20 sit where $|H|$ is round-off&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+rawf = np.degrees(np.angle(H_FIR))
+ax.plot(W_FIR, rawf, color=theme.C_MEASURED, lw=0.6,
+        label=f&quot;raw $\\arg H$ (firwin 65): {j_all[1]} crossings&quot;)
+ax.plot(W_FIR, np.degrees(np.unwrap(np.angle(H_FIR))), color=theme.C_ESTIMATE,
+        lw=2.0, label=&quot;unwrapped phase: exactly linear, monotone&quot;)
+ax2 = ax.twinx()
+ax2.plot(WF, GD_FIR, color=theme.C_TRUTH, lw=2.2)
+ax2.set_ylabel(r&quot;$\tau_g$ (samples)&quot;, color=theme.C_TRUTH)
+ax2.tick_params(axis=&quot;y&quot;, colors=theme.C_TRUTH)
+ax2.spines[&quot;top&quot;].set_visible(False)
+ax2.set_ylim(0.0, 60.0)
+ax.text(0.63, 0.97, f&quot;$\tau_g$ is constant at {GD_FIR.mean():.4f} = (M-1)/2, so the phase\n&quot;
+                    f&quot;is monotone: the crossings are not a\n&quot;
+                    f&quot;phase phenomenon at all&quot;,
+        transform=ax.transAxes, fontsize=8.5, color=theme.C_TRUTH, ha=&quot;center&quot;,
+        va=&quot;top&quot;,
+        bbox=dict(facecolor=&quot;white&quot;, edgecolor=&quot;none&quot;, alpha=0.85, pad=2.0))
+ax.set_xlim(0, 500)
+ax.set_ylim(-260, 140)
+ax.set_xlabel(&quot;Frequency (Hz)&quot;)
+ax.set_ylabel(&quot;Phase (deg)&quot;)
+ax.set_title(f&quot;(c) {j_all[1]} raw crossings with a perfectly constant &quot;
+             f&quot;$\\tau_g$\nthe phase is monotone; the crossings are numerical&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 3 — the raw-phase crossing count is not a property of the &quot;
+             &quot;filter: it is a property of the grid and of round-off&quot;,
+             fontsize=12.5, y=1.02)
+theme.save(fig, &quot;sol07_phase.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol07_phase.png&quot;)
+
+theme.banner(&quot;Article 07 exercise solutions complete&quot;)</code></pre></details>
+  </div>
+</body>
+</html>
