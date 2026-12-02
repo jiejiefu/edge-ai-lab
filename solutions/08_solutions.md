@@ -19,13 +19,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 9 solutions →](09_solutions.md)**
 
 
-本篇是[第八篇正文](../curriculum/02_advanced/08-statistical-psd.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第八篇正文](../docs/archive_articles/08-statistical-psd.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/08_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/08_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 08](../curriculum/02_advanced/08-statistical-psd.md). Every number quoted below is printed by
+> [article 08](../docs/archive_articles/08-statistical-psd.md). Every number quoted below is printed by
 > the companion script.
 >
 > **Five of the exercises' own claims did not survive measurement**, and they are
@@ -1056,5 +1056,5 @@ then squared**, so it must tend to 0 as $p/q\to 0$.
 
 ## Next
 
-- Back to [article 08](../curriculum/02_advanced/08-statistical-psd.md)
+- Back to [article 08](../docs/archive_articles/08-statistical-psd.md)
 - Continue to [article 09 solutions](09_solutions.md)

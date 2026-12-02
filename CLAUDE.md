@@ -19,14 +19,14 @@ signal-processing/
 ├── pyproject.toml     # Python metadata & optional dependency groups
 ├── curriculum/
 │   ├── 01_beginner/   # Beginner interactive track: 8 Jupyter notebooks (00–07) + README.md
-│   └── 02_advanced/   # Advanced reference track: 12 articles (01-intro.md → 12-multirate.md)
+│   └── 02_advanced/   # Advanced interactive track: 8 Jupyter notebooks (08–15) + README.md
 ├── assets/            # 30 article PNG figures + 37 exercise-solution PNGs
 ├── solutions/         # 12 solution documents + their scripts, README.md
 ├── scripts/
 │   ├── theme.py       # shared visual theme + DSP helpers
 │   ├── 01_intro_demo.py … 12_multirate_demo.py
 │   └── experiments/   # archived standalone scripts and media, unused (gitignored)
-├── docs/              # IMPROVEMENT_PLAN.md, RELEASE_NOTES.md, templates/
+├── docs/              # archive_articles/ (original 12 .md), IMPROVEMENT_PLAN.md, RELEASE_NOTES.md, templates/
 ├── tools/             # build_series.sh, verify_notebooks.py, lang_filter.lua, lang_head.html, series.css
 ├── build/             # generated HTML/PDF (not source)
 ├── requirements.txt

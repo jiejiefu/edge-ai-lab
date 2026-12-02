@@ -19,13 +19,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 10 solutions →](10_solutions.md)**
 
 
-本篇是[第九篇正文](../curriculum/02_advanced/09-fir-design.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第九篇正文](../docs/archive_articles/09-fir-design.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/09_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/09_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 09](../curriculum/02_advanced/09-fir-design.md). Every number quoted below is printed by
+> [article 09](../docs/archive_articles/09-fir-design.md). Every number quoted below is printed by
 > the companion script.
 >
 > **The exercises' predictions hold in exercises 1 and 3, with one number to
@@ -560,5 +560,5 @@ so the cancellation of $H(0)$ disappears and the cancellation of $H(\pi)$ appear
 
 ## Next
 
-- Back to [article 09](../curriculum/02_advanced/09-fir-design.md)
+- Back to [article 09](../docs/archive_articles/09-fir-design.md)
 - Continue to [article 10 solutions](10_solutions.md)

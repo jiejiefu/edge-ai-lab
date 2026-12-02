@@ -19,15 +19,15 @@ def main() -> int:
     args = parser.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    notebooks = sorted(glob.glob(os.path.join(root, "curriculum", "01_beginner", "*.ipynb")))
+    notebooks = sorted(glob.glob(os.path.join(root, "curriculum", "*", "*.ipynb")))
     if not notebooks:
-        print("No notebooks found in curriculum/01_beginner/", file=sys.stderr)
+        print("No notebooks found in curriculum/*/", file=sys.stderr)
         return 1
 
     failed = []
     for nb_path in notebooks:
-        name = os.path.basename(nb_path)
-        print(f"Running {name} ... ", end="", flush=True)
+        rel_name = os.path.relpath(nb_path, root)
+        print(f"Running {rel_name} ... ", end="", flush=True)
         with open(nb_path, "r", encoding="utf-8") as f:
             nb = nbformat.read(f, as_version=4)
         client = NotebookClient(
@@ -44,7 +44,7 @@ def main() -> int:
             print("OK")
         except Exception as exc:
             print(f"FAIL ({exc})")
-            failed.append(name)
+            failed.append(rel_name)
 
     if failed:
         print(f"\nFailed notebooks: {', '.join(failed)}", file=sys.stderr)

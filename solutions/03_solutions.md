@@ -17,13 +17,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 4 solutions →](04_solutions.md)**
 
 
-本篇是[第三篇正文](../curriculum/02_advanced/03-convolution.md)三道練習的完整解答。每一道都附上可直接執行的
+本篇是[第三篇正文](../docs/archive_articles/03-convolution.md)三道練習的完整解答。每一道都附上可直接執行的
 程式碼（`solutions/03_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/03_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 03](../curriculum/02_advanced/03-convolution.md). Every number quoted below is
+> [article 03](../docs/archive_articles/03-convolution.md). Every number quoted below is
 > printed by the companion script.
 
 ---
@@ -475,5 +475,5 @@ The padding length that makes the two algorithms agree exactly is $N + M - 1 = 1
 
 ## Next
 
-- Back to [article 03](../curriculum/02_advanced/03-convolution.md)
+- Back to [article 03](../docs/archive_articles/03-convolution.md)
 - Continue to [article 04 solutions](04_solutions.md)
