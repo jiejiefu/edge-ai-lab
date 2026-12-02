@@ -15,43 +15,50 @@ SOLUTIONS_DIR = ROOT / "solutions"
 
 BASE_CSS = """
 :root {
-  --bg: #0f172a; --panel: #1e293b; --border: #334155;
-  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
-  --code-bg: #0b1120;
+  --bg: #f8fafc; --panel: #ffffff; --border: #e2e8f0;
+  --text: #0f172a; --muted: #475569; --accent: #0284c7;
+  --accent-soft: #e0f2fe; --code-bg: #0f172a;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+  background: var(--bg); color: var(--text); line-height: 1.75; padding: 32px 20px;
 }
-.container { max-width: 960px; margin: 0 auto; }
-.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
-.nav a { color: var(--accent); text-decoration: none; }
-header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-h1 { margin: 0 0 6px; font-size: 1.6rem; }
-h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+.container { max-width: 980px; margin: 0 auto; }
+.nav { margin-bottom: 20px; font-size: 0.92rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.nav a:hover { text-decoration: underline; }
+header { margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+h1 { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: -0.01em; }
+h2 { margin-top: 32px; font-size: 1.3rem; color: var(--text); border-left: 4px solid var(--accent); padding-left: 10px; }
 h3 { margin-top: 20px; font-size: 1.05rem; }
 p, li { color: var(--text); }
 .muted { color: var(--muted); }
-.cell { margin-bottom: 18px; }
-.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
-.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
-pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+.cell { margin-bottom: 20px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+.cell-code { background: var(--code-bg); border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+.cell-label { font-size: 0.75rem; color: #94a3b8; padding: 6px 14px; background: #1e293b; border-bottom: 1px solid #334155; font-family: ui-monospace, monospace; }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
-.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
-.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.cell-md code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid #334155; padding: 14px; background: #ffffff; color: #0f172a; }
+.output pre { color: #0f172a; padding: 6px 0; }
+.output img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px auto; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin-top: 16px; }
 a.card {
-  display: block; text-decoration: none; color: inherit;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+  display: flex; flex-direction: column; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
-a.card:hover { border-color: var(--accent); }
+a.card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.12); }
+.card-thumb { width: 100%; height: 150px; object-fit: contain; background: #ffffff; border-bottom: 1px solid var(--border); padding: 8px; }
+.card-thumb-empty { width: 100%; height: 150px; background: linear-gradient(135deg, #e0f2fe, #f1f5f9); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+.card-body { padding: 16px; }
 .card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
 .card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
-details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-top: 18px; }
 summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; }
 """
 
 KATEX_HEAD = """
@@ -59,6 +66,9 @@ KATEX_HEAD = """
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"
+  onload="hljs.highlightAll();"></script>
 """
 
 
@@ -158,6 +168,7 @@ def build_notebooks() -> None:
         for nb_path in nb_files:
             nb = json.loads(nb_path.read_text(encoding="utf-8"))
             cells_html: list[str] = []
+            first_thumb: str | None = None
             for idx, cell in enumerate(nb.get("cells", []), 1):
                 ctype = cell.get("cell_type")
                 src = "".join(cell.get("source", []))
@@ -174,6 +185,8 @@ def build_notebooks() -> None:
                             data = out.get("data", {})
                             if "image/png" in data:
                                 img_b64 = "".join(data["image/png"]).replace("\n", "")
+                                if first_thumb is None:
+                                    first_thumb = img_b64
                                 outs_html.append(f'<img src="data:image/png;base64,{img_b64}" alt="Output plot" />')
                             elif "text/plain" in data:
                                 txt = "".join(data["text/plain"])
@@ -181,7 +194,7 @@ def build_notebooks() -> None:
                     out_block = f'<div class="output">{"".join(outs_html)}</div>' if outs_html else ""
                     cells_html.append(
                         f'<div class="cell cell-code"><div class="cell-label">In [{idx}]</div>'
-                        f'<pre><code>{html.escape(src)}</code></pre>{out_block}</div>'
+                        f'<pre><code class="language-python">{html.escape(src)}</code></pre>{out_block}</div>'
                     )
 
             out_name = f"{nb_path.stem}.html"
@@ -189,9 +202,15 @@ def build_notebooks() -> None:
                 page_wrap(f"{nb_path.stem} — DSP Intuition", nav_root, "\n".join(cells_html)),
                 encoding="utf-8",
             )
+            thumb_html = (
+                f'<img class="card-thumb" src="data:image/png;base64,{first_thumb}" alt="{html.escape(nb_path.stem)}" />'
+                if first_thumb
+                else f'<div class="card-thumb-empty">{html.escape(nb_path.stem)}</div>'
+            )
             cards.append(
-                f'<a class="card" href="{out_name}"><h3>{html.escape(nb_path.stem)}</h3>'
-                f'<p>{len(nb.get("cells", []))} 個單元格（含程式碼與輸出圖表）</p></a>'
+                f'<a class="card" href="{out_name}">{thumb_html}'
+                f'<div class="card-body"><h3>{html.escape(nb_path.stem)}</h3>'
+                f'<p>{len(nb.get("cells", []))} 個單元格（含程式碼與輸出圖表）</p></div></a>'
             )
         index_sections.append(f"<h2>{label}</h2><div class='cards'>{''.join(cards)}</div>")
 
@@ -223,7 +242,7 @@ def build_solutions() -> None:
             py_src = html.escape(py_path.read_text(encoding="utf-8"))
             py_block = (
                 f'<details><summary>展開完整 Python 示範腳本 ({py_path.name})</summary>'
-                f'<pre><code>{py_src}</code></pre></details>'
+                f'<pre><code class="language-python">{py_src}</code></pre></details>'
             )
 
         out_name = f"{md_path.stem}.html"

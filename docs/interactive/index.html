@@ -6,8 +6,8 @@
   <title>DSP Intuition — 互動式實驗室</title>
   <style>
     :root {
-      --bg: #0f172a; --panel: #1e293b; --border: #334155;
-      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+      --bg: #f8fafc; --panel: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #475569; --accent: #0284c7;
     }
     * { box-sizing: border-box; }
     body {
@@ -16,17 +16,18 @@
     }
     .container { max-width: 900px; margin: 0 auto; }
     .nav { margin-bottom: 16px; font-size: 0.9rem; display: flex; gap: 16px; }
-    .nav a { color: var(--accent); text-decoration: none; }
+    .nav a { color: var(--accent); text-decoration: none; font-weight: 500; }
     header { margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
     h1 { margin: 0 0 8px; font-size: 1.75rem; }
     p { margin: 0; color: var(--muted); }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
     a.card {
       display: block; text-decoration: none; color: inherit;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 20px; transition: border-color 0.15s ease, transform 0.15s ease;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     }
-    a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    a.card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.12); }
     .card h2 { margin: 0 0 8px; font-size: 1.1rem; color: var(--accent); }
     .card p { font-size: 0.92rem; color: var(--muted); }
   </style>
