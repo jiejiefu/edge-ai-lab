@@ -1,6 +1,6 @@
-# 訊號處理系列教學 Signal Processing Series
+# DSP Intuition｜用直覺學訊號處理（Python 互動式教材）
 
-本專案提供**雙軌制**的訊號處理學習資源，所有範例皆以 Python（NumPy、SciPy、Matplotlib）實作與視覺化：
+本專案提供**從直覺入門到工程實戰**的數位訊號處理（DSP）學習資源，所有範例皆以 Python（NumPy、SciPy、Matplotlib）實作與視覺化，**所有 Notebook 皆已預先執行並保留圖表輸出，在 GitHub 上免安裝即可直接瀏覽圖文結果**：
 
 1. **初學者互動主線（推薦入門）**：位於 [curriculum/01_beginner/](curriculum/01_beginner/README.md)，8 份 Jupyter Notebook（`00`～`07`），從生活直覺與動手改參數開始。
 2. **進階實戰與工程專題**：位於 [curriculum/02_advanced/](curriculum/02_advanced/README.md)，8 份 Jupyter Notebook（`08`～`15`），延續同樣的白話直覺與實例，深入 DAC 重建、相位延遲、Z 轉換、Welch PSD、FIR 設計、LMS 自適應濾波、AR 譜估計與多速率處理。
@@ -82,7 +82,7 @@ for f in solutions/[01]*.py; do python3.10 "$f"; done
 ## 目錄結構 Directory Structure
 
 ```
-signal-processing/
+dsp-intuition/
 ├── Makefile                    # Standard task runner (verify-notebooks, figures, build, clean)
 ├── pyproject.toml              # Modern Python project metadata & dependency groups
 ├── requirements.txt            # Pip-compatible dependency floors

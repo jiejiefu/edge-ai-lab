@@ -1,9 +1,12 @@
 [project]
-name = "signal-processing-series"
+name = "dsp-intuition"
 version = "2.0.0"
-description = "Dual-track Signal Processing curriculum: beginner interactive notebooks + advanced bilingual reference series."
+description = "DSP Intuition: Interactive, intuition-first Digital Signal Processing curriculum in Python (16 Jupyter Notebooks)."
 readme = "README.md"
 requires-python = ">=3.10"
+
+[project.urls]
+Repository = "https://github.com/jiejiefu/dsp-intuition"
 dependencies = [
     "numpy>=1.21",
     "scipy>=1.9",
