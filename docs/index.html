@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSP Intuition — Interactive Signal Processing Labs</title>
+  <title>DSP Intuition — 數位訊號處理直覺實驗室</title>
   <style>
     :root {
       --bg: #0f172a; --panel: #1e293b; --border: #334155;
@@ -11,49 +11,71 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.6; padding: 48px 24px;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.7; padding: 48px 24px;
     }
-    .container { max-width: 900px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; }
     header { margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
     h1 { margin: 0 0 10px; font-size: 2rem; }
+    h2 { margin-top: 32px; font-size: 1.25rem; color: var(--accent); }
     p { margin: 0; color: var(--muted); }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
     .cta {
-      display: inline-block; margin-top: 18px; padding: 10px 18px;
+      display: inline-block; padding: 10px 18px;
       background: var(--accent); color: #0f172a; font-weight: 700;
       border-radius: 8px; text-decoration: none;
     }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+    .cta.secondary {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
     a.card {
       display: block; text-decoration: none; color: inherit;
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       padding: 20px; transition: border-color 0.15s ease, transform 0.15s ease;
     }
     a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .card h2 { margin: 0 0 8px; font-size: 1.08rem; color: var(--accent); }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent); }
     .card p { font-size: 0.92rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>DSP Intuition</h1>
-      <p>Visual, zero-install interactive labs for building real intuition in Digital Signal Processing.</p>
-      <a class="cta" href="interactive/index.html">Open Interactive Labs →</a>
+      <h1>DSP Intuition — 數位訊號處理直覺實驗室</h1>
+      <p>免安裝、純前端的互動視覺化與音訊實驗，結合完整課程 Jupyter Notebooks 與練習解答。</p>
+      <div class="actions">
+        <a class="cta" href="interactive/index.html">進入互動實驗室 →</a>
+        <a class="cta secondary" href="curriculum/index.html">瀏覽完整課程 Notebooks (16 篇)</a>
+        <a class="cta secondary" href="solutions/index.html">查看練習解答與程式 (12 單元)</a>
+      </div>
     </header>
 
+    <h2>互動式實驗室（支援即時視覺化與聲音播放）</h2>
     <div class="cards">
       <a class="card" href="interactive/sampling_aliasing.html">
-        <h2>1. Sampling, Aliasing &amp; Audio</h2>
-        <p>Explore Nyquist sampling, reconstruction, and hear aliasing fold back in real time.</p>
+        <h3>1. 取樣、混疊與即時音訊</h3>
+        <p>調整訊號頻率與取樣率，觀察時域重建與頻譜摺疊，並親耳聽見超過 Nyquist 頻率後的混疊失真。</p>
       </a>
       <a class="card" href="interactive/windowing_leakage.html">
-        <h2>2. Windowing &amp; Spectral Leakage</h2>
-        <p>Compare window functions, off-bin leakage, and zero-padding interpolation.</p>
+        <h3>2. 窗函數與頻譜洩漏</h3>
+        <p>比較 Rectangular、Hann、Hamming、Blackman 窗函數，觀察非整數 bin 洩漏與 Zero-padding 效果。</p>
       </a>
       <a class="card" href="interactive/filter_pole_zero.html">
-        <h2>3. Pole-Zero &amp; Filter Response</h2>
-        <p>Move poles and zeros on the Z-plane to inspect magnitude, impulse response, and stability.</p>
+        <h3>3. 數位濾波器極零點與響應</h3>
+        <p>在 Z 平面移動共軛極點與零點，即時觀察振幅響應、脈衝響應 $h[n]$ 與系統穩定度。</p>
+      </a>
+    </div>
+
+    <h2>課程教材與解答</h2>
+    <div class="cards">
+      <a class="card" href="curriculum/index.html">
+        <h3>完整課程 Notebooks</h3>
+        <p>收錄基礎篇（00–07）與進階篇（08–15）共 16 份 Notebook，完整呈現 Markdown 推導、程式碼與輸出圖表。</p>
+      </a>
+      <a class="card" href="solutions/index.html">
+        <h3>練習解答與示範程式</h3>
+        <p>提供 01–12 單元練習題的詳細解答說明，並可展開檢視對應的 Python 驗證腳本。</p>
       </a>
     </div>
   </div>

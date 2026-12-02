@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 08 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>08｜統計訊號處理與 PSD 估計：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/11_psd_and_welch.ipynb" style="color:#38bdf8">11 功率譜密度與 Welch</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/08-statistical-psd.md" style="color:#38bdf8">08-statistical-psd.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/08_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：非高斯白雜訊會讓週期圖（Periodogram）的變異數變大嗎？</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題認為非高斯分布會破壞 $\chi^2_2$ 假設、讓單 bin 相對標準差（CV）偏離 1，並產生非零偏差；實測在<strong>高斯（峰度 3.0）、均勻（1.8）、Laplace（6.0）</strong>三種分布下 CV 全都穩穩落在 <code>0.997 ~ 1.007</code>（無偏、CV = 1），唯有四階矩無窮大的 <strong>Student $t_{\nu=3}$</strong> 才會爆掉（<code>1.14 → 1.53</code>）。</p>
+<h3>為什麼？</h3>
+<p>因為 FFT 的每一個 bin 都是 $L$ 個隨機樣本的加權和。只要樣本的四階矩有限，<strong>中心極限定理（CLT）</strong>就會把這個和拉向複高斯分布，原本的非高斯性只剩 $O(1/L)$ 的微弱修正！另外，不管哪種分布（包含高斯），<strong>未去均值的 DC bin</strong> CV 永遠是 $\sqrt{2} \approx 1.414$（因為只有 1 個實數自由度 $\chi^2_1$）。</p>
+<p>!<a href="../assets/solutions/sol08_nongaussian.png" style="color:#38bdf8">練習 1：四種分布的單 bin CV 比較，僅無限四階矩的 Student-t 會持續發散</a></p>
+<p>---</p>
+<h2>練習 2：分段平均（Welch）與窗函數對「旁瓣」與「變異數」的影響</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題寫「分段後旁瓣變高且整體變異數變大」——<strong>只對了一半</strong>：不加窗分段確實讓旁瓣變高（矩形窗 <code>-13.26 dB</code> vs Hann <code>-31.48 dB</code>），但分段平均會讓變異數<strong>大幅下降</strong>（<code>0.992 → 0.451</code>），這正是 Welch 法存在的意義！</p>
+<h3>實測重點</h3>
+<ul>
+<li><strong>Welch 法的代價是 ENBW（等效噪聲帶寬）</strong>：選用平滑窗（如 Hann、Blackman）能把強訊號旁的洩漏壓到 <code>-58 dB</code> 以下，但代價是主瓣變寬，必須配合 <code>50%</code>～<code>75%</code> 重疊來補回被窗函數壓掉的樣本資訊。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol08_sidelobe.png" style="color:#38bdf8">練習 2a：不同分段與加窗策略的旁瓣洩漏比較</a></p>
+<p>!<a href="../assets/solutions/sol08_enbw_trade.png" style="color:#38bdf8">練習 2b：ENBW 與變異數下降的權衡關係</a></p>
+<p>---</p>
+<h2>練習 3：相干性（Coherence）估計與隨機訊號的關聯度</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題預期相干性高原高度等於功率比 $P_{\text{shared}}/(P_{\text{shared}}+P_{\text{own}})$；實際上 <code>scipy.signal.coherence</code> 回傳的是<strong>平方相干性（Magnitude-squared coherence）</strong>，因此當共同功率佔比為 $0.8$ 時，高原會收斂在 <strong>$0.8^2 = 0.6400$</strong>（而非 <code>0.80</code> 或 <code>0.84</code>）。</p>
+<h3>工程避坑</h3>
+<p>看 <code>coherence()</code> 結果時要記得它已經取了<strong>平方</strong>（值域 0～1 代表功率相關比例，開根號才是振幅相關係數），且分段數不夠多時，就算兩條完全無關的白雜訊也會出現高達 <code>0.2~0.3</code> 的假性相干地板，務必確保有足夠多段平均（例如 $K \ge 16$ 段）。</p>
+<p>!<a href="../assets/solutions/sol08_coherence.png" style="color:#38bdf8">練習 3：不同分段數下的平方相干性高原與雜訊地板收斂</a></p></div><details><summary>展開完整 Python 示範腳本 (08_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 08 — exercise solutions.
+
+Generates
+    assets/solutions/sol08_nongaussian.png   where chi^2_2 fails, and where it does not
+    assets/solutions/sol08_sidelobe.png      roll-off rates, the unwindowed-Welch
+                                            trap, and the overlap sweep
+    assets/solutions/sol08_enbw_trade.png    ENBW against the single-bin reading
+    assets/solutions/sol08_coherence.png     attribution, and the resolution near unity
+
+Every number quoted in solutions/08_solutions.md is printed here. Ensemble
+statistics use fixed Generator objects rather than the global seed, so each table
+is reproducible regardless of how many draws the earlier sections made.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.signal import coherence, get_window, periodogram, welch
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+FS = 1000.0
+ONE_SIDED = 2.0 / FS                 # unit-variance white noise, per-Hz density
+WHITE_DB = 10.0 * np.log10(ONE_SIDED)
+PRETTY = {&quot;boxcar&quot;: &quot;Rectangular&quot;, &quot;hann&quot;: &quot;Hann&quot;, &quot;hamming&quot;: &quot;Hamming&quot;,
+          &quot;blackman&quot;: &quot;Blackman&quot;}
+WINDOWS = theme.default_windows()
+COLS = {&quot;boxcar&quot;: theme.C_ERROR, &quot;hann&quot;: theme.C_TRUTH, &quot;hamming&quot;: theme.C_ESTIMATE,
+        &quot;blackman&quot;: theme.C_REFERENCE}
+D_OCT = 20 * np.log10(2.0)           # 6.0206 dB per octave
+
+
+def periodogram_seg(x, drop=0):
+    &quot;&quot;&quot;One-sided density periodogram of x: rectangular window, constant removed.
+
+    scipy&#x27;s scaling, 2|X|^2/L with the DC and Nyquist bins halved. A relative
+    standard deviation is scale-free, so the constant cannot move any spread
+    reported below -- which is the point part (b) of exercise 1 turns out to make.
+    &quot;&quot;&quot;
+    seg = np.asarray(x[:x.size - drop], dtype=float)
+    seg = seg - seg.mean()
+    S = np.abs(np.fft.rfft(seg)) ** 2 / (FS * seg.size)
+    S[1:] *= 2.0
+    if seg.size % 2 == 0:
+        S[-1] *= 0.5
+    return S
+
+
+def bin_slice(L):
+    &quot;&quot;&quot;Bin indices covering 40-460 Hz: away from DC and from Nyquist.&quot;&quot;&quot;
+    df = FS / L
+    return slice(int(round(40.0 / df)), int(round(460.0 / df)))
+
+
+def cv_of(tr):
+    &quot;&quot;&quot;Median over bins of the coefficient of variation across the ensemble.
+
+    Measured bin by bin on purpose. Averaging the PSD across bins first divides
+    the measured spread by sqrt(n_bins), which hides the effect under study.
+    &quot;&quot;&quot;
+    return float(np.median(tr.std(axis=0, ddof=1) / tr.mean(axis=0)))
+
+
+DISTS = [
+    (&quot;gaussian&quot;, 3.0, &quot;Gaussian&quot;),
+    (&quot;uniform&quot;, 1.8, &quot;Uniform&quot;),
+    (&quot;laplace&quot;, 6.0, &quot;Laplace&quot;),
+    (&quot;student_t3&quot;, np.inf, &quot;Student t nu=3&quot;),
+]
+KAPPA_TXT = {3.0: &quot;3.0&quot;, 1.8: &quot;1.8&quot;, 6.0: &quot;6.0&quot;, np.inf: r&quot;\infty&quot;}
+DCOL = {&quot;gaussian&quot;: theme.C_MEASURED, &quot;uniform&quot;: theme.C_TRUTH,
+        &quot;laplace&quot;: theme.C_ESTIMATE, &quot;student_t3&quot;: theme.C_ERROR}
+
+
+def kappa_str(kappa):
+    return &quot;inf&quot; if not np.isfinite(kappa) else f&quot;{kappa:.1f}&quot;
+
+
+TRUE_VAR = {&quot;gaussian&quot;: 1.0, &quot;uniform&quot;: 1.0 / 3.0, &quot;laplace&quot;: 1.0,
+            &quot;student_t3&quot;: 1.5}       # scipy&#x27;s standard_t(3) has var = df/(df-2)
+
+
+def draw(kind, n, rng):
+    if kind == &quot;gaussian&quot;:
+        return rng.standard_normal(n)
+    if kind == &quot;uniform&quot;:
+        return rng.uniform(-1.0, 1.0, n)
+    if kind == &quot;laplace&quot;:
+        return rng.laplace(0.0, 1.0 / np.sqrt(2.0), n)
+    return rng.standard_t(3.0, size=n)
+
+
+# ==========================================================================
+# Exercise 1 — where does the periodogram&#x27;s inconsistency break down?
+# ==========================================================================
+theme.exercise(1, &quot;non-Gaussian records, and where chi^2_2 actually fails&quot;)
+
+# The exercise&#x27;s premise is that the chi-squared assumption &quot;fails&quot; for
+# non-Gaussian i.i.d. samples, so a bin&#x27;s variance must differ. The mechanism to
+# test is the central limit theorem, because
+#
+#     X_k = sum_n x_n e^{-j 2 pi k n / L}
+#
+# is a sum of L INDEPENDENT terms whose fourth moment is kappa times the square of
+# their second. Real and imaginary parts are each sums of L i.i.d. variables, so
+# both are asymptotically Gaussian whatever kappa is; kappa enters only the
+# O(1/L) correction. At L = 256 that correction is a fraction of a percent, well
+# below the ensemble noise of the measurement itself. The regime where kappa
+# DOES decide the variance is E|x|^4 = infinity.
+
+N_REC = 10_000
+L0 = 256
+BLOCKS = 8
+R = 400
+B0 = bin_slice(L0)
+
+print(f&quot;\n  Records of {N_REC} samples; periodogram of nperseg = {L0} &quot;
+      f&quot;(delta f = {FS / L0:.4f} Hz)&quot;)
+print(f&quot;  {R} independent records x {BLOCKS} non-overlapping blocks = &quot;
+      f&quot;{R * BLOCKS} periodograms per distribution&quot;)
+print(f&quot;  spread measured bin by bin over the interior bins {B0.start}-&quot;
+      f&quot;{B0.stop - 1}, then medianed over bins&quot;)
+
+
+def ensemble(kind, drop=0, n_records=R, blocks=BLOCKS, length=L0, seed=20260518):
+    rng = np.random.default_rng(seed)
+    bs = bin_slice(length)
+    tr = np.empty((n_records * blocks, bs.stop - bs.start))
+    for r in range(n_records):
+        rec = draw(kind, max(N_REC, blocks * length + drop), rng)
+        for b in range(blocks):
+            blk = rec[b * length:b * length + length]
+            tr[r * blocks + b] = periodogram_seg(blk, drop=drop)[bs]
+    return tr
+
+
+ens = {kind: ensemble(kind) for kind, _, _ in DISTS}
+theme.table(
+    [[lab, kappa_str(kap), f&quot;{cv_of(ens[kind]):.4f}&quot;]
+     for kind, kap, lab in DISTS],
+    [&quot;distribution&quot;, &quot;kurtosis&quot;, &quot;measured CV of one interior bin&quot;])
+print(&quot;\n  chi^2_2 predicts a relative standard deviation of 1.0000 for every&quot;)
+print(&quot;  interior bin of every i.i.d. record with a finite variance, and the three&quot;)
+print(&quot;  distributions with a finite fourth moment all read 1 to the precision the&quot;)
+print(&quot;  ensemble can resolve. kappa moves the O(1/L) correction, not the limit;&quot;)
+print(f&quot;  the standard error of each estimate here is about &quot;
+      f&quot;{100 / np.sqrt(2 * R * BLOCKS):.1f} %.&quot;)
+
+# The mechanism behind that agreement: the CLT acts on the L-term weighted SUM, not
+# on a single term, so kurtosis can only reach the variance through an O(1/L)
+# correction. Print the correction and the ratio it predicts, next to what was
+# measured, so the article can quote both.
+print(&quot;\n  Mechanism: the CLT applies to the L-term weighted sum, so the complex&quot;)
+print(&quot;  Gaussian limit -- and hence chi^2_2 -- holds whatever the input law is.&quot;)
+print(&quot;  A real record splits into L/2 real and L/2 imaginary degrees of freedom,&quot;)
+print(&quot;  which is where the factor 2 in the reference CV comes from.&quot;)
+print(f&quot;\n  {&#x27;distribution&#x27;:&lt;14}{&#x27;kappa&#x27;:&gt;8}{&#x27;2/sqrt(L)&#x27;:&gt;12}&quot;
+      f&quot;{&#x27;(kappa-3)/2L&#x27;:&gt;14}{&#x27;predicted&#x27;:&gt;12}{&#x27;measured&#x27;:&gt;12}{&#x27;measured %&#x27;:&gt;12}&quot;)
+for kind, kap, lab in DISTS:
+    cv_ref = 2.0 / np.sqrt(L0)
+    if not np.isfinite(kap):
+        corr, pred = np.inf, np.inf
+    else:
+        corr = (kap - 3.0) / (2.0 * L0)
+        pred = np.sqrt(1.0 + corr)
+    meas = cv_of(ens[kind])
+    print(f&quot;  {lab:&lt;14}{kappa_str(kap):&gt;8}{cv_ref:&gt;12.4f}&quot;
+          f&quot;{(&#x27;inf&#x27; if not np.isfinite(corr) else f&#x27;{100 * corr:.2f} %&#x27;):&gt;14}&quot;
+          f&quot;{(&#x27;inf&#x27; if not np.isfinite(pred) else f&#x27;{pred:.4f}&#x27;):&gt;12}&quot;
+          f&quot;{meas:&gt;12.4f}{100 * (meas / 1.0 - 1.0):&gt;11.2f} %&quot;)
+print(&quot;\n  So kurtosis does change the variance, but as an O(1/L) correction, never as&quot;)
+print(&quot;  a change of the limit. The only record whose limit is not reachable is the&quot;)
+print(&quot;  one with an infinite fourth moment.&quot;)
+
+# (b) The DC-corrected version: drop one sample before the DFT and renormalise by
+# hand. A coefficient of variation cannot move under a rescaling, and dropping one
+# sample changes kappa by O(1/L), so nothing should move.
+fixed = {k: ensemble(k, drop=1) for k, _, _ in DISTS}
+refine = np.sqrt(L0 / (L0 - 1.0))          # what chi^2_2L would predict for L-1
+theme.table(
+    [[lab, kappa_str(kap), f&quot;{cv_of(ens[kind]):.4f}&quot;, f&quot;{cv_of(fixed[kind]):.4f}&quot;,
+      f&quot;{cv_of(fixed[kind]) / cv_of(ens[kind]):.5f}&quot;, f&quot;{refine:.5f}&quot;]
+     for kind, kap, lab in DISTS],
+    [&quot;distribution&quot;, &quot;kurtosis&quot;, &quot;CV at L=256&quot;, &quot;CV at L=255&quot;, &quot;measured ratio&quot;,
+     &quot;chi^2_2L refines&quot;])
+print(f&quot;\n  The measured ratio sits between {min(cv_of(fixed[k]) / cv_of(ens[k]) for k, _, _ in DISTS):.5f}&quot;)
+print(f&quot;  and {max(cv_of(fixed[k]) / cv_of(ens[k]) for k, _, _ in DISTS):.5f}, against the &quot;
+      f&quot;{refine:.5f} that a chi^2_2L refinement of the finite-L law predicts.&quot;)
+print(&quot;  Renormalisation cannot move a ratio by construction, so the whole effect&quot;)
+print(&quot;  available to the DC correction is the single dropped sample, worth 0.2 %.&quot;)
+
+# The one bin where the chi-squared law really does fail, and for a reason that
+# has nothing to do with the distribution: the raw, un-centred DC bin is a sum of
+# L copies of the SAME variable, so the central limit theorem never applies.
+dc_trace, dc_pred = {}, {}
+for kind, kappa, lab in DISTS:
+    rng = np.random.default_rng(444)
+    v = np.array([np.abs(np.sum(draw(kind, L0, rng))) ** 2 / L0
+                  for _ in range(20000)])
+    dc_trace[kind] = float(v.std(ddof=1) / v.mean())
+    dc_pred[kind] = (np.inf if not np.isfinite(kappa)
+                     else float(np.sqrt(2.0 + (kappa - 3.0) / L0)))
+theme.table(
+    [[lab, kappa_str(kap), f&quot;{dc_trace[kind]:.4f}&quot;,
+      &quot;inf&quot; if not np.isfinite(dc_pred[kind]) else f&quot;{dc_pred[kind]:.4f}&quot;,
+      f&quot;{np.sqrt(2.0):.4f}&quot;]
+     for kind, kap, lab in DISTS],
+    [&quot;distribution&quot;, &quot;kurtosis&quot;, &quot;raw DC bin CV&quot;, &quot;sqrt(2 + (k-3)/L)&quot;,
+     &quot;sqrt(2)&quot;])
+print(f&quot;\n  The raw, un-centred DC bin reads about sqrt(2) = {np.sqrt(2.0):.4f}, not&quot;)
+print(&quot;  1, for every distribution INCLUDING the Gaussian one, and the exact value&quot;)
+print(&quot;  sqrt(2 + (kappa - 3)/L) only moves it in the third decimal. sum_n x_n is L&quot;)
+print(&quot;  copies of one variable, so Var((sum x_n)^2) = 2 L^2 sigma^4 exactly and&quot;)
+print(&quot;  the bin is chi^2_1, never chi^2_2. Subtracting the mean does not repair&quot;)
+print(&quot;  it, it drives the bin to exactly zero. This is the only DC effect a&quot;)
+print(&quot;  single-bin variance can show, and it is a property of the bin.&quot;)
+
+# The regime where the fourth moment does decide: E|x|^4 = infinity. Then
+# Var(|X_k|^2) is itself infinite, the estimator has no finite variance, and the
+# measured spread keeps growing with the ensemble instead of converging.
+ENS_SIZES = [100, 400, 1600, 6400]
+ens_grow = {}
+for kind, kappa, lab in DISTS:
+    rng = np.random.default_rng(77)
+    recs = np.array([periodogram_seg(draw(kind, L0, rng))[B0]
+                     for _ in range(ENS_SIZES[-1])])
+    ens_grow[kind] = [cv_of(recs[:q]) for q in ENS_SIZES]
+theme.table(
+    [[lab] + [f&quot;{v:.4f}&quot; for v in ens_grow[k]] for k, _, lab in DISTS],
+    [&quot;distribution&quot;, *[f&quot;R = {q}&quot; for q in ENS_SIZES]])
+for kind, kappa, lab in DISTS:
+    g = ens_grow[kind]
+    print(f&quot;  {lab:20s} CV changes by {g[-1] / g[0]:.4f}x from R = {ENS_SIZES[0]} &quot;
+          f&quot;to R = {ENS_SIZES[-1]}&quot;
+          + (&quot;   &lt;- no finite variance, it keeps climbing&quot;
+             if not np.isfinite(kappa) else &quot;&quot;))
+
+# (c) Raise N from 256 to 65536 and repeat.
+N_SWEEP = [256, 1024, 4096, 65536]
+R_SWEEP = 200
+sweep_cv, sweep_tot, sweep_bin = {}, {}, {}
+for L in N_SWEEP:
+    for kind, kappa, lab in DISTS:
+        tr = ensemble(kind, n_records=R_SWEEP, blocks=1, length=L, seed=31 + L)
+        sweep_cv[(kind, L)] = cv_of(tr)
+        # What converges is the INTEGRATED spectrum: by Parseval the sum over
+        # every bin of |X_k|^2/N is exactly the record&#x27;s own power, whose relative
+        # error falls as 1/sqrt(2N). What does not converge is any single bin.
+        rng = np.random.default_rng(31 + L)
+        pw = np.array([np.mean(draw(kind, L, rng) ** 2) for _ in range(400)])
+        sweep_tot[(kind, L)] = float(np.median(
+            np.abs(pw / TRUE_VAR[kind] - 1.0)))
+        sweep_bin[(kind, L)] = float(np.median(np.abs(
+            tr.mean(axis=0) / ONE_SIDED - 1.0)))
+    print(f&quot;  nperseg = {L:6d} done&quot;)
+print()
+theme.table(
+    [[f&quot;{L:6d}&quot;] + [f&quot;{sweep_cv[(k, L)]:.4f}&quot; for k, _, _ in DISTS]
+     for L in N_SWEEP],
+    [&quot;nperseg&quot;] + [lab for _, _, lab in DISTS])
+theme.table(
+    [[f&quot;{L:6d}&quot;] + [f&quot;{sweep_tot[(k, L)]:.4f}&quot; for k, _, _ in DISTS]
+     for L in N_SWEEP],
+    [&quot;nperseg&quot;] + [lab for _, _, lab in DISTS])
+print(&quot;  upper table: relative standard deviation of ONE interior bin (does not move)&quot;)
+print(&quot;  lower table: relative error of the INTEGRATED spectrum, i.e. of the&quot;)
+print(&quot;  record&#x27;s own power against the record&#x27;s true variance, normalised away&quot;)
+print(f&quot;  i.e. {1 / np.sqrt(2 * N_SWEEP[0]):.4f} then {1 / np.sqrt(2 * N_SWEEP[-1]):.4f})&quot;)
+print(f&quot;  For reference the ensemble-averaged SINGLE bin sits at &quot;
+      f&quot;{min(v for k, L in sweep_bin for v in [sweep_bin[(k, L)]]):.4f} to&quot;)
+print(f&quot;  {max(sweep_bin[(k, L)] for k, _, _ in DISTS for L in N_SWEEP):.4f}, because its&quot;)
+print(f&quot;  error is set by the ensemble size (1/sqrt({R_SWEEP}) = &quot;
+      f&quot;{1 / np.sqrt(R_SWEEP):.3f}) and not by N at all.&quot;)
+for kind, kappa, lab in DISTS:
+    cvs = [sweep_cv[(kind, L)] for L in N_SWEEP]
+    tots = [sweep_tot[(kind, L)] for L in N_SWEEP]
+    print(f&quot;  {lab:20s} CV {cvs[0]:.4f} -&gt; {cvs[-1]:.4f} &quot;
+          f&quot;({abs(cvs[-1] / cvs[0] - 1) * 100:.2f} % change)   &quot;
+          f&quot;integrated error {tots[0]:.4f} -&gt; {tots[-1]:.4f}&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+
+ax = axes[0]
+grid = np.linspace(-8, 8, 801)
+PDFS = {
+    &quot;gaussian&quot;: np.exp(-0.5 * grid ** 2) / np.sqrt(2 * np.pi),
+    &quot;uniform&quot;: (np.abs(grid) &lt; 1).astype(float) * 0.5,
+    &quot;laplace&quot;: np.exp(-np.abs(grid) * np.sqrt(2.0)) / np.sqrt(2.0),
+    &quot;student_t3&quot;: 0.36755 * (1.0 + grid ** 2 / 3.0) ** -2.0,
+}
+for kind, kappa, lab in DISTS:
+    ax.plot(grid, PDFS[kind], color=DCOL[kind], lw=1.7,
+            label=f&quot;{lab} ($\\kappa$ = {KAPPA_TXT[kappa]})&quot;)
+ax.set_xlim(-8, 8)
+ax.set_ylim(0, 0.78)
+ax.set_xlabel(&quot;x&quot;)
+ax.set_ylabel(&quot;density&quot;)
+ax.set_title(&quot;(a) Four unit-variance records;\nonly one lacks a finite 4th moment&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+for kind, kappa, lab in DISTS:
+    ax.loglog(ENS_SIZES, ens_grow[kind], marker=&quot;o&quot;, ms=5, color=DCOL[kind],
+              lw=1.6, label=lab)
+ax.axhline(1.0, color=theme.C_REFERENCE, ls=&quot;--&quot;, lw=1.3,
+           label=r&quot;$\chi^2_2$ law = 1&quot;)
+for q, cv in zip(ENS_SIZES, ens_grow[&quot;student_t3&quot;]):
+    ax.annotate(f&quot;{cv:.3f}&quot;, xy=(q, cv), xytext=(0, 8), textcoords=&quot;offset points&quot;,
+                fontsize=7.6, color=theme.C_ERROR, ha=&quot;center&quot;)
+ax.set_ylim(0.85, max(ens_grow[&quot;student_t3&quot;]) * 1.5)
+ax.set_xlabel(&quot;ensemble size (independent records)&quot;)
+ax.set_ylabel(&quot;measured relative standard deviation&quot;)
+ax.set_title(&quot;(b) Only the infinite-fourth-moment record\nkeeps moving; the rest sit on 1&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+for kind, kappa, lab in DISTS:
+    ax.loglog(N_SWEEP, [sweep_cv[(kind, L)] for L in N_SWEEP], marker=&quot;o&quot;, ms=5,
+              color=DCOL[kind], lw=1.6, label=lab)
+ax.axhline(1.0, color=theme.C_REFERENCE, ls=&quot;--&quot;, lw=1.3,
+           label=r&quot;$\chi^2_2$ law = 1&quot;)
+ax.set_ylim(0.7, sweep_cv[(&quot;student_t3&quot;, N_SWEEP[-1])] * 1.6)
+ax.set_xlabel(&quot;record length $N$ (bins)&quot;)
+ax.set_ylabel(&quot;measured relative standard deviation&quot;)
+ax.set_title(&quot;(c) 256 -&gt; 65536 samples: the Gaussian row moves by &quot;
+             f&quot;{abs(sweep_cv[(&#x27;gaussian&#x27;, N_SWEEP[-1])] / sweep_cv[(&#x27;gaussian&#x27;, N_SWEEP[0])] - 1) * 100:.2f} %,\nthe three finite-fourth-moment rows &quot;
+             &quot;all stay on 1&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.0, ncol=2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 1 — the central limit theorem, not the kurtosis, sets a &quot;
+             &quot;single periodogram bin&#x27;s variance&quot;, fontsize=12.5, y=1.02)
+p = theme.save(fig, &quot;sol08_nongaussian.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+# ==========================================================================
+# Exercise 2 — side-lobe roll-off, the unwindowed-Welch trap, ENBW, overlap
+# ==========================================================================
+theme.exercise(2, &quot;side-lobe roll-off, unwindowed Welch, ENBW and overlap&quot;)
+
+# A side-lobe roll-off needs a main lobe, and a main lobe needs a tone: a white
+# record has none, every bin of it is statistically identical. So the probe is a
+# tone landing exactly on a bin centre. It is a COMPLEX tone on purpose. A real
+# sinusoid also puts an image at -f0, i.e. 2K bins away, and that image lands in
+# the same side-lobe region and contaminates the measurement; a complex
+# exponential has one frequency and reproduces the window&#x27;s own |W| exactly.
+NP_S = 1024
+DF_S = FS / NP_S
+K_TONE = 51
+F_TONE_S = K_TONE * DF_S
+OVERSAMPLE = 16
+probe = np.exp(2j * np.pi * F_TONE_S * np.arange(NP_S) / FS)
+ENV_LO = [4, 8, 16, 32]
+
+print(f&quot;\n  Probe: a complex tone at {F_TONE_S:.4f} Hz = bin {K_TONE} exactly &quot;
+      f&quot;(delta f = {DF_S:.4f} Hz, nperseg = {NP_S}),&quot;)
+print(f&quot;  spectrum evaluated on a {OVERSAMPLE}x zero-padded grid, so the side-lobe&quot;)
+print(&quot;  envelope is read in four octave bands [4,8) [8,16) [16,32) [32,64) bins.&quot;)
+
+
+def window_moments(w, P=4):
+    &quot;&quot;&quot;Coefficients of w[n] = a0 + sum_p a_p cos(2 pi p n / N), and the moment sums.
+
+    For a periodic window,
+        W(v) = (sin(pi v) / N) * (N/pi) * sum_{k&gt;=0} M_{2k} / v^{2k+1},
+    with M_{2k} = sum_p a_p p^{2k} and M_0 = a_0 + sum_p a_p. The side-lobe
+    envelope therefore falls as 1/v, 1/v^3 or 1/v^5 according to the LOWEST moment
+    that fails to cancel -- not according to the window&#x27;s polynomial degree.
+    &quot;&quot;&quot;
+    N = w.size
+    n = np.arange(N)
+    a = np.array([w.mean()] + [(2.0 / N) * np.sum(w * np.cos(2 * np.pi * p * n / N))
+                               for p in range(1, P + 1)])
+    pw = np.arange(a.size)
+    m0, m2, m4 = [(a * pw ** k).sum() for k in (0, 2, 4)]
+    expo = 1 if abs(m0) &gt; 1e-6 else (3 if abs(m2) &gt; 1e-6 else 5)
+    return a, (m0, m2, m4), expo
+
+
+lobe = {}
+print(f&quot;\n  {&#x27;window&#x27;:&lt;13}{&#x27;octave 4-8&#x27;:&gt;12}{&#x27;8-16&#x27;:&gt;9}{&#x27;16-32&#x27;:&gt;9}{&#x27;32-64&#x27;:&gt;9}&quot;
+      f&quot;{&#x27;fitted&#x27;:&gt;11}{&#x27;predicted&#x27;:&gt;11}{&#x27;peak side lobe&#x27;:&gt;16}&quot;)
+for wname in WINDOWS:
+    w = get_window(wname, NP_S, fftbins=True)
+    Xz = np.abs(np.fft.fft(w * probe, OVERSAMPLE * NP_S))
+    Xn = Xz / Xz.max()
+    kk = int(Xz.argmax())
+    u = (np.arange(Xz.size) - kk) / OVERSAMPLE
+    env = [20 * np.log10(Xn[(u &gt;= lo) &amp; (u &lt; 2 * lo)].max()) for lo in ENV_LO]
+    slope = float(np.polyfit(np.log2(ENV_LO), env, 1)[0])
+    # Peak side lobe: the first deep null is the main lobe&#x27;s edge, so the
+    # following three bins hold the first side lobe for all four windows.
+    # Search forward from the peak only: the array also contains the probe&#x27;s
+    # negative-frequency image at v = -2K, which sits at a spectral null and would
+    # otherwise be mistaken for the main lobe&#x27;s edge.
+    i_null = kk + int(np.argmax(Xn[kk:] &lt; 1e-6))
+    psl = float(20 * np.log10(Xn[i_null + 1:i_null + 3 * OVERSAMPLE + 1].max()))
+    a, mom, expo = window_moments(w)
+    enbw = NP_S * np.sum(w ** 2) / np.sum(w) ** 2
+    lobe[wname] = dict(u=u, Xn=Xn, Xn_off=Xn[kk:], env=env, slope=slope,
+                       psl=psl, a=a, mom=mom,
+                       expo=expo, enbw=enbw, pred=-expo * D_OCT)
+    print(f&quot;  {PRETTY[wname]:&lt;13}{env[0]:&gt;12.2f}{env[1]:&gt;9.2f}{env[2]:&gt;9.2f}&quot;
+          f&quot;{env[3]:&gt;9.2f}{slope:&gt;8.2f}dB/oct{-expo * D_OCT:&gt;8.2f}dB/oct{psl:&gt;13.2f} dB&quot;)
+print(&quot;\n  The coefficients a_p of w[n] = a0 + sum_p a_p cos(2 pi p n / N), and the&quot;)
+print(&quot;  moment sums that decide the decay of the side-lobe envelope:&quot;)
+theme.table(
+    [[PRETTY[w], &quot;  &quot;.join(f&quot;{v:+.3f}&quot; for v in lobe[w][&quot;a&quot;][:3]),
+      f&quot;{lobe[w][&#x27;mom&#x27;][0]:+.3e}&quot;, f&quot;{lobe[w][&#x27;mom&#x27;][1]:+.3e}&quot;,
+      f&quot;{lobe[w][&#x27;mom&#x27;][2]:+.3e}&quot;, f&quot;1/v^{lobe[w][&#x27;expo&#x27;]}&quot;]
+     for w in WINDOWS],
+    [&quot;window&quot;, &quot;a0 a1 a2&quot;, &quot;M_0&quot;, &quot;M_2&quot;, &quot;M_4&quot;, &quot;envelope&quot;])
+print(&quot;  The roll-off rate is set by the lowest window moment that fails to&quot;)
+print(&quot;  cancel. Rectangular and Hamming both fail at order 0 (M_0 = 1 and 0.08),&quot;)
+print(&quot;  so both decay as 1/v and both read near -6 dB per octave; Hann and the&quot;)
+print(&quot;  three-term Blackman cancel M_0 and fail at order 2 (M_2 = -0.500 and&quot;)
+print(&quot;  -0.180), so both decay as 1/v^3 and read near -18 dB per octave. The&quot;)
+print(&quot;  often-quoted -30 dB per octave belongs to the four-term Blackman, which&quot;)
+print(&quot;  scipy does not ship; its measured rate is -18, not -30.&quot;)
+
+# (b) Segmented but unwindowed. The exercise predicts higher side lobes and MORE
+# variance after segmentation. Both halves are checked.
+N_W = 4096
+BW = slice(int(40 / DF_S), int(460 / DF_S))
+
+
+def spread_scipy(kind, window, nperseg, noverlap, n_real=500, seed=909):
+    &quot;&quot;&quot;Measured relative standard deviation of one interior bin.
+
+    scipy&#x27;s ``periodogram`` has no nperseg -- it always treats the whole record as
+    one segment -- so a single-periodogram row is fed a record of exactly nperseg
+    samples. That is the only way to make K = 1 mean K = 1.
+    &quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    fn = periodogram if kind == &quot;single&quot; else welch
+    tr = np.array([fn(rng.standard_normal(nperseg if kind == &quot;single&quot; else N_W),
+                      fs=FS, window=window,
+                      **({} if kind == &quot;single&quot;
+                         else dict(nperseg=nperseg, noverlap=noverlap)))[1][BW]
+                   for _ in range(n_real)])
+    k = 1 if kind == &quot;single&quot; else 1 + (N_W - nperseg) // (nperseg - noverlap)
+    return cv_of(tr), k
+
+
+CASE_B = [(&quot;single&quot;, &quot;boxcar&quot;, NP_S, 0, &quot;single periodogram, boxcar&quot;),
+          (&quot;single&quot;, &quot;boxcar&quot;, 2048, 0, &quot;single periodogram, boxcar, L=2048&quot;),
+          (&quot;welch&quot;, &quot;boxcar&quot;, NP_S, 0, &quot;Welch boxcar, no overlap&quot;),
+          (&quot;welch&quot;, &quot;boxcar&quot;, NP_S, NP_S // 2, &quot;Welch boxcar, 50 % overlap&quot;),
+          (&quot;welch&quot;, &quot;hann&quot;, NP_S, 0, &quot;Welch Hann, no overlap&quot;),
+          (&quot;welch&quot;, &quot;hann&quot;, NP_S, NP_S // 2, &quot;Welch Hann, 50 % overlap&quot;)]
+print(f&quot;\n  Segmented versus not: white record of {N_W} samples, nperseg = {NP_S}, &quot;
+      f&quot;500 records per row&quot;)
+print(f&quot;  {&#x27;estimator&#x27;:&lt;36}{&#x27;K&#x27;:&gt;5}{&#x27;measured CV&#x27;:&gt;14}{&#x27;1/sqrt(K)&#x27;:&gt;12}&quot;
+      f&quot;{&#x27;ratio&#x27;:&gt;8}{&#x27;effective K&#x27;:&gt;14}&quot;)
+seg_rows = []
+for kind, wname, nps, nov, lbl in CASE_B:
+    cv, k = spread_scipy(kind, wname, nps, nov)
+    seg_rows.append(dict(label=lbl, w=wname, k=k, cv=cv))
+    print(f&quot;  {lbl:&lt;36}{k:&gt;5d}{cv:&gt;14.4f}{1 / np.sqrt(k):&gt;12.4f}&quot;
+          f&quot;{cv * np.sqrt(k):&gt;8.3f}{1 / cv ** 2:&gt;14.2f}&quot;)
+by_label = {r[&quot;label&quot;]: r for r in seg_rows}
+cv_single = by_label[&quot;single periodogram, boxcar&quot;][&quot;cv&quot;]
+cv_box_50 = by_label[&quot;Welch boxcar, 50 % overlap&quot;][&quot;cv&quot;]
+print(f&quot;\n  The window&#x27;s side-lobe peak is untouched by segmentation: boxcar reads&quot;)
+print(f&quot;  {lobe[&#x27;boxcar&#x27;][&#x27;psl&#x27;]:.2f} dB for the single periodogram and for the 50 %-&quot;)
+print(&quot;  overlapped Welch alike, because both apply the same window to every&quot;)
+print(&quot;  segment. What changes is the noise floor, and it goes DOWN, from&quot;)
+print(f&quot;  {cv_single:.4f} to {cv_box_50:.4f}: a factor {1 / cv_box_50:.2f}, against the&quot;)
+print(f&quot;  1/sqrt(7) = {1 / np.sqrt(7):.4f} that K = 7 independent segments would give.&quot;)
+print(f&quot;  The shortfall is the overlap: 50 %-overlapped unwindowed segments are&quot;)
+print(f&quot;  correlated enough that the effective count is &quot;
+      f&quot;{1 / cv_box_50 ** 2:.2f}, not 7, and the same Welch with a Hann window&quot;)
+print(f&quot;  recovers {by_label[&#x27;Welch Hann, 50 % overlap&#x27;][&#x27;cv&#x27;]:.4f} &quot;
+      f&quot;(effective K = {1 / by_label[&#x27;Welch Hann, 50 % overlap&#x27;][&#x27;cv&#x27;] ** 2:.2f}).&quot;)
+print(f&quot;  So the exercise&#x27;s prediction is half right: unwindowed segmentation does&quot;)
+print(f&quot;  give worse side lobes than a WINDOWED Welch ({lobe[&#x27;boxcar&#x27;][&#x27;psl&#x27;]:.2f} dB&quot;)
+print(f&quot;  against {lobe[&#x27;hann&#x27;][&#x27;psl&#x27;]:.2f} dB at identical K), and it gives less&quot;)
+print(&quot;  variance, not more.&quot;)
+
+# (c) The two-way trade: an off-bin tone exactly half a bin off a centre, so the
+# largest bin integrated over one bin width is the fraction one bin reports.
+OFF_TONE = (K_TONE + 0.5) * DF_S
+probe_half = np.sin(2 * np.pi * OFF_TONE * np.arange(NP_S) / FS)
+TRUE_POWER = 0.5
+trade = []
+for wname in WINDOWS:
+    _, P_h = welch(probe_half, fs=FS, window=wname, nperseg=NP_S, noverlap=0)
+    read = float(P_h.max() * DF_S / TRUE_POWER)
+    # The probe spectrum is stored from the peak outwards, so the half-bin offset
+    # lives at index 0.5*OVERSAMPLE of that array, not of the raw FFT output.
+    scallop = float(np.interp(0.5 * OVERSAMPLE,
+                              np.arange(lobe[wname][&quot;Xn_off&quot;].size),
+                              lobe[wname][&quot;Xn_off&quot;]))
+    trade.append(dict(w=wname, enbw=lobe[wname][&quot;enbw&quot;], scallop=scallop,
+                      closed=scallop ** 2 / lobe[wname][&quot;enbw&quot;], read=read,
+                      db=10 * np.log10(lobe[wname][&quot;enbw&quot;]),
+                      sd=20 * np.log10(scallop)))
+print(f&quot;\n  Off-bin probe at {OFF_TONE:.4f} Hz (bin {K_TONE} + 0.5), A = 1, &quot;
+      f&quot;true power {TRUE_POWER}, K = 1&quot;)
+print(f&quot;  {&#x27;window&#x27;:&lt;13}{&#x27;ENBW&#x27;:&gt;9}{&#x27;noise/bin&#x27;:&gt;13}{&#x27;scallop&#x27;:&gt;12}&quot;
+      f&quot;{&#x27;closed frac&#x27;:&gt;13}{&#x27;measured frac&#x27;:&gt;16}&quot;)
+for t in trade:
+    print(f&quot;  {PRETTY[t[&#x27;w&#x27;]]:&lt;13}{t[&#x27;enbw&#x27;]:&gt;9.3f}{t[&#x27;db&#x27;]:&gt;10.2f} dB&quot;
+          f&quot;{t[&#x27;sd&#x27;]:&gt;9.2f} dB{t[&#x27;closed&#x27;]:&gt;13.4f}{t[&#x27;read&#x27;]:&gt;16.4f}&quot;)
+print(&quot;  noise/bin is 10log10(ENBW). The single-bin reading moves the other way:&quot;)
+print(f&quot;  the rectangular window under-reads the most ({trade[0][&#x27;read&#x27;] * 100:.1f} % of&quot;)
+print(f&quot;  the tone&#x27;s power) and has the noisiest bin ({trade[0][&#x27;enbw&#x27;]:.3f} bins);&quot;)
+print(f&quot;  the deepest window reaches {max(t[&#x27;read&#x27;] for t in trade) * 100:.1f} % and pays&quot;)
+print(f&quot;  {max(t[&#x27;db&#x27;] for t in trade):+.2f} dB of extra noise variance per bin.&quot;)
+
+# (d) Overlap sweep against 1/sqrt(K_eff), K_eff = N (1 - overlap)/L.
+OVERLAPS = [0.0, 0.25, 0.5, 0.75, 0.875]
+ov_rows = []
+for frac in OVERLAPS:
+    nov = int(round(NP_S * frac))
+    cv, k = spread_scipy(&quot;welch&quot;, &quot;boxcar&quot;, NP_S, nov)
+    k_eff = N_W * (1.0 - frac) / NP_S
+    ov_rows.append((frac, nov, k, k_eff, cv, 1 / np.sqrt(k), 1 / np.sqrt(k_eff),
+                    cv / (1 / np.sqrt(k_eff)), 1 / cv ** 2))
+theme.table(
+    [[f&quot;{f * 100:5.1f} %&quot;, f&quot;{nov:6d}&quot;, f&quot;{k:5d}&quot;, f&quot;{k_eff:8.2f}&quot;, f&quot;{cv:9.4f}&quot;,
+      f&quot;{inv:9.4f}&quot;, f&quot;{kff:10.4f}&quot;, f&quot;{dep:10.4f}&quot;, f&quot;{ek:9.2f}&quot;]
+     for f, nov, k, k_eff, cv, inv, kff, dep, ek in ov_rows],
+    [&quot;overlap&quot;, &quot;noverlap&quot;, &quot;K&quot;, &quot;K_eff&quot;, &quot;measured CV&quot;, &quot;1/sqrt(K)&quot;,
+     &quot;1/sqrt(K_eff)&quot;, &quot;departure&quot;, &quot;effective K&quot;])
+worst = max(ov_rows, key=lambda r: abs(r[7] - 1.0))
+print(f&quot;\n  The largest departure from 1/sqrt(K_eff) is at {worst[0] * 100:.1f} %&quot;)
+print(f&quot;  overlap: measured {worst[4]:.4f} against {worst[6]:.4f}, a ratio of&quot;)
+print(f&quot;  {worst[7]:.4f}. K_eff assumes independent segments; at 87.5 % overlap&quot;)
+print(f&quot;  neighbours share 7 of every 8 samples, K_eff = {worst[3]:.2f} is not even a&quot;)
+print(f&quot;  segment count while the real K is {worst[2]}, and the effective count&quot;)
+print(f&quot;  saturates at {max(r[8] for r in ov_rows):.2f} against {ov_rows[-1][2]} nominal&quot;)
+print(&quot;  segments. Overlapping unwindowed segments stop buying independent&quot;)
+print(&quot;  information long before K grows.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+
+ax = axes[0]
+off_fine = np.logspace(np.log10(ENV_LO[0]), np.log10(2 * ENV_LO[-1]), 200)
+for wi, wname in enumerate(WINDOWS):
+    d = lobe[wname]
+    band = (d[&quot;u&quot;] &gt;= ENV_LO[0]) &amp; (d[&quot;u&quot;] &lt; 2 * ENV_LO[-1])
+    ax.semilogx(d[&quot;u&quot;][band], 20 * np.log10(d[&quot;Xn&quot;][band]), color=COLS[wname],
+                lw=0.8, alpha=0.5, label=PRETTY[wname])
+    ax.semilogx(np.array(ENV_LO) * 1.5, d[&quot;env&quot;], &quot;o&quot;, ms=8, mfc=&quot;none&quot;,
+                color=COLS[wname], mew=1.8)
+    ax.semilogx(off_fine, d[&quot;env&quot;][0] + d[&quot;slope&quot;] * np.log2(off_fine / (ENV_LO[0] * 1.5)),
+                ls=&quot;:&quot;, lw=1.1, color=COLS[wname])
+    ax.annotate(f&quot;{PRETTY[wname]} {d[&#x27;slope&#x27;]:.1f}&quot;, xy=(ENV_LO[-1] * 1.5, d[&quot;env&quot;][3]),
+                xytext=(-6, -16 - 11 * wi), textcoords=&quot;offset points&quot;, fontsize=7.8,
+                color=COLS[wname], ha=&quot;right&quot;)
+ax.set_xlim(ENV_LO[0] * 0.92, 2 * ENV_LO[-1] * 1.3)
+ax.set_ylim(-135, -8)
+ax.set_xlabel(&quot;frequency offset from the tone (bins)&quot;)
+ax.set_ylabel(&quot;measured side-lobe envelope (dB)&quot;)
+ax.set_title(&quot;(a) Octave-band envelope and its fitted slope\ncircles = band maxima, &quot;
+             &quot;dotted = fit&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+labels = [r[&quot;label&quot;] for r in seg_rows]
+vals = [r[&quot;cv&quot;] for r in seg_rows]
+cols = [theme.C_ERROR if &quot;boxcar&quot; in r[&quot;label&quot;] else theme.C_TRUTH for r in seg_rows]
+xi = np.arange(len(seg_rows))
+ax.bar(xi, vals, width=0.6, color=cols)
+ax.plot(xi, [1 / np.sqrt(r[&quot;k&quot;]) for r in seg_rows], &quot;k_&quot;, ms=26, mew=2.2,
+        label=r&quot;$1/\sqrt{K}$, independent segments&quot;)
+for i, r in enumerate(seg_rows):
+    ax.annotate(f&quot;{r[&#x27;cv&#x27;]:.3f}&quot;, xy=(i, r[&quot;cv&quot;]), xytext=(0, 4),
+                textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.0)
+ax.set_xticks(xi)
+ax.set_xticklabels(labels, fontsize=7.4, rotation=28, ha=&quot;right&quot;)
+ax.set_ylabel(&quot;measured relative standard deviation&quot;)
+ax.set_ylim(0, 1.25)
+ax.set_title(&quot;(b) Segmentation LOWERS the variance,\nand only the window lowers &quot;
+             &quot;the side lobes&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+ovx = [r[0] * 100 for r in ov_rows]
+ax.plot(ovx, [r[4] for r in ov_rows], &quot;o-&quot;, color=theme.C_MEASURED, lw=1.7,
+        ms=6, label=&quot;measured CV (boxcar)&quot;)
+ax.plot(ovx, [r[6] for r in ov_rows], &quot;s--&quot;, color=theme.C_TRUTH, lw=1.4, ms=6,
+        label=r&quot;$1/\sqrt{K_{\mathrm{eff}}}$&quot;)
+ax.plot(ovx, [r[5] for r in ov_rows], &quot;^:&quot;, color=theme.C_ESTIMATE, lw=1.4,
+        ms=6, label=r&quot;$1/\sqrt{K}$&quot;)
+for f, nov, k, k_eff, cv, inv, kff, dep, ek in ov_rows:
+    ax.annotate(f&quot;{dep:.3f}&quot;, xy=(f * 100, cv), xytext=(0, -15),
+                textcoords=&quot;offset points&quot;, fontsize=7.6, ha=&quot;center&quot;,
+                color=theme.C_AXIS)
+ax.set_xlabel(&quot;segment overlap (%)&quot;)
+ax.set_ylabel(&quot;relative standard deviation&quot;)
+ax.set_title(f&quot;(c) Overlap sweep; at {worst[0] * 100:.1f} % the departure from\n&quot;
+             f&quot;$1/\\sqrt{{K_{{\\rm eff}}}}$ is a factor {worst[7]:.3f}&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 2 — the window sets the side lobes and the bin bandwidth; &quot;
+             &quot;segmentation only averages them&quot;, fontsize=12.5, y=1.02)
+p = theme.save(fig, &quot;sol08_sidelobe.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.8))
+
+ax = axes[0]
+xb = np.arange(len(WINDOWS))
+ax.bar(xb - 0.21, [t[&quot;enbw&quot;] for t in trade], width=0.42, color=theme.C_MEASURED)
+ax.set_ylabel(&quot;ENBW (bins)&quot;)
+ax.set_xticks(xb)
+ax.set_xticklabels([PRETTY[t[&quot;w&quot;]] for t in trade], fontsize=9)
+ax.set_ylim(0, 2.1)
+for i, t in enumerate(trade):
+    ax.annotate(f&quot;{t[&#x27;enbw&#x27;]:.3f}&quot;, xy=(i - 0.21, t[&quot;enbw&quot;]), xytext=(0, 4),
+                textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.2)
+axr = ax.twinx()
+axr.bar(xb + 0.21, [t[&quot;db&quot;] for t in trade], width=0.42, color=theme.C_ESTIMATE)
+axr.set_ylabel(&quot;extra noise variance per bin (dB)&quot;)
+axr.set_ylim(0, 6.5)
+for i, t in enumerate(trade):
+    axr.annotate(f&quot;{t[&#x27;db&#x27;]:+.2f}&quot;, xy=(i + 0.21, t[&quot;db&quot;]), xytext=(0, 4),
+                 textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.2,
+                 color=theme.C_ESTIMATE)
+ax.set_title(&quot;(a) ENBW, and the extra noise each bin carries\nat one fixed tap count&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+ax.plot([t[&quot;enbw&quot;] for t in trade], [t[&quot;read&quot;] * 100 for t in trade], &quot;o-&quot;,
+        color=theme.C_MEASURED, lw=1.8, ms=7, label=&quot;measured single-bin reading&quot;)
+ax.plot([t[&quot;enbw&quot;] for t in trade], [t[&quot;closed&quot;] * 100 for t in trade], &quot;s--&quot;,
+        color=theme.C_TRUTH, lw=1.4, ms=6,
+        label=r&quot;closed form $\mathrm{scallop}^2/\mathrm{ENBW}$&quot;)
+LABEL_OFFSETS = {&quot;hamming&quot;: (10, 7), &quot;hann&quot;: (6, -12), &quot;blackman&quot;: (6, -12),
+                 &quot;boxcar&quot;: (6, -12)}
+for t in trade:
+    ax.annotate(f&quot;{PRETTY[t[&#x27;w&#x27;]]} {t[&#x27;read&#x27;] * 100:.1f} %&quot;,
+                xy=(t[&quot;enbw&quot;], t[&quot;read&quot;] * 100),
+                xytext=LABEL_OFFSETS.get(t[&quot;w&quot;], (6, -12)),
+                textcoords=&quot;offset points&quot;, fontsize=8.2,
+                ha=&quot;left&quot; if t[&quot;w&quot;] == &quot;hamming&quot; else &quot;left&quot;)
+ax.set_xlabel(&quot;ENBW (bins)&quot;)
+ax.set_ylabel(&quot;fraction of the tone power one bin reports (%)&quot;)
+ax.set_title(&quot;(b) The two-way trade: a deeper window is quieter\npast the transition &quot;
+             &quot;band and reads a bin more faithfully&quot;)
+ax.legend(loc=&quot;lower right&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 2 — ENBW is the price of a deeper side-lobe floor, and it &quot;
+             &quot;is paid twice&quot;, fontsize=12.5, y=1.02)
+p = theme.save(fig, &quot;sol08_enbw_trade.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+# ==========================================================================
+# Exercise 3 — coherence: attribution, and its resolution near unity
+# ==========================================================================
+theme.exercise(3, &quot;coherence — separating shared from independent&quot;)
+
+# (a) A 20 Hz tone shared by two channels plus independent noise. nperseg is
+# chosen so that 20 Hz lands exactly on a bin (10 Hz bins, tone in bin 2, no
+# scalloping), and the expected coherence of that bin has a closed form.
+NP_A = 100
+DF_A = FS / NP_A
+TONE_A, AMP_A = 20.0, 1.0
+SIG_BIG = 0.5
+NREP = 100
+BIN_A = int(round(TONE_A / DF_A))
+
+
+def tone_coherence(n_rec, nps=NP_A, sigma=SIG_BIG, n_rep=NREP, seed=1234):
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n_rep):
+        tl = np.arange(n_rec) / FS
+        c = AMP_A * np.sin(2 * np.pi * TONE_A * tl)
+        a = c + sigma * rng.standard_normal(n_rec)
+        b = c + sigma * rng.standard_normal(n_rec)
+        out.append(coherence(a, b, fs=FS, nperseg=nps,
+                             noverlap=0)[1][int(round(TONE_A / (FS / nps)))])
+    return np.array(out)
+
+
+def coherence_population(p, q):
+    &quot;&quot;&quot;Population magnitude-squared coherence: E|S_xy|^2 / (E S_xx E S_yy).&quot;&quot;&quot;
+    return (p * p + p * q + q * q) / (p + q) ** 2
+
+
+def coherence_plug_limit(p, q):
+    &quot;&quot;&quot;Where a plug-in magnitude-squared coherence actually converges.
+
+    Averaging K segments, |S_xy|^2 = |mean_i X_i Y_i*|^2. Only |T|^2 = p is
+    coherent across segments; every tone-noise and noise-noise cross term is
+    tied to one segment&#x27;s noise and averages down like 1/K. So
+        E|S_xy|^2 = p^2 + (2 p q + q^2)/K   -&gt;   p^2  as K -&gt; infinity,
+    while E[S_xx S_yy] = (p+q)^2 exactly. The estimator therefore converges to
+    the SQUARE of the power ratio, not the ratio itself.
+    &quot;&quot;&quot;
+    return (p / (p + q)) ** 2
+
+
+def coherence_finite_k(p, q, k):
+    return (p * p + (2.0 * p * q + q * q) / k) / (p + q) ** 2
+
+
+def tone_coherence_closed_form(k, p, q):
+    &quot;&quot;&quot;E[C_xy] for a DETERMINISTIC tone plus independent noise, k disjoint segments.
+
+    The probe tone is deterministic and nperseg is a whole number of its periods,
+    so every segment&#x27;s tone contribution is the SAME complex number T with
+    |T|^2 = p and Var(|T|^2) = 0. Writing S_xy = A + T u + T* v + w with u, v, w
+    the averaged noise terms,
+
+        E|S_xy|^2     = p^2 + (2 p q + q^2)/k
+        E[S_xx S_yy]  = (p + q)^2        (the two auto-spectra are uncorrelated)
+
+    so the plug-in estimate converges not to the population coherence
+    1 - pq/(p+q)^2 but to the SQUARE of the power ratio, (p/(p+q))^2: the
+    estimator uses |E[S_xy]|^2 where the definition asks for E|S_xy|^2.
+    &quot;&quot;&quot;
+    return coherence_finite_k(p, q, k)
+
+
+P_C = float(welch(AMP_A * np.sin(2 * np.pi * TONE_A * np.arange(400) / FS),
+                  fs=FS, window=&quot;hann&quot;, nperseg=NP_A, noverlap=0)[1][BIN_A])
+Q_D = 2.0 * SIG_BIG ** 2 / FS             # white-noise density, per Hz
+print(f&quot;\n  (a) shared {TONE_A:.0f} Hz tone (A = {AMP_A}) plus independent noise &quot;
+      f&quot;sigma = {SIG_BIG}&quot;)
+print(f&quot;  nperseg = {NP_A}, delta f = {DF_A:.4f} Hz, tone on bin {BIN_A}&quot;)
+print(f&quot;  tone power in that bin = {P_C:.6f};  white density = 2 sigma^2/fs = &quot;
+      f&quot;{Q_D:.6f};  per-bin SNR = {P_C / Q_D:.1f}&quot;)
+print(f&quot;  the limit p/(p+q) = {P_C / (P_C + Q_D):.4f} is what K -&gt; infinity gives&quot;)
+a_rows = []
+print(f&quot;  nperseg {NP_A}, sigma = {SIG_BIG}: in-bin SNR {P_C / Q_D:.1f}, &quot;
+      f&quot;p/(p+q) = {P_C / (P_C + Q_D):.4f}, (p/(p+q))^2 = &quot;
+      f&quot;{(P_C / (P_C + Q_D)) ** 2:.4f}&quot;)
+print(f&quot;  {&#x27;N&#x27;:&gt;7}{&#x27;K&#x27;:&gt;7}{&#x27;measured&#x27;:&gt;11}{&#x27;closed form&#x27;:&gt;14}{&#x27;difference&#x27;:&gt;12}&quot;)
+for n_rec in (100, 200, 400, 800, 1600, 6400, 25600):
+    k = n_rec // NP_A
+    meas = float(tone_coherence(n_rec, nps=NP_A, n_rep=NREP,
+                                seed=1234 + n_rec).mean())
+    closed = tone_coherence_closed_form(k, P_C, Q_D)
+    a_rows.append((NP_A, k, P_C, Q_D, meas, closed))
+    print(f&quot;  {n_rec:&gt;7d}{k:&gt;7d}{meas:&gt;11.4f}{closed:&gt;14.4f}&quot;
+          f&quot;{meas - closed:&gt;+12.4f}&quot;)
+
+c_perf = coherence(AMP_A * np.sin(2 * np.pi * TONE_A * np.arange(400) / FS),
+                   AMP_A * np.sin(2 * np.pi * TONE_A * np.arange(400) / FS),
+                   fs=FS, nperseg=NP_A, noverlap=0)[1][BIN_A]
+c_sig = tone_coherence(400, nps=NP_A, n_rep=NREP, seed=1234)
+print(f&quot;\n  perfect sharing (n1 = n2 = 0) reads {c_perf:.6f} -- exactly 1, because&quot;)
+print(&quot;  the cross-spectrum and both auto-spectra are then the same real number, so&quot;)
+print(&quot;  the ratio is 1 at any K and with any window. That is algebra, not&quot;)
+print(&quot;  statistics.&quot;)
+print(f&quot;  with independent noise sigma = {SIG_BIG} the reading is &quot;
+      f&quot;{c_sig.mean():.4f} +- {c_sig.std(ddof=1):.4f} over {NREP} records, range&quot;)
+print(f&quot;  {c_sig.min():.4f} .. {c_sig.max():.4f}. K = 1 reads exactly 1.000000 for&quot;)
+print(&quot;  ANY two real signals, because a single segment gives |X conj(Y)| = |X||Y|,&quot;)
+print(&quot;  so the magnitude-squared coherence is identically 1. Averaging is not an&quot;)
+print(f&quot;  improvement here, it is the estimator: K = 4 already reads &quot;
+      f&quot;{a_rows[2][4]:.4f} and the&quot;)
+print(f&quot;  sequence settles at {a_rows[-1][4]:.4f}, against the closed-form limit &quot;
+      f&quot;(p/(p+q))^2 = {(P_C / (P_C + Q_D)) ** 2:.4f}.&quot;)
+
+# (b) Sweep nperseg with a small independent noise. Two configurations, because
+# the exercise&#x27;s quoted truth 1/(1+sigma^2) is the truth only for a BROADBAND
+# shared signal; with a tone the band average is dominated by empty bins.
+N_LONG = 16384
+NREP_B = 40
+SIG_SMALL = 0.05
+NP_B_SWEEP = [64, 128, 256, 512, 1024]
+rng = np.random.default_rng(99)
+tl = np.arange(N_LONG) / FS
+tone_long = AMP_A * np.sin(2 * np.pi * TONE_A * tl)
+print(f&quot;\n  (b) sigma = {SIG_SMALL}, N = {N_LONG}, {NREP_B} records per row, &quot;
+      f&quot;coherence averaged over the interior bins&quot;)
+POP_B = coherence_population(1.0, SIG_SMALL ** 2)
+LIM_B = coherence_plug_limit(1.0, SIG_SMALL ** 2)
+print(f&quot;  shared signal of power 1, own noise power {SIG_SMALL ** 2:.4f}: the&quot;)
+print(f&quot;  population coherence E|S_xy|^2/((p+q)^2) is {POP_B:.4f} = 1/(1+s^2), and&quot;)
+print(f&quot;  the plug-in estimator converges to (p/(p+q))^2 = {LIM_B:.4f}&quot;)
+print(f&quot;  {&#x27;nperseg&#x27;:&gt;8}{&#x27;K&#x27;:&gt;6}{&#x27;tone case&#x27;:&gt;12}{&#x27;broadband case&#x27;:&gt;17}&quot;
+      f&quot;{&#x27;1/(1+s^2)&#x27;:&gt;12}{&#x27;(1/(1+s^2))^2&#x27;:&gt;15}{&#x27;1/(1-1/K)&#x27;:&gt;13}&quot;)
+b_rows = []
+for nps in NP_B_SWEEP:
+    nov = nps // 2
+    k = 1 + (N_LONG - nps) // (nps - nov)
+    lo = slice(2, nps // 2 - 1)
+    tone_means, wide_means = [], []
+    for _ in range(NREP_B):
+        a = tone_long + SIG_SMALL * rng.standard_normal(N_LONG)
+        b = tone_long + SIG_SMALL * rng.standard_normal(N_LONG)
+        tone_means.append(coherence(a, b, fs=FS, nperseg=nps, noverlap=nov)[1][lo].mean())
+        cc = rng.standard_normal(N_LONG)
+        a2 = cc + SIG_SMALL * rng.standard_normal(N_LONG)
+        b2 = cc + SIG_SMALL * rng.standard_normal(N_LONG)
+        wide_means.append(coherence(a2, b2, fs=FS, nperseg=nps, noverlap=nov)[1][lo].mean())
+    b_rows.append((nps, k, float(np.mean(tone_means)), float(np.mean(wide_means))))
+    print(f&quot;  {nps:&gt;8d}{k:&gt;6d}{np.mean(tone_means):&gt;12.4f}&quot;
+          f&quot;{np.mean(wide_means):&gt;17.4f}{POP_B:&gt;12.4f}{LIM_B:&gt;15.4f}&quot;
+          f&quot;{1 / (1 - 1 / k):&gt;13.4f}&quot;)
+print(f&quot;  The broadband column is the configuration the quoted truth describes, and&quot;)
+print(f&quot;  it reads {min(r[3] for r in b_rows):.4f} to &quot;
+      f&quot;{max(r[3] for r in b_rows):.4f} for K from&quot;)
+print(f&quot;  {b_rows[0][1]} to {b_rows[-1][1]}. That is not an unexplained bias of&quot;)
+print(f&quot;  {POP_B - LIM_B:.4f}: it is EXACTLY (1/(1+s^2))^2 = {LIM_B:.4f}, the square of&quot;)
+print(f&quot;  the quoted truth {POP_B:.4f}. A plug-in magnitude-squared coherence&quot;)
+print(&quot;  converges to the square of the power ratio, because only the shared part&quot;)
+print(&quot;  is coherent across segments and every tone-noise cross term averages down&quot;)
+print(&quot;  like 1/K. The gap therefore does not shrink with K, and it is not a&quot;)
+print(&quot;  finite-sample artefact.&quot;)
+print(&quot;  The tone column reads far lower, and that is not a failure: a tone puts&quot;)
+print(&quot;  power in a handful of bins and the band average is dominated by bins that&quot;)
+print(&quot;  hold independent noise only, where the coherence is genuinely near zero.&quot;)
+print(f&quot;  The bound 1/(1-1/K) reads {1 / (1 - 1 / b_rows[-1][1]):.4f} at K = &quot;
+      f&quot;{b_rows[-1][1]}, which is&quot;)
+print(&quot;  above 1: a magnitude-squared coherence is a ratio of measured spectra,&quot;)
+print(&quot;  it cannot exceed 1, and a bound above 1 describes nothing measured.&quot;)
+
+# (c) Two tones, 20 Hz at A = 1 and 45 Hz at A = 0.01, plus independent noise.
+NP_C = 200
+DF_C = FS / NP_C
+N_C = 8000
+SIG_C = 0.5
+tc = np.arange(N_C) / FS
+shared_c = (AMP_A * np.sin(2 * np.pi * 20.0 * tc)
+            + 0.01 * np.sin(2 * np.pi * 45.0 * tc))
+rng = np.random.default_rng(555)
+# noverlap = 0 on purpose: 200 samples is a whole number of periods of both
+# 20 Hz (50) and 45 Hz (22.22 -&gt; 9 cycles), but 50 % overlap would start the odd
+# segments half a period off the 45 Hz tone and cancel it.
+f_c, C_C = coherence(shared_c + SIG_C * rng.standard_normal(N_C),
+                     shared_c + SIG_C * rng.standard_normal(N_C),
+                     fs=FS, nperseg=NP_C, noverlap=0)
+K_C = 1 + (N_C - NP_C) // NP_C
+i_low, i_high = int(round(20.0 / DF_C)), int(round(45.0 / DF_C))
+_, P_shared = welch(shared_c, fs=FS, window=&quot;hann&quot;, nperseg=NP_C, noverlap=0)
+_, P_own = welch(SIG_C * rng.standard_normal(N_C), fs=FS, window=&quot;hann&quot;,
+                 nperseg=NP_C, noverlap=0)
+theme.table(
+    [[&quot;20 Hz, A = 1.00&quot;, f&quot;{P_shared[i_low]:.4e}&quot;, f&quot;{P_own[i_low]:.4e}&quot;,
+      f&quot;{P_shared[i_low] / P_own[i_low]:.2f}&quot;, f&quot;{C_C[i_low]:.4f}&quot;],
+     [&quot;45 Hz, A = 0.01&quot;, f&quot;{P_shared[i_high]:.4e}&quot;, f&quot;{P_own[i_high]:.4e}&quot;,
+      f&quot;{P_shared[i_high] / P_own[i_high]:.4f}&quot;, f&quot;{C_C[i_high]:.4f}&quot;]],
+    [&quot;component&quot;, &quot;shared power in bin&quot;, &quot;own power in bin&quot;, &quot;in-bin SNR&quot;,
+     &quot;measured C&quot;])
+print(f&quot;\n  (c) nperseg = {NP_C} (delta f = {DF_C:.2f} Hz, K = {K_C}), &quot;
+      f&quot;sigma = {SIG_C} per channel&quot;)
+print(f&quot;  The 45 Hz tone sits {P_shared[i_low] / P_shared[i_high]:.0f} times below &quot;
+      f&quot;the 20 Hz tone in the&quot;)
+print(f&quot;  spectrum, at an in-bin SNR of &quot;
+      f&quot;{P_shared[i_high] / P_own[i_high]:.4f} against &quot;
+      f&quot;{P_shared[i_low] / P_own[i_low]:.0f}, and reads&quot;)
+print(f&quot;  {C_C[i_high]:.4f} against {C_C[i_low]:.4f} at 20 Hz. Coherence fails in a &quot;
+      f&quot;low-SNR bin long before&quot;)
+print(&quot;  the tone stops being visible in a single-channel PSD.&quot;)
+
+# (d) A shared broadband component plus each channel&#x27;s own noise: a plateau whose
+# height the exercise says is P_shared / (P_shared + P_own). Measured, it is the
+# SQUARE of that ratio, for the reason given in coherence_plug_limit().
+N_D = 16384
+NP_D = 1024
+SIG_D = 0.5
+NREP_D = 20
+P_D, Q_D_ = 1.0, SIG_D ** 2
+POP_D = coherence_population(P_D, Q_D_)
+LIM_D = coherence_plug_limit(P_D, Q_D_)
+d_rows = []
+rng = np.random.default_rng(888)
+f_d = None
+for nps in (1024, 512, 256, 128, 64):
+    k = 1 + (N_D - nps) // nps
+    acc = []
+    for _ in range(NREP_D):
+        cc = rng.standard_normal(N_D)
+        a = cc + SIG_D * rng.standard_normal(N_D)
+        b = cc + SIG_D * rng.standard_normal(N_D)
+        f_d, c_d = coherence(a, b, fs=FS, nperseg=nps, noverlap=0)
+        acc.append(c_d[8:-8])
+    acc = np.array(acc)
+    d_rows.append((nps, k, float(acc.mean()), coherence_finite_k(P_D, Q_D_, k)))
+print(f&quot;\n  (d) shared white (power {P_D:.0f}) + independent noise &quot;
+      f&quot;(power {Q_D_:.2f}), N = {N_D}, {NREP_D} records, disjoint segments&quot;)
+theme.table(
+    [[f&quot;{nps:8d}&quot;, f&quot;{k:5d}&quot;, f&quot;{meas:9.4f}&quot;, f&quot;{cl:9.4f}&quot;, f&quot;{meas - cl:+9.4f}&quot;]
+     for nps, k, meas, cl in d_rows],
+    [&quot;nperseg&quot;, &quot;K&quot;, &quot;measured plateau&quot;, &quot;closed form&quot;, &quot;difference&quot;])
+print(f&quot;  the population coherence E|S_xy|^2/((p+q)^2) = &quot;
+      f&quot;({P_D:.0f}^2 + {P_D:.0f}x{Q_D_:.2f} + {Q_D_:.4f})/{(P_D + Q_D_) ** 2:.4f} &quot;
+      f&quot;= {POP_D:.4f},&quot;)
+print(f&quot;  which is the 1/(1+s^2) = {POP_D:.4f} the exercise quotes. The measurement&quot;)
+print(f&quot;  converges to (p/(p+q))^2 = {LIM_D:.4f} instead, leaving a gap of &quot;
+      f&quot;{POP_D - d_rows[-1][2]:.4f} that&quot;)
+print(f&quot;  is still {POP_D - d_rows[-1][2]:.4f} at K = {d_rows[-1][1]} disjoint &quot;
+      f&quot;segments and does not shrink.&quot;)
+_, P_shared_w = welch(rng.standard_normal(N_D), fs=FS, window=&quot;hann&quot;,
+                      nperseg=1024, noverlap=0)
+print(f&quot;  the shared PSD reads {10 * np.log10(np.median(P_shared_w[8:-8])):.2f} dB/Hz &quot;
+      f&quot;against its own {10 * np.log10(2 * SIG_D ** 2 / FS):.2f} dB/Hz, a power ratio of &quot;
+      f&quot;1 : {SIG_D ** 2:.2f}.&quot;)
+# 50 % overlap at the article&#x27;s own settings, for comparison
+rng = np.random.default_rng(888)
+ov = []
+for _ in range(NREP_D):
+    cc = rng.standard_normal(N_D)
+    a = cc + SIG_D * rng.standard_normal(N_D)
+    b = cc + SIG_D * rng.standard_normal(N_D)
+    f_plateau, c_pl = coherence(a, b, fs=FS, nperseg=NP_D,
+                                noverlap=NP_D // 2)
+    f_plateau = f_plateau[8:-8]
+    ov.append(c_pl[8:-8])
+ov = np.array(ov)
+K_OV = 1 + (N_D - NP_D) // (NP_D // 2)
+print(f&quot;  at the article&#x27;s own nperseg = {NP_D} with 50 % overlap (K = {K_OV}) the &quot;
+      f&quot;plateau reads {ov.mean():.4f}, only&quot;)
+print(f&quot;  {d_rows[0][2] - ov.mean():.4f} below the disjoint K = {d_rows[0][1]} case, &quot;
+      f&quot;so the overlap is not what&quot;)
+print(f&quot;  costs {POP_D - ov.mean():.4f} -- taking the square is.&quot;)
+plateau = ov
+
+fig, axes = plt.subplots(2, 2, figsize=(15.6, 8.6))
+
+ax = axes[0, 0]
+ax.hist(c_sig, bins=24, color=theme.C_MEASURED, alpha=0.85, edgecolor=&quot;white&quot;,
+        label=f&quot;independent noise, mean {c_sig.mean():.4f}&quot;)
+ax.axvline(P_C / (P_C + Q_D), color=theme.C_TRUTH, ls=&quot;--&quot;, lw=1.6,
+           label=f&quot;limit $p/(p+q)$ = {P_C / (P_C + Q_D):.4f}&quot;)
+ax.axvline(c_perf, color=theme.C_ERROR, ls=&quot;-&quot;, lw=1.8,
+           label=f&quot;perfect sharing {c_perf:.6f}&quot;)
+ax.set_xlabel(f&quot;$C_{{xy}}$ at {TONE_A:.0f} Hz, nperseg = {NP_A}&quot;)
+ax.set_ylabel(&quot;records&quot;)
+ax.set_title(f&quot;(a) {NREP} records at one bin: perfect sharing is 1\nexactly, &quot;
+             &quot;independent noise is not&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[0, 1]
+ks = [r[1] for r in a_rows]
+ax.semilogx(ks, [r[4] for r in a_rows], &quot;o-&quot;, color=theme.C_ESTIMATE, lw=1.8, ms=7,
+            label=&quot;measured, coherent tone + noise&quot;)
+ax.semilogx(ks, [r[5] for r in a_rows], &quot;s--&quot;, color=theme.C_TRUTH, lw=1.4, ms=6,
+            label=r&quot;closed form for $K$ disjoint segments&quot;)
+ax.semilogx(ks, [r[2] / (r[2] + r[3]) for r in a_rows], &quot;:&quot;, color=theme.C_MEASURED,
+            lw=1.6, label=r&quot;population $p/(p+q)$&quot;)
+for k, r in zip(ks, a_rows):
+    ax.annotate(f&quot;{r[4]:.4f}&quot;, xy=(k, r[4]), xytext=(0, 9),
+                textcoords=&quot;offset points&quot;, fontsize=7.6, ha=&quot;center&quot;,
+                color=theme.C_ESTIMATE)
+ax.set_xlim(ks[0] * 0.7, ks[-1] * 1.6)
+ax.set_ylim(0.93, 1.005)
+ax.set_xlabel(&quot;number of averages $K$&quot;)
+ax.set_ylabel(f&quot;$C_{{xy}}$ at {TONE_A:.0f} Hz&quot;)
+ax.set_title(f&quot;(b) A coherent tone&#x27;s coherence FALLS with K\nto &quot;
+             f&quot;{(P_C / (P_C + Q_D)) ** 2:.4f}, the square of the power ratio&quot;)
+ax.legend(loc=&quot;lower right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[1, 0]
+ks2 = [r[1] for r in b_rows]
+ax.semilogx(ks2, [r[3] for r in b_rows], &quot;o-&quot;, color=theme.C_TRUTH, lw=1.8, ms=7,
+            label=&quot;measured, broadband shared&quot;)
+theme.mark_truth_line(ax, POP_B, f&quot;population $1/(1+s^2)$ = {POP_B:.4f}&quot;)
+ax.semilogx(ks2, [1 / (1 - 1 / k) for k in ks2], &quot;s:&quot;, color=theme.C_ERROR, lw=1.5,
+            ms=6, label=r&quot;$1/(1-1/K)$, the bound in circulation&quot;)
+ax.semilogx(ks2, [LIM_B] * len(ks2), &quot;-&quot;, color=theme.C_REFERENCE, lw=1.6,
+            label=r&quot;$(1/(1+s^2))^2$ = &quot; + f&quot;{LIM_B:.4f}&quot;)
+ax.semilogx(ks2, [r[2] for r in b_rows], &quot;^--&quot;, color=theme.C_ESTIMATE, lw=1.5,
+            ms=6, label=&quot;measured, 20 Hz tone shared&quot;)
+ax.set_ylim(0.0, 1.14)
+ax.set_xlabel(&quot;number of averages $K$&quot;)
+ax.set_ylabel(&quot;mean coherence over the band&quot;)
+ax.set_title(f&quot;(c) Near unity: K-independent gap {POP_B - b_rows[-1][3]:.4f},\n&quot;
+             f&quot;which is the square of the power ratio, not a bias;\n&quot;
+             &quot;the tone case collapses because most bins hold no tone&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+ax = axes[1, 1]
+ax.plot(f_c, C_C, color=theme.C_MEASURED, lw=1.2, label=&quot;(c) shared tone, own noise&quot;)
+for f0, col, lab, dy in ((20.0, theme.C_TRUTH, f&quot;20 Hz -&gt; {C_C[i_low]:.4f}&quot;, 0),
+                         (45.0, theme.C_ERROR, f&quot;45 Hz -&gt; {C_C[i_high]:.4f}&quot;, -0.16)):
+    ax.axvline(f0, color=col, ls=&quot;:&quot;, lw=1.4)
+    ax.annotate(lab, xy=(f0, 0.95 + dy), xytext=(f0 + 16, 0.95 + dy),
+                fontsize=8.5, color=col, va=&quot;center&quot;)
+ax.plot(f_plateau, plateau.mean(axis=0), color=theme.C_ESTIMATE, lw=1.9,
+        label=f&quot;(d) shared white + own noise, K = {K_OV}&quot;)
+ax.plot(f_plateau, np.full_like(f_plateau, LIM_D), color=theme.C_REFERENCE,
+        lw=1.3, ls=&quot;--&quot;, label=r&quot;$(p/(p+q))^2$ = &quot; + f&quot;{LIM_D:.4f}&quot;)
+ax.plot(f_plateau, np.full_like(f_plateau, POP_D), color=theme.C_TRUTH, lw=1.2,
+        ls=&quot;:&quot;, label=r&quot;$1/(1+s^2)$ = &quot; + f&quot;{POP_D:.4f}&quot;)
+ax.annotate(f&quot;measured plateau {plateau.mean():.4f}&quot;, xy=(430, plateau.mean()),
+            xytext=(0, 14), textcoords=&quot;offset points&quot;, fontsize=8.5,
+            color=theme.C_ESTIMATE, ha=&quot;center&quot;)
+ax.set_xlim(0, 500)
+ax.set_ylim(0, 1.12)
+ax.set_xlabel(&quot;Frequency (Hz)&quot;)
+ax.set_ylabel(&quot;Magnitude-squared coherence&quot;)
+ax.set_title(&quot;(d) Attribution: a shared broadband component\nsettles at the SQUARE &quot;
+             &quot;of the power ratio&quot;)
+ax.legend(loc=&quot;center right&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;d&quot;)
+
+fig.suptitle(&quot;Exercise 3 — coherence answers attribution, and near unity it &quot;
+             &quot;answers nothing finer than 1e-3&quot;, fontsize=12.5, y=1.02)
+p = theme.save(fig, &quot;sol08_coherence.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+# The reading rule the exercise&#x27;s own numbers imply, printed so the takeaway can
+# quote it: a reported coherence C is the SQUARE of the shared power ratio, so the
+# ratio is sqrt(C).
+print(&quot;\n  Reading rule implied by the three results above: a reported coherence C&quot;)
+print(&quot;  is the square of the shared power ratio, so the ratio is sqrt(C), not C.&quot;)
+for _c in (0.85, 0.9788, POP_D ** 2):
+    print(f&quot;    reported C = {_c:.4f} -&gt; shared power ratio = {np.sqrt(_c):.4f}&quot;)
+
+theme.banner(&quot;Article 08 exercise solutions complete&quot;)</code></pre></details>
+  </div>
+</body>
+</html>

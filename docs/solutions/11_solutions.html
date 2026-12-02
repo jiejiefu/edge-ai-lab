@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 11 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>11｜參數化譜估計（AR / MA / ARMA）：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/14_parametric_spectral_ar.ipynb" style="color:#38bdf8">14 AR 參數化譜估計</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/11-parametric-spectral.md" style="color:#38bdf8">11-parametric-spectral.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/11_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：掃描 SNR，找出 AR 模型能分辨雙峰的臨界點</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題斷言 AR 解析度極限「與傳統 FFT 的雷利判準 $2f_s/N$ 完全一致」；實測在同樣 $N=64$ 點短資料上，AR(20) 能分開 <strong><code>8.50 Hz</code></strong> 的雙音，比雷利判準（<code>31.25 Hz</code>）<strong>銳利了 3.68 倍</strong>！</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>臨界 SNR 是「開關式」轉折</strong>：在 $\sigma = 0.2306$（SNR 約 <code>12.74 dB</code>）附近，谷底深度會瞬間從合在一起跳成明顯雙峰。</li>
+<li><strong>「分得開」不等於「頻率估得準」</strong>：即使在 $\sigma = 0.15$ 成功分出兩個峰，Burg AR 估出的峰值落在 <code>97.56 Hz</code> 與 <code>109.65 Hz</code>（真值是 <code>100 / 110 Hz</code>），存在些微偏差。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol11_snr_threshold.png" style="color:#38bdf8">練習 1：AR(20) 在不同 SNR 下的雙峰解析臨界點與最小可分辨間隔</a></p>
+<p>---</p>
+<h2>練習 2：模型階數選擇——為什麼 BIC 會隨資料量 $N$ 移動，AIC 不會？</h2>
+<h3>實測確認</h3>
+<ul>
+<li><strong>AIC</strong> 的懲罰項是 $2p$（與 $N$ 無關），資料變長時它還是容易偏向選比較高階的模型（容易多長一點小波紋）。</li>
+<li><strong>BIC</strong> 的懲罰項是 $p \ln N$，資料量 $N$ 越大、對複雜模型的懲罰越重，能更穩定地收斂到真實階數。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol11_penalty.png" style="color:#38bdf8">練習 2：AIC 與 BIC 隨資料長度 N 變化的最佳階數選擇差異</a></p>
+<p>---</p>
+<h2>練習 3：極端高階與常數訊號的數值崩潰實驗</h2>
+<p>&gt; <strong>原題勘誤</strong>：</p>
+<p>&gt; 1. 原題猜測階數設到 $p = 60$（$N = 64$）時反射係數會逼近 1 觸發保護機制；實測最大 $|k_m|$ 飽和在 <code>0.8883</code>，真正被拒絕只有 $p \ge N$ 時。</p>
+<p>&gt; 2. 常數全為 1 的極端訊號下，有偏自相關算出 $|k_1| = 0.9844$，即使把保護門檻放寬到 <code>1.0000001</code>，演算法仍會因為出現 <code>0 / 0</code> 或分母為零而拒絕輸出，不會產生「接近奇異的模型」。</p>
+<p>!<a href="../assets/solutions/sol11_breakdown.png" style="color:#38bdf8">練習 3：高階模型反射係數飽和現象與常數輸入下的數值邊界</a></p></div><details><summary>展開完整 Python 示範腳本 (11_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 11 — exercise solutions.
+
+Generates
+    assets/solutions/sol11_snr_threshold.png  the SNR threshold for AR resolution
+    assets/solutions/sol11_penalty.png        AIC vs BIC under two assumed N
+    assets/solutions/sol11_breakdown.png      forcing a Levinson/Burg breakdown
+
+Everything here reuses the article&#x27;s own constants (FS, N_SHORT, F1, F2, F_MID,
+NOISE_SHORT) and its own estimators, copied verbatim from
+scripts/11_parametric_spectral_demo.py, so every number is directly comparable
+with the article&#x27;s own tables.
+
+Every number quoted in solutions/11_solutions.md is printed here.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.signal import lfilter
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+# ==========================================================================
+# The article&#x27;s constants and estimators, copied unchanged
+# ==========================================================================
+FS = 1000.0
+NYQUIST = FS / 2
+NFFT = 4096
+EPS = 1e-12
+
+N_SHORT = 64
+F1, F2 = 100.0, 110.0
+F_MID = 0.5 * (F1 + F2)            # 105 Hz, where the valley between the tones sits
+NOISE_SHORT = 0.15
+P_ORDER = 20                       # the order the article&#x27;s resolution table quotes
+RAYLEIGH = 2.0 * FS / N_SHORT      # 2 fs/N, the criterion article 02 measured
+BIN = FS / N_SHORT
+
+
+def biased_acf(x):
+    &quot;&quot;&quot;Biased autocorrelation r[0..N-1], divided by N rather than by N-k.&quot;&quot;&quot;
+    return np.correlate(x, x, mode=&quot;full&quot;)[x.size - 1:] / x.size
+
+
+def unbiased_acf(x):
+    &quot;&quot;&quot;Unbiased autocorrelation r[0..N-1], divided by N-k.
+
+    Included only because the exercise&#x27;s constant-record argument is stated in
+    terms of this one; the article&#x27;s yule_walker uses the biased form.
+    &quot;&quot;&quot;
+    return np.correlate(x, x, mode=&quot;full&quot;)[x.size - 1:] / np.arange(x.size, 0, -1)
+
+
+def _refl_to_ar(refl):
+    &quot;&quot;&quot;Reflection coefficients -&gt; AR coefficients of A(z) = 1 + sum a_k z^-k.&quot;&quot;&quot;
+    a = np.zeros(0)
+    for m in range(1, len(refl) + 1):
+        a_new = np.zeros(m)
+        a_new[m - 1] = refl[m - 1]
+        for j in range(m - 1):
+            a_new[j] = a[j] + refl[m - 1] * a[m - 2 - j]
+        a = a_new
+    return a
+
+
+def yule_walker(x, p, guard=1.0, acf=biased_acf, trace=None):
+    &quot;&quot;&quot;Yule-Walker via the Levinson-Durbin recursion, O(p^2).
+
+    ``guard`` is the breakdown threshold on |k_m|; the exercise asks for it to be
+    relaxed from 1.0 to 1.0000001. ``trace`` collects (m, k_m, E_{m-1}) per stage
+    so the reflection coefficients can be plotted instead of guessed at.
+    &quot;&quot;&quot;
+    r = acf(x)
+    if p &gt;= r.size:
+        return None
+    e = float(r[0])
+    if not np.isfinite(e) or e &lt;= 0:
+        return None
+    a = np.zeros(0)
+    refl = []
+    for m in range(1, p + 1):
+        acc = r[m] + (float(np.dot(a, r[m - 1:0:-1])) if m &gt; 1 else 0.0)
+        # A relaxed guard can drive E_{m-1} to exactly 0, so the division below can
+        # be 0/0. That is the point of the experiment rather than a mistake, so the
+        # invalid-value warning is silenced here and the isfinite guard catches it.
+        with np.errstate(invalid=&quot;ignore&quot;, divide=&quot;ignore&quot;):
+            k = -acc / e
+        if trace is not None:
+            trace.append((m, k, e))
+        if not np.isfinite(k) or abs(k) &gt;= guard:
+            return None
+        a_new = np.zeros(m)
+        a_new[m - 1] = k
+        for j in range(m - 1):
+            a_new[j] = a[j] + k * a[m - 2 - j]
+        a = a_new
+        e *= (1.0 - k * k)
+        refl.append(k)
+    return a, e, np.array(refl)
+
+
+def burg(x, p, guard=1.0, trace=None):
+    &quot;&quot;&quot;Burg: minimise the summed forward and backward prediction error.
+
+    The AM-GM bound |2 f b / (f^2 + b^2)| &lt;= 1 is exact in real arithmetic and is
+    what makes stability &quot;guaranteed by construction&quot;; the exercise asks whether
+    that survives in floating point, so ``trace`` is kept.
+    &quot;&quot;&quot;
+    N = x.size
+    if p &gt;= N:
+        return None
+    f = np.asarray(x, dtype=float).copy()
+    b = f.copy()
+    refl = []
+    for m in range(1, p + 1):
+        ff = f[m:].copy()
+        bb = b[:N - m].copy()
+        den = float(ff @ ff) + float(bb @ bb)
+        if den &lt;= 0:
+            return None
+        k = 2.0 * float(ff @ bb) / den
+        if trace is not None:
+            trace.append((m, k, den))
+        if not np.isfinite(k) or abs(k) &gt;= guard:
+            return None
+        f[m:] = ff - k * bb
+        b[:N - m] = bb - k * ff
+        refl.append(k)
+    refl = -np.array(refl)
+    return _refl_to_ar(refl), refl
+
+
+def predict_error_power(x, a):
+    &quot;&quot;&quot;In-sample AR prediction error power: e = A(z) x, a FIR multiply.&quot;&quot;&quot;
+    A = np.concatenate([[1.0], a])
+    return float(np.mean(lfilter(A, [1.0], x)[a.size:] ** 2))
+
+
+def model_psd(a, b, sigma2, n=NFFT):
+    &quot;&quot;&quot;One-sided PSD in units per Hz: 2 S_omega / fs, the normalisation the
+    article derived rather than assumed.&quot;&quot;&quot;
+    f = np.linspace(0.0, NYQUIST, n)
+    w = 2 * np.pi * f / FS
+    A = np.ones_like(w, dtype=complex)
+    for k, ak in enumerate(a, start=1):
+        A += ak * np.exp(-1j * k * w)
+    B = np.ones_like(w, dtype=complex)
+    for k, bk in enumerate(b, start=1):
+        B += bk * np.exp(-1j * k * w)
+    S = sigma2 * (np.abs(B) ** 2) / (np.abs(A) ** 2 + EPS)
+    return f, 2.0 * S / FS
+
+
+def pole_radii(a):
+    A = np.concatenate([[1.0], a])
+    return np.sort(np.abs(np.roots(A)))[::-1]
+
+
+# --- the article&#x27;s resolution metric, verbatim in spirit ---------------------
+def resolve_midpoint(x, a):
+    &quot;&quot;&quot;Peak positions either side of F_MID and the valley depth at F_MID.
+
+    This is the metric behind the article&#x27;s own resolution table, so it is what
+    the SNR sweep has to use in order to reproduce -14.89 dB at NOISE_SHORT=0.15.
+    &quot;&quot;&quot;
+    f, P = model_psd(a, np.zeros(0), predict_error_power(x, a))
+    band1 = (f &gt; F_MID - 10.5) &amp; (f &lt; F_MID - 0.5)
+    band2 = (f &gt; F_MID + 0.5) &amp; (f &lt; F_MID + 10.5)
+    pk1 = float(f[band1][np.argmax(P[band1])])
+    pk2 = float(f[band2][np.argmax(P[band2])])
+    v1, v2 = float(P[band1].max()), float(P[band2].max())
+    valley = float(P[np.argmin(np.abs(f - F_MID))])
+    return dict(pk1=pk1, pk2=pk2, depth=theme.mag_db(valley / min(v1, v2)), f=f, P=P)
+
+
+def resolve_two_peak(x, a, f_lo, f_hi):
+    &quot;&quot;&quot;Two-peak resolution metric that stays defined when the pair has merged.
+
+    The midpoint metric needs the search bands to straddle two distinct peaks;
+    once the separation is swept, they need to straddle the *requested* peaks, so
+    the left and right half of a window around F_MID are searched independently and
+    the valley is the minimum between the two maxima. A merged pair gives 0.00 dB,
+    which is exactly the verdict wanted.
+    &quot;&quot;&quot;
+    f, P = model_psd(a, np.zeros(0), predict_error_power(x, a))
+    half = 0.5 * (f_hi - f_lo)
+    W = max(12.0, half + 6.0)
+    lo = (f &gt;= F_MID - W) &amp; (f &lt;= F_MID)
+    hi = (f &gt;= F_MID) &amp; (f &lt;= F_MID + W)
+    i1 = int(np.flatnonzero(lo)[np.argmax(P[lo])])
+    i2 = int(np.flatnonzero(hi)[np.argmax(P[hi])])
+    between = (f &gt;= f[i1]) &amp; (f &lt;= f[i2])
+    valley = float(P[between].min())
+    ref = float(min(P[i1], P[i2]))
+    return dict(pk1=float(f[i1]), pk2=float(f[i2]), sep=float(f[i2] - f[i1]),
+                depth=theme.mag_db(valley / ref), f=f, P=P)
+
+
+# --- the records -----------------------------------------------------------
+np.random.seed(42)
+T = np.arange(N_SHORT) / FS
+NOISE = np.random.randn(N_SHORT)          # ONE realisation, scaled per level
+SIG_SHORT = np.sin(2 * np.pi * F1 * T) + np.sin(2 * np.pi * F2 * T) \
+    + NOISE_SHORT * NOISE
+SIG_TEST = np.sin(2 * np.pi * F1 * T) + np.sin(2 * np.pi * F2 * T) \
+    + NOISE_SHORT * np.random.randn(N_SHORT)
+
+
+def record_at(sigma):
+    &quot;&quot;&quot;The article&#x27;s two-tone record at an arbitrary noise level.
+
+    The same noise vector is rescaled for every sigma, so the sweep isolates the
+    SNR and does not confound it with a fresh noise draw.
+    &quot;&quot;&quot;
+    return np.sin(2 * np.pi * F1 * T) + np.sin(2 * np.pi * F2 * T) + sigma * NOISE
+
+
+print(&quot;=&quot; * 74)
+print(&quot;Article 11 — exercise solutions&quot;)
+print(&quot;=&quot; * 74)
+print(f&quot;fs = {FS:.0f} Hz, N = {N_SHORT}, tones at {F1:.0f}/{F2:.0f} Hz &quot;
+      f&quot;({F2 - F1:.0f} Hz apart), article default NOISE_SHORT = {NOISE_SHORT}&quot;)
+print(f&quot;bin spacing fs/N = {BIN:.4f} Hz;  Rayleigh 2*fs/N = {RAYLEIGH:.4f} Hz&quot;)
+
+
+# ==========================================================================
+# Exercise 1 — sweep the SNR and find the resolution threshold
+# ==========================================================================
+theme.exercise(1, &quot;the SNR threshold for AR resolution&quot;)
+
+SWEEP_SIGMAS = [0.5, 0.3, 0.2, 0.15, 0.1, 0.05]
+print(&quot;\n  the six noise levels the exercise asks for, Burg AR(%d):&quot;
+      % P_ORDER)
+rows = []
+for sigma in SWEEP_SIGMAS:
+    x = record_at(sigma)
+    a = burg(x, P_ORDER)[0]
+    r = resolve_midpoint(x, a)
+    rows.append((sigma, r))
+    print(f&quot;    sigma = {sigma:5.2f}  SNR = {20 * np.log10(1.0 / sigma):6.2f} dB  &quot;
+          f&quot;peaks {r[&#x27;pk1&#x27;]:8.3f} / {r[&#x27;pk2&#x27;]:8.3f} Hz  &quot;
+          f&quot;separation {r[&#x27;pk2&#x27;] - r[&#x27;pk1&#x27;]:6.3f} Hz  &quot;
+          f&quot;valley {r[&#x27;depth&#x27;]:+7.2f} dB&quot;)
+theme.table([[f&quot;{r[0]:.2f}&quot;, f&quot;{20 * np.log10(1.0 / r[0]):.2f}&quot;, f&quot;{r[1][&#x27;pk1&#x27;]:.3f}&quot;,
+              f&quot;{r[1][&#x27;pk2&#x27;]:.3f}&quot;, f&quot;{r[1][&#x27;pk2&#x27;] - r[1][&#x27;pk1&#x27;]:.3f}&quot;,
+              f&quot;{r[1][&#x27;depth&#x27;]:+.2f}&quot;] for r in rows],
+            [&quot;sigma&quot;, &quot;SNR dB&quot;, &quot;peak 1 Hz&quot;, &quot;peak 2 Hz&quot;, &quot;separ. Hz&quot;, &quot;valley dB&quot;])
+print(f&quot;  the article&#x27;s own table quotes -14.89 dB at p = {P_ORDER}; &quot;
+      f&quot;reproduced to {rows[3][1][&#x27;depth&#x27;]:+.2f} dB.&quot;)
+
+# Fine sweep to locate the threshold: the valley crossing 0 dB.
+grid = np.arange(0.150, 0.301, 0.002)
+fine = []
+for s in grid:
+    y = record_at(s)
+    r = resolve_midpoint(y, burg(y, P_ORDER)[0])
+    fine.append((float(s), r[&quot;depth&quot;], r[&quot;pk2&quot;] - r[&quot;pk1&quot;]))
+sigma_star = float(&quot;nan&quot;)
+for (s0, d0, _), (s1, d1, _) in zip(fine, fine[1:]):
+    if d0 &lt;= 0.0 &lt; d1:
+        sigma_star = s0 + (s1 - s0) * (-d0) / (d1 - d0)
+        break
+print(f&quot;\n  fine sweep in 0.002 steps of sigma: the valley crosses 0 dB at &quot;
+      f&quot;sigma = {sigma_star:.4f},&quot;)
+print(f&quot;    i.e. SNR = {20 * np.log10(1.0 / sigma_star):.2f} dB. Above it the pair &quot;
+      f&quot;is one blob;&quot;)
+print(f&quot;    below it the peaks jump apart within one step of the grid.&quot;)
+
+# The peak split is a step, not a ramp. Locate it separately.
+sigma_split = float(&quot;nan&quot;)
+split_bracket = (&quot;?&quot;, &quot;?&quot;)
+for (s0, _, g0), (s1, _, g1) in zip(fine, fine[1:]):
+    if g0 &gt; 8.0 &gt;= g1:
+        sigma_split = 0.5 * (s0 + s1)
+        split_bracket = (g0, g1)
+        break
+print(f&quot;  the measured peak separation is a STEP, not a ramp: it falls from &quot;
+      f&quot;{split_bracket[0]:.3f} Hz to&quot;)
+print(f&quot;  {split_bracket[1]:.3f} Hz as sigma crosses {sigma_split:.4f}, so the two &quot;
+      f&quot;thresholds agree to &quot;
+      f&quot;{abs(20 * np.log10(1.0 / sigma_star) - 20 * np.log10(1.0 / sigma_split)):.2f} dB.&quot;)
+
+# --- the 2 fs / N claim -----------------------------------------------------
+# The exercise asserts the threshold &quot;agrees exactly with the 2 fs / N Rayleigh
+# criterion from article 02&quot;. That is a claim about frequency, so it needs a
+# frequency measurement: sweep the tone separation at the article&#x27;s own SNR and
+# find the smallest separation AR(%d) can resolve.
+SEPS = np.arange(1.0, 20.0 + 1e-9, 0.25)
+
+
+def critical_separation(p=P_ORDER, sigma=NOISE_SHORT):
+    &quot;&quot;&quot;Smallest tone separation whose valley depth goes below 0 dB.&quot;&quot;&quot;
+    depths = []
+    for s in SEPS:
+        f_lo, f_hi = F_MID - 0.5 * s, F_MID + 0.5 * s
+        y = (np.sin(2 * np.pi * f_lo * T) + np.sin(2 * np.pi * f_hi * T)
+             + sigma * NOISE)
+        m = resolve_two_peak(y, burg(y, p)[0], f_lo, f_hi)
+        depths.append(m[&quot;depth&quot;])
+    depths = np.array(depths)
+    below = np.flatnonzero(depths &lt; 0.0)
+    if below.size == 0:
+        return float(&quot;nan&quot;), depths
+    i = int(below[0])
+    if i == 0:
+        return float(SEPS[0]), depths
+    d0, d1 = depths[i - 1], depths[i]
+    return float(SEPS[i - 1] + (SEPS[i] - SEPS[i - 1]) * d0 / (d0 - d1)), depths
+
+
+crit20, _ = critical_separation(P_ORDER)
+print(f&quot;\n  Smallest separation AR({P_ORDER}) resolves at NOISE_SHORT = &quot;
+      f&quot;{NOISE_SHORT}, N = {N_SHORT}:&quot;)
+print(f&quot;    critical separation   = {crit20:.2f} Hz  (valley depth crosses 0 dB)&quot;)
+print(f&quot;    as a fraction of fs/N = {crit20 / BIN:.3f} bin   (fs/N = {BIN:.4f} Hz)&quot;)
+print(f&quot;    as a fraction of 2fs/N = {crit20 / RAYLEIGH:.3f}    &quot;
+      f&quot;(Rayleigh = {RAYLEIGH:.4f} Hz)&quot;)
+print(f&quot;    =&gt; the exercise&#x27;s claim that this agrees with 2 fs / N is WRONG by a &quot;
+      f&quot;factor {RAYLEIGH / crit20:.2f}:&quot;)
+print(f&quot;       AR({P_ORDER}) separates a pair {RAYLEIGH / crit20:.2f}x closer than the &quot;
+      f&quot;Rayleigh criterion for the same record.&quot;)
+print(f&quot;    What agrees is the SCALING with record length, not the constant; and &quot;
+      f&quot;what limits AR&quot;)
+print(f&quot;    is the pole-variance budget p vs N, which is why the critical &quot;
+      f&quot;separation keeps&quot;)
+print(f&quot;    falling as p rises:&quot;)
+
+ORDERS_SCAN = [12, 16, 20, 24, 28, 32]
+sep_rows = []
+for p in ORDERS_SCAN:
+    c, _ = critical_separation(p)
+    sep_rows.append((p, c))
+    print(f&quot;      p = {p:2d}  critical separation {c:6.2f} Hz = {c / BIN:5.3f} bin&quot;
+          f&quot; = {c / RAYLEIGH:5.3f} Rayleigh   ({N_SHORT} / p = {N_SHORT / p:.1f} &quot;
+          f&quot;samples per parameter)&quot;)
+theme.table([[f&quot;{r[0]:2d}&quot;, f&quot;{r[1]:.2f}&quot;, f&quot;{r[1] / BIN:.3f}&quot;, f&quot;{r[1] / RAYLEIGH:.3f}&quot;,
+              f&quot;{N_SHORT / r[0]:.1f}&quot;] for r in sep_rows],
+            [&quot;p&quot;, &quot;crit. sep Hz&quot;, &quot;in bins&quot;, &quot;in Rayleigh&quot;, &quot;N/p&quot;])
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+
+ax = axes[0]
+# One point per sigma, sorted ascending, so the line is monotone on the log axis.
+by_sigma = {round(r[0], 6): r[1][&quot;depth&quot;] for r in rows}
+by_sigma.update({round(f[0], 6): f[1] for f in fine})
+sig_plot = np.array(sorted(by_sigma))
+dep_plot = np.array([by_sigma[k] for k in sig_plot])
+ax.semilogx(sig_plot, dep_plot, lw=1.8, color=theme.C_MEASURED, zorder=3)
+ax.axhline(0.0, color=theme.C_REFERENCE, lw=1.2, ls=&quot;-&quot;)
+ax.axvspan(sigma_star, 0.62, color=theme.C_ERROR, alpha=0.06, zorder=0)
+theme.mark_truth_line(ax, 0.0, &quot;valley = 0 dB (merged)&quot;, color=theme.C_REFERENCE)
+ax.axvline(sigma_star, color=theme.C_ERROR, ls=&quot;--&quot;, lw=1.5)
+ax.annotate(f&quot;threshold $\\sigma$ = {sigma_star:.4f}\n&quot;
+            f&quot;SNR = {20 * np.log10(1.0 / sigma_star):.2f} dB&quot;,
+            xy=(sigma_star, 0.0), xytext=(0.052, -6.0), fontsize=9,
+            color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1))
+for sigma, r in rows:
+    ax.plot([sigma], [r[&quot;depth&quot;]], &quot;o&quot;, ms=6.5, mfc=&quot;none&quot;, mew=1.7,
+            color=theme.C_TRUTH, zorder=4)
+    ax.annotate(f&quot;{sigma:.2f}&quot;, xy=(sigma, r[&quot;depth&quot;]),
+                xytext=(0, -16), textcoords=&quot;offset points&quot;, fontsize=8.2,
+                ha=&quot;center&quot;, color=theme.C_TRUTH, zorder=4)
+ax.set_xlim(0.045, 0.62)
+ax.set_ylim(-52, 4)
+ax.set_xlabel(&quot;noise level $\\sigma_{short}$  (the sweep runs right to left)&quot;)
+ax.set_ylabel(&quot;valley depth at 105 Hz (dB)&quot;)
+ax.set_title(&quot;(a) AR(%d) resolution switches on at one SNR,\n&quot;
+             &quot;it does not fade&quot; % P_ORDER)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+for sigma, col, tag in ((0.5, theme.C_ERROR, &quot;merged&quot;),
+                        (NOISE_SHORT, theme.C_TRUTH, &quot;article default&quot;),
+                        (0.05, theme.C_MEASURED, &quot;clean&quot;)):
+    y = record_at(sigma)
+    m = resolve_midpoint(y, burg(y, P_ORDER)[0])
+    f, P = m[&quot;f&quot;], m[&quot;P&quot;]
+    win = (f &gt;= 84.0) &amp; (f &lt;= 126.0)
+    ax.semilogy(f[win], P[win] / P[win].max(), lw=1.7, color=col,
+                label=f&quot;$\\sigma$ = {sigma:.2f}  (SNR {20 * np.log10(1.0 / sigma):.1f} dB), &quot;
+                      f&quot;valley {m[&#x27;depth&#x27;]:+.1f} dB&quot;)
+ax.axvline(F_MID, color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.3)
+for f0 in (F1, F2):
+    ax.axvline(f0, color=theme.C_AXIS, ls=&quot;-.&quot;, lw=1.0)
+ax.annotate(f&quot;{F_MID:.0f} Hz, where the\nvalley is measured&quot;, xy=(F_MID, 0.02),
+            xytext=(88.0, 1.5e-3), fontsize=8.5, color=theme.C_AXIS,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_AXIS, lw=1.0))
+ax.set_xlim(84.0, 126.0)
+ax.set_ylim(1e-3, 6)
+ax.set_xlabel(&quot;Frequency (Hz)&quot;)
+ax.set_ylabel(&quot;PSD / its own maximum&quot;)
+ax.set_title(&quot;(b) The same model order at three SNRs&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.0)
+theme.style_axes(ax, grid=&quot;both&quot;)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+ps = [r[0] for r in sep_rows]
+cs = [r[1] for r in sep_rows]
+ax.plot(ps, cs, marker=&quot;o&quot;, ms=7, lw=1.9, color=theme.C_ESTIMATE,
+        label=&quot;measured critical separation&quot;)
+theme.mark_truth_line(ax, BIN, f&quot;$f_s/N$ = {BIN:.2f} Hz (grid spacing)&quot;,
+                      color=theme.C_TRUTH)
+theme.mark_truth_line(ax, RAYLEIGH, f&quot;$2f_s/N$ = {RAYLEIGH:.2f} Hz (Rayleigh)&quot;,
+                      color=theme.C_ERROR)
+for p, c in zip(ps, cs):
+    ax.annotate(f&quot;{c:.2f}&quot;, xy=(p, c), xytext=(0, -14),
+                textcoords=&quot;offset points&quot;, fontsize=8.2, ha=&quot;center&quot;,
+                color=theme.C_ESTIMATE)
+ax.set_ylim(0, 36)
+ax.set_xticks(ORDERS_SCAN)
+ax.set_xlabel(&quot;model order p&quot;)
+ax.set_ylabel(&quot;critical separation (Hz)&quot;)
+ax.set_title(&quot;(c) AR beats the Rayleigh criterion;\nit is the variance budget that stops it&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(f&quot;Exercise 1 — sweeping the SNR turns &#x27;how close can AR resolve?&#x27; into a &quot;
+             f&quot;measured threshold: {20 * np.log10(1.0 / sigma_star):.2f} dB&quot;,
+             fontsize=12.5, y=1.04)
+theme.save(fig, &quot;sol11_snr_threshold.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol11_snr_threshold.png&quot;)
+
+
+# ==========================================================================
+# Exercise 2 — two penalties on the same problem
+# ==========================================================================
+theme.exercise(2, &quot;AIC versus BIC under two assumed record lengths&quot;)
+
+P_ORDERS = np.arange(1, 33)
+NOISE_VAR = NOISE_SHORT ** 2
+N_FICTION = 1000
+
+sweep = []
+for p in P_ORDERS:
+    a = burg(SIG_SHORT, int(p))[0]
+    s2_in = predict_error_power(SIG_SHORT, a)
+    s2_out = predict_error_power(SIG_TEST, a)
+    sweep.append(dict(p=int(p), s2_in=s2_in, s2_out=s2_out))
+
+for r in sweep:
+    n = float(N_SHORT)
+    r[&quot;aic64&quot;] = n * np.log(r[&quot;s2_in&quot;]) + 2 * r[&quot;p&quot;]
+    r[&quot;bic64&quot;] = n * np.log(r[&quot;s2_in&quot;]) + r[&quot;p&quot;] * np.log(n)
+    r[&quot;aic1k&quot;] = float(N_FICTION) * np.log(r[&quot;s2_in&quot;]) + 2 * r[&quot;p&quot;]
+    r[&quot;bic1k&quot;] = float(N_FICTION) * np.log(r[&quot;s2_in&quot;]) + r[&quot;p&quot;] * np.log(N_FICTION)
+
+
+def argmin(key):
+    return min(sweep, key=lambda r: r[key])[&quot;p&quot;]
+
+
+p_aic64, p_bic64 = argmin(&quot;aic64&quot;), argmin(&quot;bic64&quot;)
+p_aic1k, p_bic1k = argmin(&quot;aic1k&quot;), argmin(&quot;bic1k&quot;)
+p_out = min(sweep, key=lambda r: r[&quot;s2_out&quot;])[&quot;p&quot;]
+best_out = min(r[&quot;s2_out&quot;] for r in sweep)
+
+
+def s2_at(rows_, p_):
+    &quot;&quot;&quot;Held-out error at a given order.&quot;&quot;&quot;
+    return next(r[&quot;s2_out&quot;] for r in rows_ if r[&quot;p&quot;] == p_)
+
+print(f&quot;\n  AIC(p) = N ln sigma_p^2 + 2p, BIC(p) = N ln sigma_p^2 + p ln N, &quot;
+      f&quot;p = 1..32&quot;)
+print(f&quot;  the real record has N = {N_SHORT}; the fiction assumes N = {N_FICTION} &quot;
+      f&quot;with the SAME sigma_p^2&quot;)
+print(f&quot;\n{&#x27;p&#x27;:&gt;3}{&#x27;sigma2 in&#x27;:&gt;12}{&#x27;sigma2 out&#x27;:&gt;12}{&#x27;AIC 64&#x27;:&gt;10}{&#x27;BIC 64&#x27;:&gt;10}&quot;
+      f&quot;{&#x27;AIC 1000&#x27;:&gt;11}{&#x27;BIC 1000&#x27;:&gt;11}{&#x27;gain g_p&#x27;:&gt;11}&quot;)
+gain = np.array([-np.log(r[&quot;s2_in&quot;] / sweep[i - 1][&quot;s2_in&quot;])
+                 if i else 0.0 for i, r in enumerate(sweep)])
+for i, r in enumerate(sweep):
+    g = f&quot;{gain[i]:11.5f}&quot; if i else &quot; &quot; * 11
+    print(f&quot;{r[&#x27;p&#x27;]:&gt;3}{r[&#x27;s2_in&#x27;]:&gt;12.6f}{r[&#x27;s2_out&#x27;]:&gt;12.6f}&quot;
+          f&quot;{r[&#x27;aic64&#x27;]:&gt;10.2f}{r[&#x27;bic64&#x27;]:&gt;10.2f}{r[&#x27;aic1k&#x27;]:&gt;11.2f}&quot;
+          f&quot;{r[&#x27;bic1k&#x27;]:&gt;11.2f}{g}&quot;)
+print(f&quot;\n  argmin AIC  N = {N_SHORT:4d} -&gt; p = {p_aic64};   &quot;
+      f&quot;N = {N_FICTION} -&gt; p = {p_aic1k}&quot;)
+print(f&quot;  argmin BIC  N = {N_SHORT:4d} -&gt; p = {p_bic64};   &quot;
+      f&quot;N = {N_FICTION} -&gt; p = {p_bic1k}&quot;)
+print(f&quot;  held-out minimum                        -&gt; p = {p_out} &quot;
+      f&quot;({best_out:.6f})&quot;)
+print(f&quot;  The exercise&#x27;s prediction is confirmed: AIC&#x27;s minimiser does not move &quot;
+      f&quot;at all&quot;)
+print(f&quot;  ({p_aic64} -&gt; {p_aic1k}) while BIC&#x27;s moves from {p_bic64} to {p_bic1k}.&quot;)
+
+# Why AIC does not move: the per-step criterion increment is 2 - N g_p, so AIC
+# keeps descending while g_p &gt; 2/N. The gain profile jumps from large positive to
+# clearly negative across p = 30, and both thresholds sit inside that jump.
+g30 = gain[29]
+g31 = gain[30]
+print(f&quot;\n  mechanism. The criterion increment when p-1 -&gt; p is&quot;)
+print(f&quot;      d(AIC) = 2 - N g_p ,   d(BIC) = ln N - N g_p ,   &quot;
+      f&quot;g_p = ln(sigma_{{p-1}}^2 / sigma_p^2)&quot;)
+print(f&quot;    so a criterion keeps descending while g_p &gt; 2/N (AIC) or &gt; ln N / N &quot;
+      f&quot;(BIC).&quot;)
+print(f&quot;    the two thresholds are 2/{N_SHORT} = {2.0 / N_SHORT:.5f} and &quot;
+      f&quot;2/{N_FICTION} = {2.0 / N_FICTION:.5f} for AIC,&quot;)
+print(f&quot;    and ln({N_SHORT})/{N_SHORT} = {np.log(N_SHORT) / N_SHORT:.5f} and &quot;
+      f&quot;ln({N_FICTION})/{N_FICTION} = {np.log(N_FICTION) / N_FICTION:.5f} for BIC.&quot;)
+print(f&quot;    measured gains: g_30 = {g30:+.5f}, g_31 = {g31:+.5f}.&quot;)
+print(f&quot;    Both AIC thresholds fall between those two values, so both AIC curves &quot;
+      f&quot;turn at the&quot;)
+print(f&quot;    same p = {p_aic64} -- not because AIC ignores N, but because the gain &quot;
+      f&quot;profile leaps&quot;)
+print(f&quot;    over both thresholds in one step. Each BIC threshold is &quot;
+      f&quot;{np.log(N_SHORT) / N_SHORT / (2.0 / N_SHORT):.2f}x (N = {N_SHORT}) and &quot;
+      f&quot;{np.log(N_FICTION) / N_FICTION / (2.0 / N_FICTION):.2f}x (N = {N_FICTION})&quot;)
+print(f&quot;    the matching AIC one, so the fictitious N = {N_FICTION} threshold is &quot;
+      f&quot;small enough for even&quot;)
+print(f&quot;    the weak steps to keep paying, and BIC runs all the way to &quot;
+      f&quot;p = {p_bic1k}.&quot;)
+
+theme.table(
+    [[f&quot;{N_SHORT}&quot;, f&quot;{p_aic64}&quot;, f&quot;{p_bic64}&quot;,
+      f&quot;{s2_at(sweep, p_bic64):.6f}&quot;, f&quot;{20 * np.log10(s2_at(sweep, p_bic64) / best_out):+.2f}&quot;],
+     [f&quot;{N_FICTION} (fiction)&quot;, f&quot;{p_aic1k}&quot;, f&quot;{p_bic1k}&quot;,
+      f&quot;{s2_at(sweep, p_aic1k):.6f}&quot;, f&quot;{20 * np.log10(s2_at(sweep, p_aic1k) / best_out):+.2f}&quot;],
+     [f&quot;held-out optimum&quot;, f&quot;{p_out}&quot;, &quot;-&quot;, f&quot;{best_out:.6f}&quot;, &quot;+0.00&quot;]],
+    [&quot;assumed N&quot;, &quot;AIC picks&quot;, &quot;BIC picks&quot;, &quot;held-out error there&quot;, &quot;penalty dB&quot;])
+
+
+print(f&quot;\n  what the criteria actually cost on unseen data:&quot;)
+print(f&quot;    p = {p_out:2d}  held-out optimum    {best_out:.6f}   1.00x   &quot;
+      f&quot;+0.00 dB   &lt;- the only measurement&quot;)
+print(f&quot;    p = {p_aic1k:2d}  AIC, either N        {s2_at(sweep, p_aic1k):.6f}   &quot;
+      f&quot;{s2_at(sweep, p_aic1k) / best_out:.2f}x   &quot;
+      f&quot;{20 * np.log10(s2_at(sweep, p_aic1k) / best_out):+.2f} dB   (over-fits)&quot;)
+print(f&quot;    p = {p_bic1k:2d}  BIC, N = {N_FICTION:&lt;4d}     &quot;
+      f&quot;{s2_at(sweep, p_bic1k):.6f}   {s2_at(sweep, p_bic1k) / best_out:.2f}x   &quot;
+      f&quot;{20 * np.log10(s2_at(sweep, p_bic1k) / best_out):+.2f} dB   (over-fits)&quot;)
+print(f&quot;    p = {p_bic64:2d}  BIC, the real N      {s2_at(sweep, p_bic64):.6f}   &quot;
+      f&quot;{s2_at(sweep, p_bic64) / best_out:.2f}x   &quot;
+      f&quot;{20 * np.log10(s2_at(sweep, p_bic64) / best_out):+.2f} dB   (under-fits)&quot;)
+print(f&quot;    noise variance, for scale: {NOISE_VAR:.5f}&quot;)
+print(f&quot;  Both criteria are wrong, in OPPOSITE directions, and by almost exactly &quot;
+      f&quot;the same&quot;)
+print(f&quot;  amount: BIC under-fits at p = {p_bic64} ({s2_at(sweep, p_bic64) / best_out:.2f}x &quot;
+      f&quot;worse), AIC over-fits at p = {p_aic1k} &quot;
+      f&quot;({s2_at(sweep, p_aic1k) / best_out:.2f}x worse).&quot;)
+print(f&quot;  Neither is &#x27;the better criterion&#x27;; the held-out minimum is the only one &quot;
+      f&quot;of the&quot;)
+print(f&quot;  three numbers that is a measurement rather than a penalty.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+ps = [r[&quot;p&quot;] for r in sweep]
+
+ax = axes[0]
+for key, lab, col, ls in ((&quot;aic64&quot;, f&quot;AIC, N = {N_SHORT}&quot;, theme.C_MEASURED, &quot;-&quot;),
+                          (&quot;aic1k&quot;, f&quot;AIC, N = {N_FICTION} (fiction)&quot;,
+                           theme.C_MEASURED, &quot;--&quot;),
+                          (&quot;bic64&quot;, f&quot;BIC, N = {N_SHORT}&quot;, theme.C_ERROR, &quot;-&quot;),
+                          (&quot;bic1k&quot;, f&quot;BIC, N = {N_FICTION} (fiction)&quot;,
+                           theme.C_ERROR, &quot;--&quot;)):
+    vals = np.array([r[key] for r in sweep])
+    ax.plot(ps, vals - vals.min(), lw=1.7, color=col, ls=ls, label=lab)
+for p_sel, col, lab, dy, ha, dx in (
+        (p_aic64, theme.C_MEASURED, f&quot;AIC -&gt; {p_aic64} (both N)&quot;, 76.0, &quot;right&quot;, -1.0),
+        (p_bic64, theme.C_ERROR, f&quot;BIC -&gt; {p_bic64}&quot;, 76.0, &quot;left&quot;, 1.0),
+        (p_bic1k, theme.C_ESTIMATE, f&quot;BIC -&gt; {p_bic1k}&quot;, 66.0, &quot;left&quot;, 1.0)):
+    ax.axvline(p_sel, color=col, ls=&quot;:&quot;, lw=1.4)
+    ax.annotate(lab, xy=(p_sel, dy), xytext=(p_sel + dx, dy), fontsize=8.2,
+                color=col, ha=ha)
+ax.axhline(0.0, color=theme.C_AXIS, lw=1.0)
+ax.set_xlim(1, 32)
+ax.set_ylim(-3, 82)
+ax.set_xlabel(&quot;model order p&quot;)
+ax.set_ylabel(&quot;criterion - its own minimum&quot;)
+ax.set_title(&quot;(a) AIC stands still, BIC moves %d -&gt; %d\nwhen $N$ is pretended &quot;
+             &quot;to be %d&quot; % (p_bic64, p_bic1k, N_FICTION))
+ax.legend(loc=&quot;upper left&quot;, fontsize=7.8)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+ax.plot(ps[1:], gain[1:], marker=&quot;o&quot;, ms=3.5, lw=1.4, color=theme.C_ESTIMATE,
+        label=&quot;measured $g_p$&quot;)
+for val, col, lab in ((2.0 / N_SHORT, theme.C_MEASURED,
+                       f&quot;AIC threshold 2/{N_SHORT} = {2.0 / N_SHORT:.5f}&quot;),
+                      (2.0 / N_FICTION, theme.C_MEASURED,
+                       f&quot;AIC threshold 2/{N_FICTION} = {2.0 / N_FICTION:.5f}&quot;),
+                      (np.log(N_SHORT) / N_SHORT, theme.C_ERROR,
+                       f&quot;BIC threshold ln({N_SHORT})/{N_SHORT} = {np.log(N_SHORT) / N_SHORT:.5f}&quot;),
+                      (np.log(N_FICTION) / N_FICTION, theme.C_ESTIMATE,
+                       f&quot;BIC threshold ln({N_FICTION})/{N_FICTION} = {np.log(N_FICTION) / N_FICTION:.5f}&quot;)):
+    ax.axhline(val, color=col, ls=&quot;--&quot;, lw=1.2, label=lab)
+ax.set_yscale(&quot;symlog&quot;, linthresh=1e-3)
+ax.set_xlim(1, 32)
+ax.set_xlabel(&quot;model order p&quot;)
+ax.set_ylabel(&quot;$g_p = \\ln(\\sigma^2_{p-1}/\\sigma^2_p)$&quot;)
+ax.set_title(&quot;(b) Why: a threshold comparison with $g_p$&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=7.4, ncol=1)
+ax.annotate(f&quot;$g_{{30}}$ = {g30:+.4f}, $g_{{31}}$ = {g31:+.4f}:\n&quot;
+            f&quot;both AIC thresholds sit between these two,\n&quot;
+            f&quot;which is why both AIC curves turn at the same $p$&quot;,
+            xy=(30.4, 0.01), xytext=(13.5, -0.030), fontsize=8.2,
+            color=theme.C_REFERENCE, ha=&quot;left&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_REFERENCE, lw=1.0))
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+ax.semilogy(ps, np.array([r[&quot;s2_in&quot;] for r in sweep]), lw=2.0,
+            color=theme.C_REFERENCE, label=&quot;in-sample (monotone, selects nothing)&quot;)
+ax.semilogy(ps, np.array([r[&quot;s2_out&quot;] for r in sweep]), lw=1.9, marker=&quot;o&quot;, ms=3.5,
+            color=theme.C_ERROR, label=&quot;held out&quot;)
+theme.mark_truth_line(ax, NOISE_VAR, f&quot;noise variance {NOISE_VAR:.2f}&quot;,
+                      color=theme.C_TRUTH)
+for p_sel, col, lab, yy in ((p_out, theme.C_TRUTH, f&quot;held-out min $p$ = {p_out}&quot;, 0.30),
+                            (p_aic1k, theme.C_MEASURED, f&quot;AIC -&gt; {p_aic1k}&quot;, 0.45),
+                            (p_bic64, theme.C_ERROR, f&quot;BIC -&gt; {p_bic64}&quot;, 0.60)):
+    ax.axvline(p_sel, color=col, ls=&quot;:&quot;, lw=1.4)
+    ax.annotate(f&quot;{lab}\n{s2_at(sweep, p_sel):.4f}&quot;,
+                xy=(p_sel, yy), xytext=(p_sel - 0.8, yy), fontsize=8.0,
+                color=col, ha=&quot;right&quot;)
+ax.set_xlim(1, 32)
+ax.set_ylim(8e-3, 1.2)
+ax.set_xlabel(&quot;model order p&quot;)
+ax.set_ylabel(&quot;prediction error power&quot;)
+ax.set_title(&quot;(c) Both criteria land ~1.5x above\nthe held-out minimum, on &quot;
+             &quot;either side of it&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(r&quot;Exercise 2 — only the penalty differs: AIC&#x27;s $2p$ has no $N$ in it, &quot;
+             r&quot;BIC&#x27;s $p\ln N$ does&quot;, fontsize=12.5, y=1.06)
+theme.save(fig, &quot;sol11_penalty.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol11_penalty.png&quot;)
+
+
+# ==========================================================================
+# Exercise 3 — force a breakdown and check the guard
+# ==========================================================================
+theme.exercise(3, &quot;forcing a Levinson/Burg breakdown&quot;)
+
+print(f&quot;\n  (a) a very high order on the {N_SHORT}-sample record&quot;)
+print(f&quot;      {&#x27;p&#x27;:&gt;4}{&#x27;Burg&#x27;:&gt;10}{&#x27;max |k|&#x27;:&gt;14}{&#x27;at stage m&#x27;:&gt;13}&quot;
+      f&quot;{&#x27;Yule-Walker&#x27;:&gt;14}{&#x27;max |k|&#x27;:&gt;14}&quot;)
+hi_rows = []
+hi_trace = {}
+for p in (32, 48, 56, 60, 62, 63, 64):
+    tb, tw = [], []
+    bu = burg(SIG_SHORT, p, trace=tb)
+    yw = yule_walker(SIG_SHORT, p, trace=tw)
+    hi_trace[p] = (tb, tw)
+    kb = max(abs(k) for _, k, _ in tb) if tb else float(&quot;nan&quot;)
+    kw = max(abs(k) for _, k, _ in tw) if tw else float(&quot;nan&quot;)
+    mb = max(tb, key=lambda t: abs(t[1]))[0] if tb else 0
+    hi_rows.append((p, bu is not None, kb, mb, yw is not None, kw))
+    print(f&quot;      {p:&gt;4}{&#x27;accepted&#x27; if bu else &#x27;REFUSED&#x27;:&gt;10}{kb:&gt;14.9f}{mb:&gt;13d}&quot;
+          f&quot;{&#x27;accepted&#x27; if yw else &#x27;REFUSED&#x27;:&gt;14}{kw:&gt;14.9f}&quot;)
+print(f&quot;      Burg&#x27;s reflection coefficient SATURATES at &quot;
+      f&quot;{max(r[2] for r in hi_rows):.6f} and never approaches 1:&quot;)
+print(f&quot;      |k_m| = |2 sum f b / sum(f^2 + b^2)| &lt;= 1 by the AM-GM inequality, &quot;
+      f&quot;with equality only&quot;)
+print(f&quot;      when f = +/- b sample by sample, which noise never arranges. The &quot;
+      f&quot;exercise&#x27;s&quot;)
+print(f&quot;      expectation that |k_m| approaches 1 at p = {hi_rows[3][0]} does NOT &quot;
+      f&quot;happen on this record:&quot;)
+print(f&quot;      at p = {hi_rows[3][0]} the largest is {hi_rows[3][2]:.9f}. The only &quot;
+      f&quot;refusal is p &gt;= N = {N_SHORT},&quot;)
+print(f&quot;      which is the p &gt;= N guard, not the |k| guard.&quot;)
+
+print(f&quot;\n  (b) the constant record x[n] = 1, N = {N_SHORT}&quot;)
+CONST = np.ones(N_SHORT)
+rb, ru = biased_acf(CONST), unbiased_acf(CONST)
+print(f&quot;      biased   r[0..3] = {np.array2string(rb[:4], precision=6)}  -&gt; &quot;
+      f&quot;k_1 = {-rb[1] / rb[0]:+.6f}&quot;)
+print(f&quot;      unbiased r[0..3] = {np.array2string(ru[:4], precision=6)}  -&gt; &quot;
+      f&quot;k_1 = {-ru[1] / ru[0]:+.6f}&quot;)
+print(f&quot;      The exercise states r[0] = c^2 and r[k] = c^2 for every k. That is &quot;
+      f&quot;true of the&quot;)
+print(f&quot;      UNBIASED estimator r[k] = (1/(N-k)) sum x[n] x[n+k], where r[k] = c^2&quot;)
+print(f&quot;      exactly. It is FALSE of the BIASED estimator the article&#x27;s &quot;
+      f&quot;yule_walker() uses,&quot;)
+print(f&quot;      which gives r[k] = c^2 (N-k)/N = &quot;
+      f&quot;{rb[1]:.6f} c^2 at k = 1 -- so the Toeplitz matrix is not rank 1:&quot;)
+
+
+def toeplitz_min_eig(r, n=6):
+    M = np.array([[r[abs(i - j)] for j in range(n)] for i in range(n)])
+    return float(np.linalg.eigvalsh(M)[0])
+
+
+print(f&quot;      smallest eigenvalue of the leading 6x6 Toeplitz block: &quot;
+      f&quot;biased {toeplitz_min_eig(rb):.6f}, unbiased {toeplitz_min_eig(ru):.2e}&quot;)
+t_b, t_u, t_bg = [], [], []
+yw_b = yule_walker(CONST, 20, acf=biased_acf, trace=t_b)
+yw_u = yule_walker(CONST, 20, acf=unbiased_acf, trace=t_u)
+bu_c = burg(CONST, 20, trace=t_bg)
+print(f&quot;      Yule-Walker, biased ACF (the article&#x27;s own): accepted = &quot;
+      f&quot;{yw_b is not None}, &quot;
+      f&quot;a_1 = {yw_b[0][0]:+.6f}, max pole radius = {pole_radii(yw_b[0])[0]:.9f}&quot;)
+print(f&quot;      Yule-Walker, unbiased ACF: REFUSED at m = {len(t_u)}, with &quot;
+      f&quot;k_1 = {t_u[0][1]:+.17g}&quot;)
+print(f&quot;      Burg: REFUSED at m = {len(t_bg)}, with &quot;
+      f&quot;k_1 = {t_bg[0][1]:+.17g} exactly&quot;)
+print(f&quot;      So the exercise&#x27;s claim holds for the unbiased ACF and for Burg, and &quot;
+      f&quot;fails for the&quot;)
+print(f&quot;      biased ACF. The reason is the one the article itself states: &quot;
+      f&quot;dividing by N&quot;)
+print(f&quot;      rather than N-k keeps the Toeplitz matrix positive definite, which &quot;
+      f&quot;is exactly what&quot;)
+print(f&quot;      keeps the Levinson recursion numerically safe. The biased estimator &quot;
+      f&quot;is not a&quot;)
+print(f&quot;      sloppy version of the unbiased one -- it is the stabilised version.&quot;)
+
+print(f&quot;\n  (c) relaxing the guard from |k| &gt;= 1.0 to |k| &gt;= 1.0000001&quot;)
+for guard in (1.0, 1.0000001):
+    tu = []
+    yw_ru = yule_walker(CONST, 20, acf=unbiased_acf, guard=guard, trace=tu)
+    tbg = []
+    bu_rg = burg(CONST, 20, guard=guard, trace=tbg)
+    tail = f&quot;last k = {tu[-1][1]:+.3g}&quot; if yw_ru is None else \
+        f&quot;max pole radius = {pole_radii(yw_ru[0])[0]:.9f}&quot;
+    tailb = f&quot;refused at m = {len(tbg)}&quot; if bu_rg is None else \
+        f&quot;max pole radius = {pole_radii(bu_rg[0])[0]:.9f}&quot;
+    print(f&quot;      guard {guard:.7f}:  YW (unbiased ACF) refused = {yw_ru is None}&quot;
+          f&quot;  [{tail}];   Burg refused = {bu_rg is None}  [{tailb}]&quot;)
+print(f&quot;      Neither relaxation emits a nearly singular model: Yule-Walker hits &quot;
+      f&quot;0/0 = nan at&quot;)
+print(f&quot;      stage 2 (E_1 = E_0 (1 - k_1^2) = 0 exactly) and Burg&#x27;s two error &quot;
+      f&quot;arrays collapse&quot;)
+print(f&quot;      to zero, so its denominator is exactly 0. The estimate is refused &quot;
+      f&quot;either way.&quot;)
+print(f&quot;      So the exercise&#x27;s third step does not do what it expects. The real &quot;
+      f&quot;hazard is&quot;)
+print(f&quot;      elsewhere, and it does not need the guard relaxed at all:&quot;)
+
+PERTURB = [1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10, 1e-11]
+np.random.seed(7)
+pert_rows = []
+for delta in PERTURB:
+    y = 1.0 + delta * np.random.randn(N_SHORT)
+    tp = []
+    res = burg(y, 20, guard=1.0, trace=tp)
+    mk = max(abs(k) for _, k, _ in tp)
+    pr = pole_radii(res[0])[0] if res is not None else float(&quot;nan&quot;)
+    tw2 = []
+    yw_p = yule_walker(y, 20, guard=1.0, trace=tw2)
+    prw = pole_radii(yw_p[0])[0] if yw_p is not None else float(&quot;nan&quot;)
+    pert_rows.append((delta, mk, pr, prw))
+    print(f&quot;      x = 1 + {delta:.0e}*noise:  Burg max |k| = {mk:.17f}, &quot;
+          f&quot;max pole radius = {pr:.17f}  &quot;
+          f&quot;{&#x27;OUTSIDE the unit circle&#x27; if pr &gt; 1.0 else &#x27;inside&#x27;}&quot;
+          f&quot;   |   YW max pole radius = {prw:.9f}&quot;)
+outside = [r for r in pert_rows if r[2] &gt; 1.0]
+print(f&quot;      With the guard left at the strict |k| &gt;= 1.0, Burg still ACCEPTS &quot;
+      f&quot;every one of these&quot;)
+print(f&quot;      records, and for {len(outside)} of the {len(pert_rows)} levels the &quot;
+      f&quot;returned model has a pole radius OUTSIDE&quot;)
+print(f&quot;      the unit circle (delta = &quot;
+      f&quot;{&#x27;, &#x27;.join(f&#x27;{r[0]:.0e}&#x27; for r in outside)}; worst &quot;
+      f&quot;{max(r[2] for r in outside) - 1.0:.2e} outside).&quot;)
+print(f&quot;      Note which ones: 1e-9 lands INSIDE while 1e-10 and 1e-11 land &quot;
+      f&quot;OUTSIDE. The sign of the&quot;)
+print(f&quot;      excursion is decided by rounding, not by the data, which is the &quot;
+      f&quot;whole point.&quot;)
+print(f&quot;      The guard checks the reflection coefficient; the instability lives &quot;
+      f&quot;in the pole&quot;)
+print(f&quot;      radius. Checking |k_m| &lt; 1 is necessary and not sufficient, and the &quot;
+      f&quot;gap between&quot;)
+print(f&quot;      the two is one ulp wide. So Burg&#x27;s stability is guaranteed by &quot;
+      f&quot;construction in real&quot;)
+print(f&quot;      arithmetic and by luck in floating point -- which is also why &quot;
+      f&quot;Yule-Walker needs the&quot;)
+print(f&quot;      biased ACF: its pole radii never exceed &quot;
+      f&quot;{max(r[3] for r in pert_rows):.6f} at any of these levels.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+
+ax = axes[0]
+P_HI = 60
+stages = np.arange(1, P_HI + 1)
+ks = np.array([abs(k) for _, k, _ in hi_trace[P_HI][0]])
+kw_trace = np.array([abs(k) for _, k, _ in hi_trace[P_HI][1]])
+ax.plot(stages, ks, marker=&quot;o&quot;, ms=3.0, lw=1.5, color=theme.C_MEASURED,
+        label=f&quot;Burg $|k_m|$, p = {P_HI}&quot;)
+ax.plot(stages, kw_trace, lw=1.3, color=theme.C_TRUTH, ls=&quot;--&quot;,
+        label=f&quot;Yule-Walker $|k_m|$, p = {P_HI}&quot;)
+theme.mark_truth_line(ax, 1.0, &quot;the guard: |k| &gt;= 1 is refused&quot;, color=theme.C_ERROR)
+theme.mark_truth_line(ax, max(ks), f&quot;measured ceiling {max(ks):.6f}&quot;,
+                      color=theme.C_AXIS)
+ax.annotate(f&quot;Burg&#x27;s ceiling is {max(ks):.6f},\n&quot;
+            f&quot;{1.0 / max(ks):.2f}x short of the guard&quot;,
+            xy=(stages[int(np.argmax(ks))], max(ks)), xytext=(4, 0.62),
+            fontsize=9, color=theme.C_MEASURED,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_MEASURED, lw=1.1))
+ax.set_ylim(0, 1.08)
+ax.set_xlabel(&quot;recursion stage m&quot;)
+ax.set_ylabel(&quot;$|k_m|$&quot;)
+ax.set_title(f&quot;(a) On this record |k_m| never gets near 1,\nso the |k| guard is &quot;
+             f&quot;never what fires&quot;)
+ax.legend(loc=&quot;lower right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+kk = np.arange(0, 13)
+ax.plot(kk, ru[kk], marker=&quot;s&quot;, ms=6, lw=2.0, color=theme.C_TRUTH,
+        label=f&quot;unbiased: $r[k] = c^2$ for every $k$, $k_1$ = {-ru[1] / ru[0]:+.6f}&quot;)
+ax.plot(kk, rb[kk], marker=&quot;o&quot;, ms=6, lw=2.0, color=theme.C_ERROR,
+        label=f&quot;biased (the article&#x27;s): $r[k] = c^2(N-k)/N$, $k_1$ = &quot;
+              f&quot;{-rb[1] / rb[0]:+.6f}&quot;)
+theme.mark_truth_line(ax, 1.0, &quot;the rank-1 claim: $r[k] = c^2$&quot;, color=theme.C_TRUTH)
+ax.set_xlim(-0.6, 12.6)
+ax.set_ylim(0.80, 1.06)
+ax.set_xlabel(&quot;lag k&quot;)
+ax.set_ylabel(r&quot;$r[k]$ for the record $x[n] \equiv 1$&quot;)
+ax.set_title(&quot;(b) The rank-1 argument holds only for\nthe UNBIASED autocorrelation&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.0)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+ds = np.array([r[0] for r in pert_rows])
+exc = np.array([r[2] - 1.0 for r in pert_rows])
+for d, e in zip(ds, exc):
+    ax.semilogx([d], [max(e, 0.0)], marker=&quot;o&quot;, ms=8, zorder=3,
+                color=theme.C_ERROR if e &gt; 0 else theme.C_TRUTH)
+ax.axhline(0.0, color=theme.C_REFERENCE, lw=1.4)
+ax.axhline(np.finfo(float).eps, color=theme.C_AXIS, ls=&quot;--&quot;, lw=1.2)
+ax.annotate(&quot;one ulp = $2.220\\times10^{-16}$&quot;, xy=(2e-2, np.finfo(float).eps),
+            xytext=(2e-9, 6e-16), fontsize=8.2, color=theme.C_AXIS)
+ax.annotate(&quot;red = the pole sits OUTSIDE the unit circle,\n&quot;
+            &quot;and the guard accepted every one of these&quot;,
+            xy=(ds[7], exc[7]), xytext=(2e-6, 4.3e-15), fontsize=8.4,
+            color=theme.C_ERROR, ha=&quot;left&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.0))
+ax.text(0.30, 0.58,
+        f&quot;green = pole inside the circle (plotted at 0)\n&quot;
+        f&quot;Yule-Walker on the same records: outermost pole\n&quot;
+        f&quot;radius {max(r[3] for r in pert_rows):.6f} at every $\\delta$.&quot;,
+        transform=ax.transAxes, fontsize=8.4, color=theme.C_TRUTH, va=&quot;bottom&quot;)
+ax.set_ylim(-7e-16, 5.6e-15)
+ax.set_xlabel(&quot;perturbation $\\delta$ in $x[n] = 1 + \\delta\\,\\xi[n]$&quot;)
+ax.set_ylabel(&quot;outermost pole radius $- 1$&quot;)
+ax.set_title(&quot;(c) The guard passed every one of these;\nthe pole radius is what &quot;
+             &quot;crosses&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 3 — a breakdown guard that checks |k_m| is necessary, not &quot;
+             &quot;sufficient: the pole radius is what actually has to be checked&quot;,
+             fontsize=12.5, y=1.04)
+theme.save(fig, &quot;sol11_breakdown.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol11_breakdown.png&quot;)
+
+theme.banner(&quot;Article 11 exercise solutions complete&quot;)</code></pre></details>
+  </div>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 09 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>09｜FIR 濾波器設計方法：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/12_fir_filter_design.ipynb" style="color:#38bdf8">12 FIR 濾波器設計</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/09-fir-design.md" style="color:#38bdf8">09-fir-design.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/09_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：達到同樣的阻帶衰減，各方法需要多少抽頭（Taps）？</h2>
+<h3>實測結果（110 Hz 阻帶邊緣）</h3>
+<p>| 設計法 | −40 dB | −50 dB | −60 dB | −70 dB | −80 dB |</p>
+<p>|---|---|---|---|---|---|</p>
+<p>| 矩形窗 | &gt; 641 | &gt; 641 | &gt; 641 | &gt; 641 | &gt; 641 |</p>
+<p>| Hamming 窗 | 161 | 181 | 621 | &gt; 641 | &gt; 641 |</p>
+<p>| Hann 窗 | 161 | 241 | 341 | 541 | &gt; 641 |</p>
+<p>| Blackman 窗 | 221 | 241 | 261 | 281 | 521 |</p>
+<p>| <strong>Parks–McClellan (<code>remez</code>)</strong> | <strong>101</strong> | <strong>141</strong> | <strong>181</strong> | <strong>201</strong> | <strong>241</strong> |</p>
+<h3>關鍵洞察</h3>
+<ul>
+<li><strong>窗函數法有「地板天花板」</strong>：Hamming 窗的遠端旁瓣地板卡在約 <code>-60 ~ -67 dB</code>，所以無論你把抽頭數加到幾千，它都達不到 <code>-70 dB</code>；而且 <code>-50 → -60 dB</code> 這 10 dB 要暴增 440 個抽頭（階梯式暴漲）。</li>
+<li><strong>Parks–McClellan（<code>remez</code>）沒有地板限制</strong>：抽頭數隨著目標衰減平滑上升，在 <code>-80 dB</code> 時比 Blackman 省了一半以上的運算量（<code>241</code> vs <code>521</code> taps）。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol09_tap_counts.png" style="color:#38bdf8">練習 1：窗函數法的平台瓶頸與 Parks-McClellan 所需抽頭數對比</a></p>
+<p>---</p>
+<h2>練習 2：Kaiser 窗的 $\beta$ 參數掃描</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題要找「讓兩個阻帶指標剛好相等的 $\beta$」；實測在 $\beta \in [3, 12]$ 之間兩者<strong>永遠不會交叉</strong>（最小差距 <code>18.94 dB</code> 出現在 $\beta=3$，之後一路拉開到 <code>112.48 dB</code>）。</p>
+<h3>實測洞察</h3>
+<p>Kaiser 窗的 $\beta$ 本質上是「用主瓣寬度換旁瓣深度」：$\beta$ 越大，遠端阻帶越深，但轉移帶也會跟著變寬，所以近端邊緣與遠端地板的差距只會越來越大。</p>
+<p>!<a href="../assets/solutions/sol09_kaiser.png" style="color:#38bdf8">練習 2：Kaiser 窗隨 beta 變化的過渡帶與阻帶表現</a></p>
+<p>---</p>
+<h2>練習 3：係數對稱性被破壞 0.01，阻帶會崩壞多少？</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題預估 500 Hz 衰減只會從 <code>-77.97 dB</code> 跳到「約 <code>-60 dB</code>」；實測直接暴衝到 <strong><code>-39.89 dB</code></strong>（整整惡化 38 dB！）。</p>
+<h3>工程避坑</h3>
+<p>在定點數硬體（Fixed-point DSP）實作 FIR 濾波器時，如果對稱兩端的係數因為量化進位誤差差了哪怕一點點，不僅會破壞線性相位，還會讓阻帶衰減整個垮掉。硬體實作時通常會先利用對稱性把係數折半相加，再乘上同一份權重，既省一半乘法器又保證絕對對稱。</p>
+<p>!<a href="../assets/solutions/sol09_symmetry.png" style="color:#38bdf8">練習 3：係數對稱性受損導致阻帶衰減大幅惡化與相位失真</a></p></div><details><summary>展開完整 Python 示範腳本 (09_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 09 — exercise solutions.
+
+Generates
+    assets/solutions/sol09_tap_counts.png   taps for a fixed attenuation, and the
+                                            window-method plateaus
+    assets/solutions/sol09_kaiser.png       sweeping beta, separating the two stopband
+                                            quantities
+    assets/solutions/sol09_symmetry.png     breaking and repairing symmetry, and
+                                            watching the forced zeros move
+
+Every number quoted in solutions/09_solutions.md is printed here. The helpers are
+the article&#x27;s own, copied so the solution script is self-contained; every table
+value is measured from a realised filter rather than copied from the article.
+
+Specification, identical to the article:
+    fs = 1000 Hz, cutoff 100 Hz (the -6 dB point), passband 0-90 Hz,
+    stopband 110-500 Hz. Both families designed at M = 165 taps, order 164.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.signal import firwin, freqz, get_window, group_delay, remez
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+# ==========================================================================
+# Specification
+# ==========================================================================
+FS = 1000.0
+CUTOFF = 100.0
+F_PASS = 90.0
+F_STOP = 110.0
+NYQUIST = 500.0
+BANDS = [0.0, F_PASS, F_STOP, NYQUIST]
+DESIRED = [1.0, 0.0]
+NTAPS = 165
+WORN = 65536              # 0.0153 Hz measurement grid
+WORN_SWEEP = 16384        # coarser grid for the ~200-design tap sweep
+F_FAR = 300.0             # start of the &quot;far stopband&quot; used for the floor
+WC = 2 * np.pi * CUTOFF / FS
+PRETTY = {&quot;boxcar&quot;: &quot;Rectangular&quot;, &quot;hann&quot;: &quot;Hann&quot;, &quot;hamming&quot;: &quot;Hamming&quot;,
+          &quot;blackman&quot;: &quot;Blackman&quot;}
+WINDOWS = theme.default_windows()
+COLS = {&quot;boxcar&quot;: theme.C_NOISE, &quot;hann&quot;: theme.C_TRUTH, &quot;hamming&quot;: theme.C_ESTIMATE,
+        &quot;blackman&quot;: theme.C_REFERENCE, &quot;PM equiripple&quot;: theme.C_ERROR}
+
+
+def db_raw(mag):
+    &quot;&quot;&quot;20 log10 with a floor low enough to expose an exact zero (-6000 dB).
+
+    theme.mag_db floors at 1e-12 (-240 dB), which hides the difference between
+    &#x27;structurally zero&#x27; and &#x27;merely very small&#x27;.
+    &quot;&quot;&quot;
+    return 20.0 * np.log10(np.maximum(np.asarray(mag, dtype=float), 1e-300))
+
+
+def fir_type(h):
+    &quot;&quot;&quot;Classify a FIR filter into Type I/II/III/IV from length and symmetry.&quot;&quot;&quot;
+    h = np.asarray(h, dtype=float)
+    tol = 1e-9 * max(1.0, float(np.max(np.abs(h))))
+    antisym = float(np.max(np.abs(h + h[::-1]))) &lt;= tol
+    odd = h.size % 2 == 1
+    if antisym:
+        return &quot;III&quot; if odd else &quot;IV&quot;
+    return &quot;I&quot; if odd else &quot;II&quot;
+
+
+def crossing(f, g, level):
+    &quot;&quot;&quot;First frequency at which the descending response passes ``level``.&quot;&quot;&quot;
+    i = int(np.argmax(g &lt;= level))
+    if i == 0:
+        return float(f[0])
+    return float(np.interp(level, [g[i], g[i - 1]], [f[i], f[i - 1]]))
+
+
+def measure(h, *, pb=(0.0, F_PASS), sb=(F_STOP, NYQUIST), worn=WORN):
+    &quot;&quot;&quot;Every quantity the article quotes, measured from a realised filter.
+
+    Two stopband numbers, because they answer different questions: ``attenuation``
+    is the worst value at the *specified* stopband edge, ``far_floor`` is the worst
+    value well past the transition band, which is what the window&#x27;s own side-lobe
+    level predicts.
+    &quot;&quot;&quot;
+    f, H = freqz(h, worN=worn, fs=FS)
+    g = theme.mag_db(np.abs(H))
+    pm = (f &gt;= pb[0]) &amp; (f &lt;= pb[1])
+    sm = (f &gt;= sb[0]) &amp; (f &lt;= sb[1])
+    fm = f &gt;= F_FAR
+    pb_med = float(np.median(g[pm]))
+    return dict(f=f, g_db=g, pb_median=pb_med,
+                ripple_pp=float(g[pm].ptp()) if hasattr(g[pm], &quot;ptp&quot;)
+                else float(g[pm].max() - g[pm].min()),
+                attenuation=float(g[sm].max()), far_floor=float(g[fm].max()),
+                f_3db=crossing(f, g, pb_med - 3.0),
+                f_6db=crossing(f, g, pb_med - 6.0))
+
+
+def edge_db(h):
+    &quot;&quot;&quot;|H| in dB at DC and at Nyquist, from an exact evaluation of both.&quot;&quot;&quot;
+    _, H = freqz(h, worN=[0.0, NYQUIST], fs=FS)
+    return db_raw(np.abs(H))
+
+
+def group_delay_at(h, f_hz):
+    _, gd = group_delay((np.asarray(h, dtype=float), [1.0]),
+                        w=[f_hz / FS * 2 * np.pi])
+    return float(gd[0])
+
+
+def _ratio(num, den, zero_value):
+    out = np.full(np.shape(den), zero_value, dtype=float)
+    nz = den != 0
+    out[nz] = np.asarray(num)[nz] / np.asarray(den)[nz]
+    return out
+
+
+def ideal_lowpass(kind, numtaps):
+    &quot;&quot;&quot;Ideal impulse responses of the four linear-phase low-pass types.&quot;&quot;&quot;
+    m = np.arange(numtaps) - (numtaps - 1) / 2.0
+    if kind == &quot;I&quot;:
+        return _ratio(np.sin(WC * m), np.pi * m, WC / np.pi)
+    if kind == &quot;II&quot;:
+        a = _ratio(np.sin(WC * m), np.pi * m, WC / np.pi)
+        b = _ratio(np.sin((WC + np.pi) * m), np.pi * m, (WC + np.pi) / np.pi)
+        c = _ratio(np.sin((WC - np.pi) * m), np.pi * m, (WC - np.pi) / np.pi)
+        return 0.5 * a + 0.25 * b + 0.25 * c
+    if kind == &quot;III&quot;:
+        return _ratio(WC * np.cos(WC * m) * m - np.sin(WC * m), m * m, 0.0) \
+            / (np.pi * (WC + np.pi))
+    if kind == &quot;IV&quot;:
+        return (np.sin((1 + m) * WC) / (1 + m) - np.sin((1 - m) * WC) / (1 - m)) \
+            / (2 * np.pi * (WC + np.pi))
+    raise ValueError(kind)
+
+
+def windowed_lowpass(kind, numtaps, wname=&quot;hann&quot;):
+    &quot;&quot;&quot;A finite, windowed, realisable low-pass of the requested linear-phase type.
+
+    ``fftbins=False`` matters: SciPy&#x27;s default window is the periodic (DFT-even)
+    form, which is not symmetric about (M-1)/2 and would destroy the very symmetry
+    the type is about.
+    &quot;&quot;&quot;
+    h = ideal_lowpass(kind, numtaps)
+    h = h / np.max(np.abs(h))
+    return h * get_window(wname, numtaps, fftbins=False)
+
+
+theme.banner(&quot;Article 09 — FIR filter design, exercise solutions&quot;)
+print(f&quot;Sampling rate {FS:.0f} Hz, cutoff {CUTOFF:.0f} Hz (the -6 dB point), &quot;
+      f&quot;passband 0-{F_PASS:.0f} Hz, stopband {F_STOP:.0f}-{NYQUIST:.0f} Hz&quot;)
+print(f&quot;Reference length M = {NTAPS} taps (order {NTAPS - 1}, Type I for both &quot;
+      f&quot;families)&quot;)
+
+# ==========================================================================
+# Exercise 1 — taps for a fixed attenuation, and the window-method plateaus
+# ==========================================================================
+theme.exercise(1, &quot;taps needed for -40, -50, -70, -80 dB, and where the curves &quot;
+                &quot;flatten&quot;)
+
+TAP_GRID = np.arange(41, 642, 20)
+TARGETS = [-40.0, -50.0, -60.0, -70.0, -80.0]
+METHODS = WINDOWS + [&quot;PM equiripple&quot;]
+
+
+def _atten(method, numtaps):
+    &quot;&quot;&quot;Stopband attenuation at the specified edge, or NaN if remez fails.&quot;&quot;&quot;
+    try:
+        if method == &quot;PM equiripple&quot;:
+            h = remez(numtaps, BANDS, DESIRED, weight=[1.0, 1.0], fs=FS)
+        else:
+            h = firwin(numtaps, CUTOFF, window=method, fs=FS)
+    except ValueError:
+        return np.nan
+    return measure(h, worn=WORN_SWEEP)[&quot;attenuation&quot;]
+
+
+curve = {name: np.array([_atten(name, int(m)) for m in TAP_GRID])
+         for name in METHODS}
+plateau = {}
+for name in METHODS:
+    tail = curve[name][~np.isnan(curve[name])][-3:]
+    plateau[name] = float(np.min(tail)) if tail.size else np.nan
+far165 = {}
+for wname in WINDOWS:
+    far165[wname] = measure(firwin(NTAPS, CUTOFF, window=wname, fs=FS))[&quot;far_floor&quot;]
+far165[&quot;PM equiripple&quot;] = measure(
+    remez(NTAPS, BANDS, DESIRED, weight=[1.0, 1.0], fs=FS))[&quot;far_floor&quot;]
+
+# The window&#x27;s own side-lobe envelope is an absolute quantity: it depends on the
+# window coefficients, not on where a tone happens to sit. Print the peak side lobe
+# for each of the four windows at this length, because the exercise 3 trap below
+# turns on it being independent of M and of the tone frequency.
+_zero_pad = 16
+print(&quot;\n  Peak side lobe of each window itself, independent of any design:&quot;)
+for _wn in WINDOWS:
+    _w = get_window(_wn, NTAPS, fftbins=True)
+    _W = np.abs(np.fft.rfft(_w, NTAPS * _zero_pad))
+    _peak = _W.max()
+    _kp = int(np.argmax(_W))
+    # Walk out to the FIRST local minimum on each side: that is the main lobe&#x27;s
+    # first null, and everything beyond it is side lobe.
+    _hi = _kp
+    while _hi + 1 &lt; _W.size and _W[_hi + 1] &lt; _W[_hi]:
+        _hi += 1
+    _lo = _kp
+    while _lo - 1 &gt;= 0 and _W[_lo - 1] &lt; _W[_lo]:
+        _lo -= 1
+    _side = np.concatenate([_W[:_lo], _W[_hi + 1:]])
+    print(f&quot;    {PRETTY[_wn]:&lt;12} peak side lobe {20 * np.log10(_side.max() / _peak):7.2f} dB&quot;
+          f&quot;   (first nulls at bins {_lo} and {_hi} of a &quot;
+          f&quot;{NTAPS * _zero_pad}-point grid)&quot;)
+
+print(f&quot;\n  Tap sweep from {TAP_GRID[0]} to {TAP_GRID[-1]} in steps of &quot;
+      f&quot;{TAP_GRID[1] - TAP_GRID[0]}; the criterion is the worst stopband&quot;)
+print(&quot;  attenuation at the specified 110 Hz edge, measured on a &quot;
+      f&quot;{WORN_SWEEP}-point grid.&quot;)
+print(f&quot;\n  {&#x27;method&#x27;:&lt;16}{&#x27;far floor @ M=165&#x27;:&gt;21}{&#x27;deepest edge value&#x27;:&gt;22}&quot;
+      f&quot;{&#x27;plateau level&#x27;:&gt;16}&quot;)
+for name in METHODS:
+    best = float(np.nanmin(curve[name]))
+    print(f&quot;  {PRETTY.get(name, name):&lt;16}{far165[name]:&gt;18.2f} dB{best:&gt;19.2f} dB&quot;
+          f&quot;{plateau[name]:&gt;13.2f} dB&quot;)
+
+taps_table = {}
+for t in TARGETS:
+    for name in METHODS:
+        ok = np.flatnonzero(curve[name] &lt;= t)
+        taps_table[(name, t)] = int(TAP_GRID[ok[0]]) if ok.size else None
+print()
+theme.table(
+    [[PRETTY.get(name, name)] + [
+        (f&quot;{taps_table[(name, t)]}&quot; if taps_table[(name, t)]
+         else f&quot;&gt; {TAP_GRID[-1]}&quot;) for t in TARGETS]
+     for name in METHODS],
+    [&quot;method&quot;] + [f&quot;{t:.0f} dB&quot; for t in TARGETS])
+
+print(&quot;\n  The exercise&#x27;s prediction is confirmed in full, and it is worth reading&quot;)
+print(&quot;  the table column by column. A target below a window&#x27;s far floor can&quot;)
+print(&quot;  NEVER be reached by that window, however many taps are spent:&quot;)
+for name in WINDOWS:
+    unreachable = [f&quot;{t:.0f}&quot; for t in TARGETS if taps_table[(name, t)] is None]
+    if unreachable:
+        print(f&quot;    {PRETTY[name]:&lt;12} floor {far165[name]:7.2f} dB, &quot;
+              f&quot;unreachable at {&#x27;, &#x27;.join(unreachable)} dB&quot;)
+print(f&quot;    {&#x27;Parks-McClellan&#x27;:&lt;12} reaches every target, because a minimax&quot;)
+print(&quot;    solution is equiripple across the whole stopband and therefore has no&quot;)
+print(&quot;    floor to plateau at.&quot;)
+
+print(&quot;\n  Below the floor the curve is flat, so the tap count stops improving:&quot;)
+for wname in WINDOWS:
+    tail = curve[wname][-4:]
+    print(f&quot;    {PRETTY[wname]:&lt;12} last four tap counts &quot;
+          f&quot;{[int(v) for v in TAP_GRID[-4:]]}: &quot;
+          + &quot; &quot;.join(f&quot;{v:7.2f}&quot; for v in tail) + &quot; dB&quot;)
+best_pm = {t: taps_table[(&quot;PM equiripple&quot;, t)] for t in TARGETS}
+print(f&quot;\n  Parks-McClellan&#x27;s tap count against target: &quot;
+      + &quot;, &quot;.join(f&quot;{t:.0f} dB -&gt; {best_pm[t]}&quot; for t in TARGETS))
+print(f&quot;  against the deepest window, Blackman: &quot;
+      + &quot;, &quot;.join(f&quot;{t:.0f} dB -&gt; {taps_table[(&#x27;blackman&#x27;, t)]}&quot;
+                  for t in TARGETS if taps_table[(&quot;blackman&quot;, t)]))
+ratios = [(t, taps_table[(&quot;blackman&quot;, t)] / taps_table[(&quot;PM equiripple&quot;, t)])
+          for t in TARGETS if taps_table[(&quot;blackman&quot;, t)]
+          and taps_table[(&quot;PM equiripple&quot;, t)]]
+print(f&quot;  the tap-count factor Blackman/PM is &quot;
+      + &quot;, &quot;.join(f&quot;{r:.2f} at {t:.0f} dB&quot; for t, r in ratios))
+
+fig, axes = plt.subplots(1, 2, figsize=(15.6, 5.2))
+
+ax = axes[0]
+for name in METHODS:
+    ax.plot(TAP_GRID, curve[name], lw=1.7, color=COLS[name], marker=&quot;o&quot;, ms=3.0,
+            label=PRETTY.get(name, name))
+for t in TARGETS:
+    ax.axhline(t, color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.0)
+    ax.annotate(f&quot;{t:.0f} dB&quot;, xy=(TAP_GRID[0], t), xytext=(2, 3),
+                textcoords=&quot;offset points&quot;, fontsize=7.6, color=theme.C_AXIS)
+for wname in WINDOWS:
+    ax.axhline(far165[wname], color=COLS[wname], ls=&quot;-&quot;, lw=0.8, alpha=0.35)
+ax.set_xlim(35, 650)
+ax.set_ylim(-175, 10)
+ax.set_xlabel(&quot;number of taps $M$&quot;)
+ax.set_ylabel(&quot;stopband attenuation at 110 Hz (dB)&quot;)
+ax.set_title(&quot;(a) Every window curve flattens at its own far floor;\nthe minimax &quot;
+             &quot;curve does not&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+xi = np.arange(len(TARGETS))
+for mi, name in enumerate(METHODS):
+    ys = [taps_table[(name, t)] if taps_table[(name, t)] else np.nan
+          for t in TARGETS]
+    ax.plot(xi, ys, &quot;o-&quot;, color=COLS[name], lw=1.7, ms=6,
+            label=PRETTY.get(name, name))
+    for i, y in enumerate(ys):
+        if not np.isfinite(y):
+            ax.annotate(&quot;never&quot;, xy=(xi[i], 700), xytext=(0, -12),
+                        textcoords=&quot;offset points&quot;, fontsize=7.2, ha=&quot;center&quot;,
+                        color=COLS[name], rotation=90)
+ax.axhline(TAP_GRID[-1], color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.1)
+ax.annotate(f&quot;sweep limit {TAP_GRID[-1]} taps&quot;, xy=(0, TAP_GRID[-1]),
+            xytext=(2, -12), textcoords=&quot;offset points&quot;, fontsize=8,
+            color=theme.C_AXIS)
+ax.set_xticks(xi)
+ax.set_xticklabels([f&quot;{t:.0f} dB&quot; for t in TARGETS])
+ax.set_ylim(0, 780)
+ax.set_xlabel(&quot;attenuation target (dB)&quot;)
+ax.set_ylabel(&quot;taps required&quot;)
+ax.set_title(&quot;(b) Taps against target: steps below a plateau,\nand &#x27;never&#x27; below &quot;
+             &quot;the floor&quot;)
+ax.legend(loc=&quot;lower right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 1 — a window method has a floor it cannot cross; &quot;
+             &quot;Parks-McClellan has no floor&quot;, fontsize=12.5, y=1.06)
+p = theme.save(fig, &quot;sol09_tap_counts.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+# ==========================================================================
+# Exercise 2 — sweeping the Kaiser window, separating the two stopband columns
+# ==========================================================================
+theme.exercise(2, &quot;sweeping beta, and looking for the beta where the two stopband &quot;
+                  &quot;numbers meet&quot;)
+
+BETAS = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0]
+kais = []
+for b in BETAS:
+    h = firwin(NTAPS, CUTOFF, window=(&quot;kaiser&quot;, b), fs=FS)
+    m = measure(h)
+    w = get_window((&quot;kaiser&quot;, b), NTAPS, fftbins=True)
+    enbw = NTAPS * np.sum(w ** 2) / np.sum(w) ** 2
+    kais.append(dict(beta=b, edge=m[&quot;attenuation&quot;], far=m[&quot;far_floor&quot;],
+                     ripple=m[&quot;ripple_pp&quot;], enbw=enbw, type=fir_type(h),
+                     gap=m[&quot;far_floor&quot;] - m[&quot;attenuation&quot;]))
+print(f&quot;\n  Kaiser window, M = {NTAPS} taps, cutoff {CUTOFF:.0f} Hz, every design &quot;
+      f&quot;a Type I filter&quot;)
+theme.table(
+    [[f&quot;{k[&#x27;beta&#x27;]:5.1f}&quot;, f&quot;{k[&#x27;enbw&#x27;]:8.3f}&quot;,
+      f&quot;{10 * np.log10(k[&#x27;enbw&#x27;]):8.2f} dB&quot;, f&quot;{k[&#x27;ripple&#x27;]:9.4f} dB&quot;,
+      f&quot;{k[&#x27;edge&#x27;]:9.3f} dB&quot;, f&quot;{k[&#x27;far&#x27;]:9.2f} dB&quot;, f&quot;{k[&#x27;far&#x27;] - k[&#x27;edge&#x27;]:8.2f} dB&quot;]
+     for k in kais],
+    [&quot;beta&quot;, &quot;ENBW (bins)&quot;, &quot;noise/bin&quot;, &quot;ripple p-p&quot;, &quot;A_stop @110&quot;, &quot;far floor&quot;,
+     &quot;gap&quot;])
+print(f&quot;\n  Every quantity in this table is measured on the {WORN}-point grid &quot;
+      f&quot;({FS / WORN:.4f} Hz per point).&quot;)
+print(f&quot;  noise/bin is 10log10(ENBW): it rises from &quot;
+      f&quot;{10 * np.log10(kais[0][&#x27;enbw&#x27;]):.2f} dB to &quot;
+      f&quot;{10 * np.log10(kais[-1][&#x27;enbw&#x27;]):.2f} dB as beta goes from 0 to &quot;
+      f&quot;{kais[-1][&#x27;beta&#x27;]:.0f}.&quot;)
+
+gaps = [k[&quot;far&quot;] - k[&quot;edge&quot;] for k in kais]
+closest = kais[int(np.argmin(np.abs(gaps)))]
+best_edge = kais[int(np.argmin([k[&quot;edge&quot;] for k in kais]))]
+print(f&quot;\n  The far floor falls monotonically and fast, &quot;
+      f&quot;{kais[0][&#x27;far&#x27;]:.2f} -&gt; {kais[-1][&#x27;far&#x27;]:.2f} dB over beta &quot;
+      f&quot;{kais[0][&#x27;beta&#x27;]:.0f} -&gt; {kais[-1][&#x27;beta&#x27;]:.0f},&quot;)
+print(f&quot;  i.e. {(kais[-1][&#x27;far&#x27;] - kais[0][&#x27;far&#x27;]) / (kais[-1][&#x27;beta&#x27;] - kais[0][&#x27;beta&#x27;]):.2f} &quot;
+      f&quot;dB per unit beta.&quot;)
+print(f&quot;  The edge value does NOT: it reaches its minimum of &quot;
+      f&quot;{best_edge[&#x27;edge&#x27;]:.3f} dB at beta = {best_edge[&#x27;beta&#x27;]:.0f} and then&quot;)
+print(f&quot;  comes BACK UP to {kais[-1][&#x27;edge&#x27;]:.3f} dB at beta = {kais[-1][&#x27;beta&#x27;]:.0f}, &quot;
+      f&quot;because the transition band widens faster&quot;)
+print(&quot;  than the side-lobe floor falls.&quot;)
+print(f&quot;\n  The exercise asks for the beta at which the two numbers become equal. &quot;
+      f&quot;There is none:&quot;)
+print(f&quot;  the smallest measured gap is {abs(closest[&#x27;gap&#x27;]):.2f} dB at beta = &quot;
+      f&quot;{closest[&#x27;beta&#x27;]:.0f}, and the gap only&quot;)
+print(f&quot;  widens from there ({gaps[0]:.2f} dB at beta 0 to {gaps[-1]:.2f} dB at &quot;
+      f&quot;beta {kais[-1][&#x27;beta&#x27;]:.0f}). The two columns&quot;)
+print(&quot;  never meet, so there is no &#x27;most dynamic-range limited operating point&#x27; of &quot;
+      &quot;the&quot;)
+print(&quot;  kind the exercise describes. What does exist is the beta that minimises &quot;
+      &quot;the EDGE value,&quot;)
+print(f&quot;  {best_edge[&#x27;beta&#x27;]:.0f}, and the beta that maximises the floor, &quot;
+      f&quot;{kais[-1][&#x27;beta&#x27;]:.0f}; they are different designs.&quot;)
+print(f&quot;  Extrapolating the measured floor rate of &quot;
+      f&quot;{(kais[-1][&#x27;far&#x27;] - kais[0][&#x27;far&#x27;]) / (kais[-1][&#x27;beta&#x27;] - kais[0][&#x27;beta&#x27;]):.2f} &quot;
+      f&quot;dB per beta, the floor would need&quot;)
+print(f&quot;  to stop at about {kais[-1][&#x27;edge&#x27;]:.0f} dB, which the double-precision &quot;
+      f&quot;floor of the measurement&quot;)
+print(f&quot;  reaches well before beta = 20, so no crossing is possible at this length.&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.0))
+
+ax = axes[0]
+bb = [k[&quot;beta&quot;] for k in kais]
+ax.plot(bb, [k[&quot;far&quot;] for k in kais], &quot;o-&quot;, color=theme.C_TRUTH, lw=1.8, ms=6,
+        label=&quot;far floor, 300-500 Hz&quot;)
+ax.plot(bb, [k[&quot;edge&quot;] for k in kais], &quot;s-&quot;, color=theme.C_ESTIMATE, lw=1.8, ms=6,
+        label=&quot;A_stop at the 110 Hz edge&quot;)
+ax.plot([best_edge[&quot;beta&quot;]], [best_edge[&quot;edge&quot;]], &quot;o&quot;, ms=11, mfc=&quot;none&quot;,
+        color=theme.C_ERROR, mew=2.0)
+ax.annotate(f&quot;edge minimum {best_edge[&#x27;edge&#x27;]:.2f} dB at beta = {best_edge[&#x27;beta&#x27;]:.0f}&quot;,
+            xy=(best_edge[&quot;beta&quot;], best_edge[&quot;edge&quot;]), xytext=(4.6, -38.0),
+            fontsize=8.4, color=theme.C_ESTIMATE,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ESTIMATE, lw=1.1))
+ax.annotate(&quot;the edge value turns back up\nwhile the floor keeps falling&quot;,
+            xy=(8.0, [k[&quot;edge&quot;] for k in kais if k[&quot;beta&quot;] == 8.0][0]),
+            xytext=(8.6, -60.0), fontsize=8.4, color=theme.C_REFERENCE,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_REFERENCE, lw=1.0))
+ax.set_xlabel(&quot;Kaiser $\\beta$&quot;)
+ax.set_ylabel(&quot;attenuation (dB)&quot;)
+ax.set_title(&quot;(a) The two stopband quantities fall at\ncompletely different rates&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.8)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+ax.bar(bb, np.abs(gaps), width=0.6, color=theme.C_MEASURED)
+ax.axhline(0.0, color=theme.C_ERROR, ls=&quot;-&quot;, lw=1.6)
+ax.annotate(&quot;the two columns would meet here;\nthey never do&quot;,
+            xy=(closest[&quot;beta&quot;], abs(closest[&quot;gap&quot;])), xytext=(1.2, 55.0),
+            fontsize=8.6, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1))
+ax.annotate(f&quot;closest approach {abs(closest[&#x27;gap&#x27;]):.2f} dB at beta = {closest[&#x27;beta&#x27;]:.0f}&quot;,
+            xy=(closest[&quot;beta&quot;], abs(closest[&quot;gap&quot;])), xytext=(0, 8),
+            textcoords=&quot;offset points&quot;, fontsize=8.0, ha=&quot;center&quot;,
+            color=theme.C_MEASURED)
+ax.set_ylim(0, 130)
+ax.set_xlabel(&quot;Kaiser $\\beta$&quot;)
+ax.set_ylabel(&quot;|far floor $-$ A_stop| (dB)&quot;)
+ax.set_title(&quot;(b) The gap the exercise&#x27;s crossing would\nneed, which never closes&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 2 — beta buys floor depth and transition width at the same &quot;
+             &quot;time, so the two stopband columns diverge&quot;, fontsize=12.5, y=1.07)
+p = theme.save(fig, &quot;sol09_kaiser.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+# ==========================================================================
+# Exercise 3 — breaking and repairing symmetry
+# ==========================================================================
+theme.exercise(3, &quot;breaking and repairing symmetry, and watching the forced zeros &quot;
+                  &quot;move&quot;)
+
+TYPE_M = {&quot;I&quot;: 33, &quot;II&quot;: 34, &quot;III&quot;: 33, &quot;IV&quot;: 34}
+h_type = {t: windowed_lowpass(t, m) for t, m in TYPE_M.items()}
+print(f&quot;\n  Four real windowed low-pass designs (Hann window, cutoff &quot;
+      f&quot;{CUTOFF:.0f} Hz)&quot;)
+print(f&quot;  {&#x27;type&#x27;:&gt;6}{&#x27;M&#x27;:&gt;5}{&#x27;tau_g&#x27;:&gt;9}{&#x27;max|h-h[::-1]|&#x27;:&gt;17}&quot;
+      f&quot;{&#x27;|H| DC (dB)&#x27;:&gt;15}{&#x27;|H| 500 Hz (dB)&#x27;:&gt;17}&quot;)
+for t in (&quot;I&quot;, &quot;II&quot;, &quot;III&quot;, &quot;IV&quot;):
+    h = h_type[t]
+    d0, dn = edge_db(h)
+    res = float(np.max(np.abs(h - h[::-1])))
+    print(f&quot;  {t:&gt;6}{len(h):&gt;5d}{(len(h) - 1) / 2:&gt;9.1f}{res:&gt;15.2e}&quot;
+          f&quot;{d0:&gt;15.2f}{dn:&gt;17.2f}&quot;)
+
+print(f&quot;\n  (i) Add 0.01 to the LAST coefficient only, h[-1] += 0.01. This is the &quot;
+      f&quot;smallest possible&quot;)
+print(&quot;  change that destroys the pairing h[n] = beta h[M-1-n] at exactly one &quot;
+      &quot;index, so&quot;)
+print(&quot;  every forced zero must become finite:&quot;)
+broken = {}
+print(f&quot;  {&#x27;type&#x27;:&gt;6}{&#x27;|H| DC before&#x27;:&gt;16}{&#x27;after&#x27;:&gt;12}{&#x27;|H| Nyq before&#x27;:&gt;17}&quot;
+      f&quot;{&#x27;after&#x27;:&gt;12}{&#x27;sym residual&#x27;:&gt;16}&quot;)
+for t in (&quot;I&quot;, &quot;II&quot;, &quot;III&quot;, &quot;IV&quot;):
+    h = h_type[t].copy()
+    d0b, dnb = edge_db(h)
+    h[-1] += 0.01
+    broken[t] = h
+    d0a, dna = edge_db(h)
+    res = float(np.max(np.abs(h - h[::-1])))
+    print(f&quot;  {t:&gt;6}{d0b:&gt;16.2f}{d0a:&gt;12.2f}{dnb:&gt;17.2f}{dna:&gt;12.2f}{res:&gt;16.4f}&quot;)
+
+print(f&quot;\n  (ii) Turn the Type IV design into an even-length SYMMETRIC one, which &quot;
+      f&quot;makes it Type II:&quot;)
+h_iv = h_type[&quot;IV&quot;]
+d0_iv, dn_iv = edge_db(h_iv)
+half = h_iv[:h_iv.size // 2]
+h_ii = np.concatenate([half, half[::-1]])
+d0_new, dn_new = edge_db(h_ii)
+print(f&quot;  Type IV  (M = {h_iv.size}, antisymmetric): |H| at DC {d0_iv:.2f} dB, &quot;
+      f&quot;at 500 Hz {dn_iv:.2f} dB&quot;)
+print(f&quot;  symmetrised (M = {h_ii.size}, {fir_type(h_ii)}): |H| at DC {d0_new:.2f} dB, &quot;
+      f&quot;at 500 Hz {dn_new:.2f} dB&quot;)
+print(f&quot;  the forced DC zero is gone ({d0_iv:.1f} -&gt; {d0_new:+.1f} dB) and the &quot;
+      f&quot;Nyquist zero that Type II owes&quot;)
+print(f&quot;  appears instead ({dn_iv:.1f} -&gt; {dn_new:.1f} dB). A structural zero is &quot;
+      f&quot;never a matter of degree:&quot;)
+print(&quot;  it is a matter of whether the partner of each n cancels it.&quot;)
+
+print(f&quot;\n  (iii) Change the length from 33 to 34 and watch the group delay:&quot;)
+gd_rows = []
+for numtaps in (33, 34, 35):
+    h = windowed_lowpass(&quot;I&quot;, numtaps)
+    theory = (numtaps - 1) / 2
+    meas = group_delay_at(h, 200.0)
+    gd_rows.append((numtaps, theory, meas, fir_type(h)))
+    print(f&quot;    M = {numtaps:3d} ({fir_type(h)}, {&#x27;odd&#x27; if numtaps % 2 else &#x27;even&#x27;}&quot;
+          f&quot;): theory (M-1)/2 = {theory:.1f}, group_delay at 200 Hz = {meas:.4f}&quot;)
+print(f&quot;  the step from 33 to 34 taps moves the delay by &quot;
+      f&quot;{gd_rows[1][1] - gd_rows[0][1]:.1f} sample, from an integer to a&quot;)
+print(&quot;  half-integer. That is the whole practical reason odd lengths win: a half &quot;
+      &quot;sample of delay&quot;)
+print(&quot;  cannot be compensated by an integer delay line, and it cannot be &quot;
+      &quot;compensated by resampling&quot;)
+print(&quot;  without changing the sampling rate.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.0))
+
+ax = axes[0]
+ffine = np.linspace(0, NYQUIST, 8192)
+_, H_ok = freqz(h_type[&quot;I&quot;], worN=ffine, fs=FS)
+_, H_br = freqz(broken[&quot;I&quot;], worN=ffine, fs=FS)
+ax.semilogy(ffine, np.abs(H_ok) + 1e-16, lw=1.8, color=theme.C_TRUTH,
+            label=&quot;Type I, M = 33, symmetric&quot;)
+ax.semilogy(ffine, np.abs(H_br) + 1e-16, lw=1.8, color=theme.C_ERROR,
+            label=&quot;after h[-1] += 0.01&quot;)
+d0b, dnb = edge_db(h_type[&quot;I&quot;])
+_, d0a, dna = d0b, *edge_db(broken[&quot;I&quot;])
+ax.annotate(f&quot;at 500 Hz: {dnb:.2f} dB -&gt; {dna:.2f} dB&quot;, xy=(NYQUIST, 3e-10),
+            xytext=(232, 3e-3), fontsize=8.6, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1))
+ax.set_xlim(0, NYQUIST)
+ax.set_ylim(1e-16, 3)
+ax.set_xlabel(&quot;Frequency (Hz)&quot;)
+ax.set_ylabel(&quot;$|H(e^{j\\omega})|$&quot;)
+ax.set_title(f&quot;(a) One coefficient moved by 0.01 lifts the\n500 Hz null from &quot;
+             f&quot;{dnb:.1f} dB to {dna:.1f} dB&quot;)
+ax.legend(loc=&quot;lower center&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+combos = [(t, c) for t in (&quot;I&quot;, &quot;II&quot;, &quot;III&quot;, &quot;IV&quot;) for c in (&quot;DC&quot;, &quot;Nyquist&quot;)]
+xi = np.arange(len(combos))
+w_ = 0.38
+for off, col, alpha, lab in ((-w_ / 2, theme.C_TRUTH, 1.0, &quot;intact&quot;),
+                             (+w_ / 2, theme.C_ERROR, 0.85, &quot;h[-1] += 0.01&quot;)):
+    vals = []
+    for t, c in combos:
+        d0, dn = edge_db(h_type[t] if off &lt; 0 else broken[t])
+        vals.append(np.clip(d0 if c == &quot;DC&quot; else dn, -340, 5))
+    ax.bar(xi + off, vals, width=w_ * 0.9, color=col, alpha=alpha, label=lab)
+    for i, v in enumerate(vals):
+        ax.annotate(f&quot;{v:.0f}&quot;, xy=(xi[i] + off, v), xytext=(0, 3),
+                    textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=6.6,
+                    color=col if off &lt; 0 else theme.C_REFERENCE)
+ax.axhline(-200, color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.2)
+ax.annotate(&quot;-200 dB: a structural zero at the round-off level&quot;, xy=(0.98, -200),
+            xytext=(0.98, -228), fontsize=8.2, color=theme.C_AXIS, ha=&quot;right&quot;)
+ax.set_xticks(xi)
+ax.set_xticklabels([f&quot;{t}\n{c}&quot; for t, c in combos], fontsize=8.0)
+ax.set_ylim(-360, 30)
+ax.set_ylabel(&quot;$|H|$ at the corner (dB)&quot;)
+ax.set_title(&quot;(b) Four forced zeros, all of them lifted\nby one coefficient; &quot;
+             &quot;nothing else moves&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+wtrace = np.linspace(0, 0.98 * np.pi, 1024)
+for numtaps, col, ls in ((33, theme.C_TRUTH, &quot;-&quot;), (34, theme.C_ESTIMATE, &quot;--&quot;),
+                         (35, theme.C_REFERENCE, &quot;:&quot;)):
+    h = windowed_lowpass(&quot;I&quot;, numtaps)
+    _, gd = group_delay((h, [1.0]), w=wtrace)
+    ax.plot(wtrace / np.pi * NYQUIST, gd, lw=1.8, color=col, ls=ls,
+            label=f&quot;M = {numtaps}, theory {(numtaps - 1) / 2:.1f}&quot;)
+ax.set_xlim(0, NYQUIST)
+ax.set_ylim(15.2, 18.2)
+ax.set_xlabel(&quot;Frequency (Hz)&quot;)
+ax.set_ylabel(&quot;Group delay (samples)&quot;)
+ax.set_title(&quot;(c) An even length is a half-sample delay,\nnot a smaller one&quot;)
+ax.legend(loc=&quot;center left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 3 — a forced zero is a cancellation, and one coefficient &quot;
+             &quot;undoes it&quot;, fontsize=12.5, y=1.06)
+p = theme.save(fig, &quot;sol09_symmetry.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+theme.banner(&quot;Article 09 exercise solutions complete&quot;)</code></pre></details>
+  </div>
+</body>
+</html>

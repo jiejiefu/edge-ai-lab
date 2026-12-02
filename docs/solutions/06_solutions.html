@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 06 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>06｜端到端 ECG 實務案例：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/01_beginner/07_ecg_capstone.ipynb" style="color:#38bdf8">07 ECG 實戰專題</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/06-end-to-end.md" style="color:#38bdf8">06-end-to-end.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/06_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：小波閾值為什麼反而把 R 波削矮了？</h2>
+<h3>想驗證什麼</h3>
+<p>在 5–45 Hz 帶通濾波之後接小波去噪，為什麼通用閾值會讓 R 波振幅損失 <code>-0.58 dB</code>？如果只對高頻層（<code>cD1</code>–<code>cD3</code>）做去噪，或改用 SURE 自適應門檻，結果會更好嗎？</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>只對 <code>cD1</code>–<code>cD3</code>（22.5–180 Hz）去噪，並調整門檻到相同 R 峰損失（-0.58 dB）</strong>：SNR 改善從 <code>+0.73 dB</code> 提升到 <strong><code>+0.99 dB</code></strong>！因為 <code>cD4</code>（11.25–22.5 Hz）裡面裝滿了真正的心跳 QRS 能量，不該隨便砍。</li>
+<li><strong>為什麼通用閾值與 SURE 同時失準？</strong>：</li>
+<li>管線前面已經用 <strong>45 Hz 低通濾波器</strong>把高頻雜訊砍光了！所以最細的 <code>cD1</code>（90–180 Hz）幾乎是空的（真實雜訊 rms 僅 <code>0.0076</code>）。</li>
+<li>演算法偏偏從幾乎沒雜訊的 <code>cD1</code> 去估計噪聲強度 $\hat\sigma$，結果嚴重低估了 <code>cD4</code> 裡的真實噪聲高達 <strong>37 倍</strong>，連帶讓依賴 $\hat\sigma$ 的 SURE 風險模型整個失效（硬閾值版 SURE 甚至把細節層全刪光，讓 R 峰暴跌 <code>-24 dB</code>）。</li>
+</ul>
+<h3>工程避坑</h3>
+<p><strong>前後級濾波器會互相影響假設！</strong> 當你先做低通濾波再做小波去噪，<code>cD1</code> 已經不再代表全域白雜訊水準了。管線調參不能只看 SNR 上升，務必同時監控關鍵波形（如 R 波振幅）的形態失真。</p>
+<p>!<a href="../assets/solutions/sol06_threshold_pareto.png" style="color:#38bdf8">練習 1：不同去噪策略的 SNR 改善與 R 峰損失權衡，以及各頻帶真實噪聲差異</a></p>
+<p>---</p>
+<h2>練習 2：遇到「早期收縮（PVC）」異常心搏時，偵測器會發生什麼事？</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題預期「能找到全部 13 次心跳，且 HRV 圖上會看到兩個明顯超出 $\pm\text{SDNN}$ 帶的離群點」；實測<strong>只找到 12 / 13 次</strong>，而且沒有任何點超出計算後的 $\pm\text{SDNN}$ 帶。</p>
+<h3>想驗證什麼</h3>
+<p>在第 6 次心跳後插入一個「提早出現、振幅大 30%、寬度加倍」的異常心搏（PVC）與代償性停搏，測試原本的自動門檻偵測器撐不撐得住。</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>為什麼漏掉第 11 次正常心跳？</strong>：原本偵測器使用 <code>np.maximum.accumulate</code>（只升不降的膨脹最大值）來訂門檻。超大的 PVC 瞬間把門檻基準拉高到正常心跳的 <strong>3.3 倍</strong>，而且之後永遠不下降，導致後面第 11 次正常心跳被門檻吃掉！</li>
+<li><strong>$\alpha$（<code>peak_fraction</code>）的安全區間</strong>：從 <code>0.35</code> 調降到 <code>[0.15, 0.25]</code> 就能抓回全部 13 次心跳；低到 <code>0.10</code> 以下才會開始誤判 T 波。</li>
+<li><strong>為什麼 HRV 面板沒把異常值標成離群點？</strong>：因為 SDNN 就是這條 RR 序列自己的標準差！兩個極端間隔直接把 SDNN 撐大到 <code>171.7 ms</code>，結果異常值反而被包進了 $\pm 1\text{ SD}$ 裡面。</li>
+</ul>
+<h3>工程避坑</h3>
+<p>1. 自適應門檻一定要加<strong>遺忘因子（Forgetting factor）</strong>，否則一顆突發的大雜訊或異常心跳就會讓偵測器「耳聾」好幾秒。</p>
+<p>2. 在醫學偵測裡，<strong>漏掉一次心跳比多抓一次更危險</strong>（會偽裝成嚴重的心跳停搏）。</p>
+<p>!<a href="../assets/solutions/sol06_pvc.png" style="color:#38bdf8">練習 2：PVC 異常心搏拉高運行門檻導致後續正常心搏漏檢</a></p>
+<p>---</p>
+<h2>練習 3：換成接近真實生理訊號（呼吸調變 + 基線階躍）的測試</h2>
+<p>&gt; <strong>環境說明</strong>：本環境未安裝 <code>wfdb</code>，因此本題使用具備「多頻漂移＋隨機遊走＋突發階躍＋呼吸幅度調變（變異係數 21.1%）」的合成擬真記錄進行測試。</p>
+<h3>實測結果</h3>
+<ul>
+<li><strong>突發基線階躍無法靠一般高通濾完全消除</strong>：當基線突然跳變 0.30 mV（80 ms 階躍），後級 1.5 Hz 隔離觀察下 ST 段峰對峰殘餘來到 <code>0.155 mV</code>（是單一 0.20 Hz 正弦漂移的 1.7 倍）。</li>
+<li><strong>呼吸讓 R 峰大小聲變化 21% 時</strong>：原本的 <code>alpha = 0.35</code> 直接漏掉 2 次心跳（10/12），把 SDNN 算歪成 <code>564.6 ms</code>（比真值 <code>29.0 ms</code> 大了將近 20 倍！）；調到 <code>alpha = 0.15 ~ 0.20</code> 後，12/12 全部命中，SDNN 恢復為 <code>28.36 ms</code>（僅差 <code>-0.59 ms</code>）。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol06_realish.png" style="color:#38bdf8">練習 3：擬真基線漂移與呼吸幅度調變下的心跳偵測表現</a></p></div><details><summary>展開完整 Python 示範腳本 (06_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 06 — exercise solutions.
+
+Generates
+    assets/solutions/sol06_threshold_pareto.png   threshold strategies on a
+                                                    gain / R-peak-loss plane
+    assets/solutions/sol06_pvc.png                 an ectopic beat the detector
+                                                    actually has to survive
+    assets/solutions/sol06_realish.png             what changes when the signal
+                                                    stops being synthetic
+
+Every number quoted in solutions/06_solutions.md is printed here.
+
+Exercise 3 asks for the real MIT-BIH record via ``wfdb``. That package is NOT
+installed in this environment and must not be installed, so the record is replaced
+by a synthetic stand-in that carries the three features the exercise asks about
+(non-sinusoidal baseline wander including a step, much larger R-peak amplitude
+variation, and a known ground-truth RR sequence). The ``wfdb`` code path itself is
+therefore UNTESTED here -- see the &quot;what would change with the real record&quot;
+section of the markdown, which is labelled as such.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pywt
+from scipy.signal import butter, freqz, lfilter
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+# ==========================================================================
+# The article&#x27;s pipeline, factored so each exercise can vary one stage
+# ==========================================================================
+CONFIG = {
+    &quot;fs&quot;: 360.0,
+    &quot;duration&quot;: 10.0,
+    &quot;hr_nominal_bpm&quot;: 72.0,
+    &quot;cutoff_low&quot;: 0.5,
+    &quot;cutoff_high&quot;: 45.0,
+    &quot;order&quot;: 4,
+    &quot;wavelet&quot;: &quot;db6&quot;,
+    &quot;level&quot;: 6,
+    &quot;threshold_mode&quot;: &quot;soft&quot;,
+    &quot;stft_window&quot;: 48,
+    &quot;stft_overlap&quot;: 24,
+    &quot;peak_fraction&quot;: 0.35,
+    &quot;refractory_s&quot;: 0.25,
+}
+FS = CONFIG[&quot;fs&quot;]
+NYQUIST = FS / 2.0
+N = int(CONFIG[&quot;duration&quot;] * FS)
+T = np.arange(N) / FS
+GUARD = 120
+RR_NOMINAL_MS = 60_000.0 / CONFIG[&quot;hr_nominal_bpm&quot;]
+RESP_HZ = 0.25
+RSA_AMP_MS = 65.0
+BEAT_NOISE_SD_MS = 13.0
+AMP_JITTER = 0.04
+HALF = 8
+ENV_WIN = int(round(0.060 * FS))
+REFRACTORY = int(round(CONFIG[&quot;refractory_s&quot;] * FS))
+DELAY = 4                    # the article&#x27;s measured 15 Hz group delay, 3.69 samples
+SQRT_2LN_N = float(np.sqrt(2.0 * np.log(N)))
+
+B_HP, A_HP = butter(CONFIG[&quot;order&quot;], CONFIG[&quot;cutoff_low&quot;] / NYQUIST, btype=&quot;high&quot;)
+B_LP, A_LP = butter(CONFIG[&quot;order&quot;], CONFIG[&quot;cutoff_high&quot;] / NYQUIST, btype=&quot;low&quot;)
+
+
+def add_gaussian(buf, centre, amp, tau_s, fs=FS):
+    &quot;&quot;&quot;Add ``amp * exp(-(t/2 tau_s)^2)`` centred on sample ``centre``.&quot;&quot;&quot;
+    width = int(np.ceil(4.0 * tau_s * fs))
+    k = np.arange(-width, width + 1)
+    idx = centre + k
+    ok = (idx &gt;= 0) &amp; (idx &lt; buf.size)
+    buf[idx[ok]] += amp * np.exp(-0.5 * (k[ok] / (tau_s * fs)) ** 2)
+
+
+def build_ecg(rr_ms, n_out, amps=None, qrs_w=None):
+    &quot;&quot;&quot;Assemble the clean ECG and the nominal R-peak sample indices.
+
+    ``amps`` overrides the per-beat amplitude scale and ``qrs_w`` the QRS width
+    scale; both default to 1.0. The jitter draws from the ambient stream, exactly
+    as the article&#x27;s version does, so that the base record below reproduces the
+    article&#x27;s numbers. Callers that need an independent stream must wrap the call
+    in their own save/seed/restore.
+    &quot;&quot;&quot;
+    buf = np.zeros(n_out + GUARD)
+    peaks = []
+    t_acc = GUARD / FS
+    for i, rr in enumerate(rr_ms):
+        centre = int(round(t_acc * FS))
+        if centre + int(0.45 * FS) &gt;= buf.size:
+            break
+        g = 1.0 + AMP_JITTER * np.random.randn()
+        a = 1.0 if amps is None else amps[i]
+        w = 1.0 if qrs_w is None else qrs_w[i]
+        add_gaussian(buf, centre - int(0.020 * FS * w), -0.10 * g * a, 0.008 * w)
+        add_gaussian(buf, centre, +1.00 * g * a, 0.010 * w)
+        add_gaussian(buf, centre + int(0.025 * FS * w), -0.30 * g * a, 0.010 * w)
+        add_gaussian(buf, centre - int(0.160 * FS), +0.12 * g * a, 0.012)
+        add_gaussian(buf, centre + int(0.300 * FS), +0.20 * g * a, 0.045)
+        peaks.append(centre)
+        t_acc += rr / 1000.0
+    return buf[GUARD:], np.array(peaks) - GUARD
+
+
+def make_rr(duration, seed=None):
+    &quot;&quot;&quot;Respiratory sinus arrhythmia plus beat-to-beat noise, as in the article.&quot;&quot;&quot;
+    if seed is not None:
+        state = np.random.get_state()
+        np.random.seed(seed)
+    rr = []
+    t = 0.0
+    while t &lt; duration:
+        rr.append(RR_NOMINAL_MS
+                  + 0.5 * RSA_AMP_MS * np.sin(2.0 * np.pi * RESP_HZ * t)
+                  + BEAT_NOISE_SD_MS * np.random.randn())
+        t += rr[-1] / 1000.0
+    if seed is not None:
+        np.random.set_state(state)
+    return np.array(rr)
+
+
+def bandpass(x):
+    return lfilter(B_LP, A_LP, lfilter(B_HP, A_HP, x))
+
+
+def snr_db(clean, noisy):
+    return 10.0 * np.log10(np.var(clean) / np.var(noisy - clean))
+
+
+def r_peak_amp(x, peaks):
+    &quot;&quot;&quot;Mean |x| at the local maximum around each reference R peak.&quot;&quot;&quot;
+    return float(np.mean([np.max(np.abs(x[max(0, p - HALF):p + HALF + 1]))
+                          for p in peaks]))
+
+
+def reference_peaks(clean_a, peaks_a):
+    &quot;&quot;&quot;The local maximum of |clean| around each nominal centre.
+
+    The nominal R-lobe centre is not where the composite QRS peaks, because the Q
+    and S lobes pull it, so every amplitude and detection-error number is measured
+    against this instead.
+    &quot;&quot;&quot;
+    return np.array([int(np.argmax(np.abs(clean_a[max(0, c - HALF):c + HALF + 1])))
+                     + max(0, c - HALF) for c in peaks_a])
+
+
+def denoise(coeffs, lam, mode=&quot;soft&quot;, only=None, n=None):
+    &quot;&quot;&quot;Threshold the detail bands. ``only`` restricts it to a set of level numbers.
+
+    ``pywt.wavedec`` returns ``[cA_L, cD_L, ..., cD_1]``, so coefficient ``i``
+    carries level ``L + 1 - i``. ``only={1, 2, 3}`` therefore means cD1, cD2, cD3.
+    &quot;&quot;&quot;
+    out = [coeffs[0]]
+    for i, c in enumerate(coeffs[1:], start=1):
+        level = CONFIG[&quot;level&quot;] + 1 - i
+        out.append(c if (only is not None and level not in only)
+                   else pywt.threshold(c, lam, mode=mode))
+    rec = pywt.waverec(out, CONFIG[&quot;wavelet&quot;])
+    return rec if n is None else rec[:n]
+
+
+def detect(ecg_dn, peak_fraction):
+    &quot;&quot;&quot;The article&#x27;s three-stage R-peak detector, with alpha = peak_fraction.&quot;&quot;&quot;
+    env = np.convolve(ecg_dn ** 2, np.ones(ENV_WIN) / ENV_WIN, mode=&quot;same&quot;)
+    thr = peak_fraction * np.maximum.accumulate(env)
+    cand = np.flatnonzero((env[1:-1] &gt; thr[1:-1])
+                          &amp; (env[1:-1] &gt;= env[:-2]) &amp; (env[1:-1] &gt; env[2:])) + 1
+    groups = []
+    for c in cand:
+        if groups and c - groups[-1][-1] &lt; REFRACTORY:
+            groups[-1].append(int(c))
+        else:
+            groups.append([int(c)])
+    peaks = []
+    for gi, grp in enumerate(groups):
+        lo, hi = grp[0] - REFRACTORY, grp[-1] + REFRACTORY
+        if gi &gt; 0:
+            lo = max(lo, (grp[0] + groups[gi - 1][-1]) // 2)
+        if gi + 1 &lt; len(groups):
+            hi = min(hi, (grp[-1] + groups[gi + 1][0]) // 2)
+        lo, hi = max(0, lo), min(ecg_dn.size, hi)
+        peaks.append(lo + int(np.argmax(np.abs(ecg_dn[lo:hi]))))
+    return np.array(peaks, dtype=int), cand, groups, env, thr
+
+
+def match_count(peaks, refs, tol=10):
+    &quot;&quot;&quot;How many reference peaks have a detection within ``tol`` samples.&quot;&quot;&quot;
+    if peaks.size == 0:
+        return np.zeros(refs.size, dtype=bool)
+    return np.array([np.min(np.abs(peaks - q)) &lt;= tol for q in refs])
+
+
+def rr_stats(peaks, fs=FS):
+    rr = np.diff(peaks) / fs * 1000.0
+    if rr.size &lt; 2:
+        return rr, 0.0, 0.0, 0.0
+    sdnn = float(rr.std(ddof=1))
+    rmssd = float(np.sqrt(np.mean(np.diff(rr) ** 2)))
+    pnn50 = float(100.0 * np.mean(np.abs(np.diff(rr)) &gt; 50.0))
+    return rr, sdnn, rmssd, pnn50
+
+
+def prepare(clean, nominal, noise, n, delay=DELAY):
+    &quot;&quot;&quot;Band-pass, delay-compensate, wavelet-denoise. Returns the pipeline state.&quot;&quot;&quot;
+    fp = bandpass(clean + noise)
+    clean_a = np.concatenate([np.zeros(delay), clean])[:n]
+    aligned = np.concatenate([np.zeros(delay), fp])[:n]
+    refs = reference_peaks(clean_a, nominal + delay)
+    coeffs = pywt.wavedec(aligned, CONFIG[&quot;wavelet&quot;], level=CONFIG[&quot;level&quot;])
+    sigma = float(np.median(np.abs(coeffs[-1])) / 0.6745)
+    thresh = sigma * float(np.sqrt(2.0 * np.log(n)))
+    dn = denoise(coeffs, thresh, &quot;soft&quot;, n=n)
+    return {&quot;clean_a&quot;: clean_a, &quot;aligned&quot;: aligned, &quot;refs&quot;: refs,
+            &quot;coeffs&quot;: coeffs, &quot;sigma&quot;: sigma, &quot;thresh&quot;: thresh, &quot;dn&quot;: dn,
+            &quot;snr_fp&quot;: snr_db(clean_a, aligned)}
+
+
+# --- the article&#x27;s base record, reproduced exactly ------------------------
+RR_BASE = make_rr(CONFIG[&quot;duration&quot;])
+CLEAN_BASE, PEAKS_NOM_BASE = build_ecg(RR_BASE, N)
+NOISE_BASE = (0.30 * np.sin(2.0 * np.pi * 0.20 * T)
+              + 0.10 * np.random.randn(N)
+              + 0.15 * np.sin(2.0 * np.pi * 60.0 * T)
+              + 0.05 * np.sin(2.0 * np.pi * 120.0 * T))
+BASE = prepare(CLEAN_BASE, PEAKS_NOM_BASE, NOISE_BASE, N)
+CLEAN_A = BASE[&quot;clean_a&quot;]
+ALIGNED = BASE[&quot;aligned&quot;]
+PEAK_REF = BASE[&quot;refs&quot;]
+COEFFS = BASE[&quot;coeffs&quot;]
+SIGMA = BASE[&quot;sigma&quot;]
+THRESH = BASE[&quot;thresh&quot;]
+ECG_DN = BASE[&quot;dn&quot;]
+SNR_FP = BASE[&quot;snr_fp&quot;]
+SNR_DN = snr_db(CLEAN_A, ECG_DN)
+AMP_TRUE = r_peak_amp(CLEAN_A, PEAK_REF)
+AMP_FP = r_peak_amp(ALIGNED, PEAK_REF)
+AMP_DN = r_peak_amp(ECG_DN, PEAK_REF)
+UNIV_GAIN = SNR_DN - SNR_FP
+UNIV_LOSS = 20.0 * np.log10(AMP_DN / AMP_FP)
+
+print(f&quot;Base record reproduced from article 06, seed 42, fs = {FS:.0f} Hz, &quot;
+      f&quot;n = {N}&quot;)
+print(f&quot;  beats                : {PEAK_REF.size} (true mean RR &quot;
+      f&quot;{RR_BASE.mean():.2f} ms, SDNN {RR_BASE.std(ddof=1):.2f} ms)&quot;)
+print(f&quot;  SNR band-passed      : {SNR_FP:+.2f} dB&quot;)
+print(f&quot;  R-peak amp clean / bp: {AMP_TRUE:.4f} / {AMP_FP:.4f} mV &quot;
+      f&quot;({20 * np.log10(AMP_FP / AMP_TRUE):+.2f} dB)&quot;)
+print(f&quot;  sigma_hat / lambda   : {SIGMA:.4f} / {THRESH:.4f} &quot;
+      f&quot;(sqrt(2 ln N) = {SQRT_2LN_N:.4f})&quot;)
+print(f&quot;  SNR after denoising  : {SNR_DN:+.2f} dB ({UNIV_GAIN:+.2f} dB), &quot;
+      f&quot;R peak {AMP_DN:.4f} mV ({UNIV_LOSS:+.2f} dB vs band-passed)&quot;)
+print(&quot;  These reproduce the article&#x27;s +0.73 dB / -0.58 dB exactly, so every &quot;
+      &quot;comparison below is anchored.&quot;)
+
+
+def metrics(x):
+    &quot;&quot;&quot;SNR gain and R-peak amplitude loss of a denoised signal, both in dB.&quot;&quot;&quot;
+    return (snr_db(CLEAN_A, x) - SNR_FP,
+            20.0 * np.log10(r_peak_amp(x, PEAK_REF) / AMP_FP))
+
+
+# ==========================================================================
+# Exercise 1 — make the denoising gain meaningful
+# ==========================================================================
+theme.exercise(1, &quot;threshold strategies on the gain / R-peak-loss plane&quot;)
+
+print(&quot;\n  (a) threshold only the high-frequency detail bands, lambda = the &quot;
+      &quot;universal threshold&quot;)
+print(f&quot;      {&#x27;bands&#x27;:&gt;14} {&#x27;coeffs&#x27;:&gt;8} {&#x27;SNR (dB)&#x27;:&gt;9} {&#x27;dSNR&#x27;:&gt;7} &quot;
+      f&quot;{&#x27;R peak&#x27;:&gt;8} {&#x27;dAmp&#x27;:&gt;7} {&#x27;dB SNR / dB amp&#x27;:&gt;16}&quot;)
+BAND_SETS = [(&quot;cD1&quot;, {1}), (&quot;cD1-cD2&quot;, {1, 2}), (&quot;cD1-cD3&quot;, {1, 2, 3}),
+             (&quot;cD1-cD4&quot;, {1, 2, 3, 4}), (&quot;cD1-cD5&quot;, {1, 2, 3, 4, 5}),
+             (&quot;all (cD1-cD6)&quot;, None)]
+band_rows = []
+for tag, only in BAND_SETS:
+    x = denoise(COEFFS, THRESH, &quot;soft&quot;, only, n=N)
+    g, a = metrics(x)
+    nsel = sum(c.size for i, c in enumerate(COEFFS[1:], start=1)
+               if only is None or (CONFIG[&quot;level&quot;] + 1 - i) in only)
+    band_rows.append((tag, nsel, g, a))
+    print(f&quot;      {tag:&gt;14} {nsel:8d} {snr_db(CLEAN_A, x):9.2f} {g:7.2f} &quot;
+          f&quot;{r_peak_amp(x, PEAK_REF):8.4f} {a:7.2f} {g / abs(a):16.2f}&quot;)
+print(&quot;      &#x27;levels 4-6&#x27; is ambiguous once pywt&#x27;s ordering is taken into &quot;
+      &quot;account, so both readings are&quot;)
+print(&quot;      reported: cD1-cD3 (22.5-180 Hz, entirely above the 5-25 Hz QRS &quot;
+      &quot;band) and cD1-cD4 (11.25-180 Hz,&quot;)
+print(&quot;      which puts level 4 inside the QRS band -- the exercise&#x27;s fallback &quot;
+      &quot;case.&quot;)
+
+print(&quot;\n  (c) sweeping the multiplier on the universal threshold&quot;)
+print(f&quot;      {&#x27;setting&#x27;:&gt;14} {&#x27;lambda&#x27;:&gt;8} {&#x27;SNR (dB)&#x27;:&gt;9} {&#x27;dSNR&#x27;:&gt;7} &quot;
+      f&quot;{&#x27;R peak&#x27;:&gt;8} {&#x27;dAmp&#x27;:&gt;7} {&#x27;dB/dB&#x27;:&gt;7}&quot;)
+mul_rows = []
+for k in (0.5, 1.0, 2.0):
+    x = denoise(COEFFS, k * THRESH, &quot;soft&quot;, n=N)
+    g, a = metrics(x)
+    mul_rows.append((f&quot;{k:.1f}x universal&quot;, k * THRESH, g, a))
+    print(f&quot;      {f&#x27;{k:.1f}x universal&#x27;:&gt;14} {k * THRESH:8.4f} &quot;
+          f&quot;{snr_db(CLEAN_A, x):9.2f} {g:7.2f} {r_peak_amp(x, PEAK_REF):8.4f} &quot;
+          f&quot;{a:7.2f} {g / abs(a):7.2f}&quot;)
+
+NC_COEF = sum(c.size for c in COEFFS[1:])
+ALL_ABS = np.concatenate([np.abs(c) for c in COEFFS[1:]])
+
+
+def sure_risk(lam, mode):
+    &quot;&quot;&quot;Stein&#x27;s unbiased risk estimate for the whole detail set.&quot;&quot;&quot;
+    k = int(np.sum(ALL_ABS &lt;= lam))
+    if mode == &quot;hard&quot;:
+        return (NC_COEF - 2 * k
+                + float(np.sum(np.minimum(ALL_ABS[ALL_ABS &gt; lam], lam) ** 2)))
+    return (float(np.sum(np.minimum(ALL_ABS, lam) ** 2))
+            + NC_COEF * SIGMA ** 2 - 2 * SIGMA ** 2 * k)
+
+
+print(&quot;\n  (b) Stein&#x27;s unbiased risk estimate over lambda in [0.002, 5.0]&quot;)
+sure_rows = []
+grid = np.linspace(0.002, 5.0, 3000)
+for mode in (&quot;hard&quot;, &quot;soft&quot;):
+    risks = np.array([sure_risk(l, mode) for l in grid])
+    lam = float(grid[int(np.argmin(risks))])
+    g, a = metrics(denoise(COEFFS, lam, mode, n=N))
+    sure_rows.append((mode, lam, g, a))
+    print(f&quot;      SURE({mode:4s}) lambda = {lam:.4f} = {lam / THRESH:6.2f}x &quot;
+          f&quot;universal = {lam / SIGMA:6.1f} sigma  -&gt;  dSNR {g:+.2f} dB, &quot;
+          f&quot;dAmp {a:+.2f} dB&quot;)
+
+print(f&quot;\n  The domination question, asked at MATCHED R-peak loss &quot;
+      f&quot;({UNIV_LOSS:+.2f} dB)&quot;)
+print(f&quot;      {&#x27;strategy&#x27;:&gt;14} {&#x27;lambda&#x27;:&gt;8} {&#x27;x universal&#x27;:&gt;12} {&#x27;dSNR&#x27;:&gt;7} &quot;
+      f&quot;{&#x27;dAmp&#x27;:&gt;7} {&#x27;dominates?&#x27;:&gt;12}&quot;)
+dom_rows = []
+for tag, only in ((&quot;all levels&quot;, None), (&quot;cD1-cD3&quot;, {1, 2, 3}),
+                  (&quot;cD1-cD4&quot;, {1, 2, 3, 4})):
+    lam = None
+    for x in np.linspace(0.1, 8.0, 3000) * THRESH:
+        if metrics(denoise(COEFFS, x, &quot;soft&quot;, only, n=N))[1] &lt;= UNIV_LOSS:
+            lam = float(x)
+            break
+    g, a = metrics(denoise(COEFFS, lam, &quot;soft&quot;, only, n=N))
+    dom_rows.append((tag, lam, lam / THRESH, g, a))
+    print(f&quot;      {tag:&gt;14} {lam:8.4f} {lam / THRESH:11.2f}x {g:7.2f} {a:7.2f} &quot;
+          f&quot;{(&#x27;yes&#x27; if g &gt; UNIV_GAIN else &#x27;no&#x27;):&gt;12}&quot;)
+print(f&quot;  The article&#x27;s universal-threshold point is &quot;
+      f&quot;({UNIV_GAIN:+.2f} dB, {UNIV_LOSS:+.2f} dB). At the SAME R-peak loss the &quot;
+      f&quot;high-bands-only&quot;)
+print(f&quot;  strategies reach {&#x27;, &#x27;.join(f&#x27;{r[3]:+.2f} dB ({r[0]})&#x27; for r in dom_rows[1:])}.&quot;)
+print(&quot;  -&gt; the exercise&#x27;s domination hypothesis HOLDS, but only once lambda is &quot;
+      &quot;re-tuned per strategy.&quot;)
+print(f&quot;  At the universal lambda itself cD1-cD3 gives only &quot;
+      f&quot;{band_rows[2][2]:+.2f} dB at {band_rows[2][3]:+.2f} dB: less gain AND &quot;
+      f&quot;less loss, so no&quot;)
+print(&quot;  domination at that operating point. What the strategy changes is the &quot;
+      &quot;slope of the trade-off.&quot;)
+
+NOISE_COEFFS = pywt.wavedec(ALIGNED - bandpass(CLEAN_BASE), CONFIG[&quot;wavelet&quot;],
+                            level=CONFIG[&quot;level&quot;])
+CLEAN_COEFFS = pywt.wavedec(CLEAN_A, CONFIG[&quot;wavelet&quot;], level=CONFIG[&quot;level&quot;])
+level_rows = []
+print(&quot;\n  The mechanism: what sigma_hat is actually measuring&quot;)
+print(f&quot;      {&#x27;band&#x27;:&gt;5} {&#x27;nominal band (Hz)&#x27;:&gt;20} {&#x27;true noise rms&#x27;:&gt;14} &quot;
+      f&quot;{&#x27;true signal peak&#x27;:&gt;17} {&#x27;MAD estimate&#x27;:&gt;13}&quot;)
+for level in range(1, CONFIG[&quot;level&quot;] + 1):
+    i = CONFIG[&quot;level&quot;] + 1 - level
+    nc, sc = NOISE_COEFFS[i], CLEAN_COEFFS[i]
+    lo, hi = FS / 2 ** (level + 1), FS / 2 ** level
+    est = float(np.median(np.abs(nc)) / 0.6745)
+    level_rows.append((level, lo, hi, float(np.std(nc)),
+                       float(np.max(np.abs(sc))), est))
+    print(f&quot;      cD{level:&lt;4d} {f&#x27;{lo:6.2f} - {hi:7.2f}&#x27;:&gt;20} {np.std(nc):14.5f} &quot;
+          f&quot;{np.max(np.abs(sc)):17.4f} {est:13.5f}&quot;)
+quiet = min(r[3] for r in level_rows)
+loud = max(r[3] for r in level_rows)
+print(f&quot;  sigma_hat is taken from cD1, whose true noise rms is {quiet:.5f}. cD2-cD6 &quot;
+      f&quot;-- where the noise&quot;)
+print(f&quot;  actually is -- carry {min(r[3] for r in level_rows[1:]):.5f} to &quot;
+      f&quot;{loud:.5f}: up to {loud / SIGMA:.1f}x sigma_hat and {loud / quiet:.1f}x &quot;
+      f&quot;the cD1 noise.&quot;)
+print(&quot;  The 45 Hz low-pass has already removed most of the white muscle noise &quot;
+      &quot;above 45 Hz, so the&quot;)
+print(&quot;  finest detail band is nearly silent. lambda is set from the quietest band &quot;
+      &quot;and applied to the&quot;)
+print(&quot;  loudest. That is also why SURE fails: its risk model uses this same &quot;
+      &quot;sigma, and with sigma too&quot;)
+print(&quot;  small the &#x27;keep&#x27; term dominates the estimate until lambda is pushed past &quot;
+      &quot;every coefficient.&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.0))
+
+ax = axes[0]
+PLOT_ONLY = {&quot;cD1&quot;: {1}, &quot;cD1-cD2&quot;: {1, 2}, &quot;cD1-cD3&quot;: {1, 2, 3},
+             &quot;cD1-cD4&quot;: {1, 2, 3, 4}, &quot;cD1-cD5&quot;: {1, 2, 3, 4, 5},
+             &quot;all (cD1-cD6)&quot;: None}
+for tag, col, mk in ((&quot;all (cD1-cD6)&quot;, theme.C_NOISE, &quot;o&quot;),
+                     (&quot;cD1-cD3&quot;, theme.C_MEASURED, &quot;s&quot;),
+                     (&quot;cD1-cD4&quot;, theme.C_TRUTH, &quot;^&quot;)):
+    only = PLOT_ONLY[tag]
+    xs, ys = [], []
+    for lam in np.linspace(0.3, 4.0, 60) * THRESH:
+        g, a = metrics(denoise(COEFFS, lam, &quot;soft&quot;, only, n=N))
+        xs.append(a)
+        ys.append(g)
+    ax.plot(xs, ys, marker=mk, ms=2.5, lw=1.5, color=col, label=tag, alpha=0.85)
+ax.plot([UNIV_LOSS], [UNIV_GAIN], marker=&quot;*&quot;, ms=17, color=theme.C_ERROR,
+        zorder=6, label=f&quot;universal threshold\n({UNIV_GAIN:+.2f} dB, &quot;
+                        f&quot;{UNIV_LOSS:+.2f} dB)&quot;)
+for r in dom_rows[1:]:
+    ax.plot([r[4]], [r[3]], marker=&quot;D&quot;, ms=9, color=theme.C_ERROR, zorder=6)
+ax.annotate(&quot;same R-peak loss,\nbigger SNR gain:\nDOMINATED&quot;,
+            xy=(dom_rows[1][4], dom_rows[1][3]), xytext=(14, 30),
+            textcoords=&quot;offset points&quot;, fontsize=8.5, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.2))
+ax.set_xlabel(&quot;R-peak amplitude loss (dB, against the band-passed signal)&quot;)
+ax.set_ylabel(&quot;record SNR gain (dB)&quot;)
+ax.set_title(&quot;(a) Threshold strategy sets the slope of the\ngain / &quot;
+             &quot;R-peak-loss trade-off&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+lv = [r[0] for r in level_rows]
+ax.bar(np.arange(len(lv)) - 0.19, [r[3] for r in level_rows], width=0.36,
+       color=theme.C_MEASURED, label=&quot;true noise rms in the band&quot;)
+ax.bar(np.arange(len(lv)) + 0.19, [SIGMA] * len(lv), width=0.36,
+       color=theme.C_ERROR, label=r&quot;$\hat\sigma$ used for $\lambda$&quot;)
+for i, r in enumerate(level_rows):
+    ax.text(i + 0.19, SIGMA + 0.004, f&quot;{r[3] / SIGMA:.0f}x&quot;, ha=&quot;center&quot;,
+            fontsize=8, fontweight=&quot;bold&quot;, color=theme.C_REFERENCE)
+ax.set_xticks(np.arange(len(lv)))
+ax.set_xticklabels([f&quot;cD{r[0]}\n{r[1]:.0f}-{r[2]:.0f} Hz&quot; for r in level_rows],
+                   fontsize=8)
+ax.set_ylabel(&quot;coefficient rms&quot;)
+ax.set_ylim(0, loud * 1.35)
+ax.set_title(&quot;(b) $\\hat\\sigma$ is measured in the band the\n&quot;
+             &quot;45 Hz low-pass has already emptied&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+fig.suptitle(&quot;Exercise 1 — the universal threshold is not wrong, it is calibrated &quot;
+             &quot;in the wrong band&quot;, fontsize=12.5, y=1.02)
+theme.save(fig, &quot;sol06_threshold_pareto.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol06_threshold_pareto.png&quot;)
+
+
+# ==========================================================================
+# Exercise 2 — an ectopic beat the detector actually meets
+# ==========================================================================
+theme.exercise(2, &quot;inserting a premature ventricular contraction&quot;)
+
+# The article places beats by accumulating RR intervals, so the beat count is a
+# consequence of the interval list. Inserting a PVC pair (0.55x then 1.45x) adds
+# one interval, hence one more beat -- but it also adds ~0.88 s of record. Twelve
+# beats occupy 8.91 s of RR; with the PVC pair the last R peak lands at 11.304 s,
+# which does NOT fit a 10.0 s record. The record is therefore extended to 12.0 s
+# for this exercise only.
+RR_PVC = np.concatenate([RR_BASE[:6], [0.55 * RR_BASE[6], 1.45 * RR_BASE[6]],
+                         RR_BASE[7:]])
+PVC_QRS_W = [1.0] * RR_PVC.size
+PVC_QRS_W[6] = 2.0
+PVC_AMP = [1.0] * RR_PVC.size
+PVC_AMP[6] = 1.30
+N_PVC = int(12.0 * FS)
+T_PVC = np.arange(N_PVC) / FS
+_state = np.random.get_state()
+np.random.seed(4243)
+CLEAN_PVC, PEAKS_PVC = build_ecg(RR_PVC, N_PVC, PVC_AMP, PVC_QRS_W)
+NOISE_PVC = (0.30 * np.sin(2.0 * np.pi * 0.20 * T_PVC)
+             + 0.10 * np.random.randn(N_PVC)
+             + 0.15 * np.sin(2.0 * np.pi * 60.0 * T_PVC)
+             + 0.05 * np.sin(2.0 * np.pi * 120.0 * T_PVC))
+np.random.set_state(_state)
+PVC = prepare(CLEAN_PVC, PEAKS_PVC, NOISE_PVC, N_PVC)
+ECG_DN_PVC = PVC[&quot;dn&quot;]
+PEAK_PVC_REF = PVC[&quot;refs&quot;]
+last_beat = GUARD / FS + RR_PVC.sum() / 1000.0
+
+print(f&quot;\n  Base record: {RR_BASE.size} intervals, last R peak at &quot;
+      f&quot;{PEAKS_NOM_BASE[-1] / FS:.3f} s&quot;)
+print(f&quot;    the {RR_BASE.size} base intervals occupy &quot;
+      f&quot;{RR_BASE.sum() / 1000.0:.2f} s of RR, and the insertion SPLITS interval 6 &quot;
+      f&quot;({RR_BASE[5]:.1f} ms)&quot;)
+print(f&quot;    into 0.55 x {RR_BASE[5]:.1f} + 1.45 x {RR_BASE[6]:.1f} = &quot;
+      f&quot;{0.55 * RR_BASE[5] + 1.45 * RR_BASE[6]:.1f} ms, so the RR total grows by &quot;
+      f&quot;{(0.55 + 1.45 - 1.0) * RR_BASE[5] / 1000.0:.2f} s&quot;)
+print(f&quot;    and every beat after the insertion is pushed by that much -- which is &quot;
+      f&quot;why 10.0 s cannot hold it.&quot;)
+print(f&quot;  PVC record : {RR_PVC.size} intervals, last R peak at {last_beat:.3f} s, &quot;
+      f&quot;so the 13th beat needs&quot;)
+print(f&quot;              {last_beat + 0.45:.3f} s of record. The record is extended &quot;
+      f&quot;from {CONFIG[&#x27;duration&#x27;]:.1f} s to {N_PVC / FS:.1f} s ({N_PVC} samples).&quot;)
+print(f&quot;  RR around the insertion (ms): {np.round(RR_PVC[4:10], 1)}&quot;)
+print(f&quot;    interval 6 is the PVC      : {RR_BASE[5]:.1f} x 0.55 = &quot;
+      f&quot;{0.55 * RR_BASE[5]:.1f} ms, QRS width x2, amplitude x1.30&quot;)
+print(f&quot;    interval 7 is the pause    : 0.55 x {RR_BASE[5]:.1f} + 1.45 x &quot;
+      f&quot;{RR_BASE[6]:.1f} = {RR_PVC[7]:.1f} ms in total&quot;)
+
+pk, cand, groups, env, thr = detect(ECG_DN_PVC, CONFIG[&quot;peak_fraction&quot;])
+rr_pvc, sdnn_pvc, rmssd_pvc, pnn50_pvc = rr_stats(pk)
+rr_true_pvc, sdnn_true_pvc, rmssd_true_pvc, _ = rr_stats(PEAK_PVC_REF)
+ok_pvc = match_count(pk, PEAK_PVC_REF)
+off = np.array([pk[np.argmin(np.abs(pk - q))] - q if np.any(ok_pvc[i])
+                else 10 ** 6 for i, q in enumerate(PEAK_PVC_REF)])
+
+print(f&quot;\n  Detection at peak_fraction = {CONFIG[&#x27;peak_fraction&#x27;]:.2f}&quot;)
+print(f&quot;    candidates {cand.size} -&gt; groups {len(groups)} -&gt; peaks {pk.size} &quot;
+      f&quot;(ground truth {PEAK_PVC_REF.size})&quot;)
+print(f&quot;    beats matched within 10 samples: {int(ok_pvc.sum())} of &quot;
+      f&quot;{PEAK_PVC_REF.size}; missed beat numbers &quot;
+      f&quot;{[int(i) + 1 for i in np.flatnonzero(~ok_pvc)]}&quot;)
+print(f&quot;    max |error| over the matched beats {int(np.max(np.abs(off[ok_pvc])))} &quot;
+      f&quot;samples ({1000.0 * np.max(np.abs(off[ok_pvc])) / FS:.1f} ms), rms &quot;
+      f&quot;{np.sqrt(np.mean(off[ok_pvc] ** 2)):.2f} samples&quot;)
+run_max = np.maximum.accumulate(env)
+print(&quot;\n    why one beat is lost: the envelope at each reference peak against &quot;
+      &quot;the running-maximum&quot;)
+print(f&quot;      {&#x27;beat&#x27;:&gt;4} {&#x27;t (s)&#x27;:&gt;8} {&#x27;envelope&#x27;:&gt;10} {&#x27;running max&#x27;:&gt;12} &quot;
+      f&quot;{&#x27;threshold&#x27;:&gt;10} {&#x27;env/thr&#x27;:&gt;8} {&#x27;found&#x27;:&gt;7}&quot;)
+for i, q in enumerate(PEAK_PVC_REF):
+    print(f&quot;      {i + 1:4d} {q / FS:8.3f} {env[q]:10.5f} {run_max[q]:12.5f} &quot;
+          f&quot;{thr[q]:10.5f} {env[q] / thr[q]:8.3f} &quot;
+          f&quot;{(&#x27;yes&#x27; if ok_pvc[i] else &#x27;NO&#x27;):&gt;7}&quot;)
+ratios = np.array([env[q] / thr[q] for q in PEAK_PVC_REF])
+print(f&quot;    the PVC (beat 7) drives the running envelope maximum to &quot;
+      f&quot;{max(run_max[PEAK_PVC_REF]):.5f}, &quot;
+      f&quot;{max(run_max[PEAK_PVC_REF]) / np.median(env[PEAK_PVC_REF]):.1f}x a median beat.&quot;)
+print(f&quot;    for comparison, alpha = 0.05 would put the threshold at &quot;
+      f&quot;0.05 x {max(run_max[PEAK_PVC_REF]):.5f} = &quot;
+      f&quot;{0.05 * max(run_max[PEAK_PVC_REF]):.5f}, and a T wave at 20 % of the R &quot;
+      f&quot;amplitude has an x^2 envelope of&quot;)
+print(f&quot;    0.2^2 = {0.2 ** 2:.2f} of the R envelope -- which is why the spurious &quot;
+      f&quot;T-wave peaks only appear below alpha = 0.10.&quot;)
+print(f&quot;    np.maximum.accumulate has no forgetting factor, so every later beat is &quot;
+      f&quot;measured against that&quot;)
+print(f&quot;    value: {int(np.sum(ratios[7:] &lt; 1.0))} of the &quot;
+      f&quot;{len(ratios) - 7} beats after the PVC sit below the threshold at their&quot;)
+print(&quot;    reference peak, and one of them is lost outright.&quot;)
+ii = np.diff(pk)
+print(f&quot;    min inter-peak interval {ii.min()} samples = &quot;
+      f&quot;{1000.0 * ii.min() / FS:.1f} ms against a {REFRACTORY}-sample &quot;
+      f&quot;({1000.0 * CONFIG[&#x27;refractory_s&#x27;]:.0f} ms) refractory period&quot;)
+print(f&quot;    ratio {ii.min() / REFRACTORY:.2f}x -- the refractory period &quot;
+      f&quot;{&#x27;does not&#x27; if ii.min() &gt; REFRACTORY else &#x27;DOES&#x27;} kill the PVC&quot;)
+print(f&quot;    mean RR {rr_pvc.mean():.2f} ms, SDNN {sdnn_pvc:.2f} ms, RMSSD &quot;
+      f&quot;{rmssd_pvc:.2f} ms, pNN50 {pnn50_pvc:.0f} %, HR &quot;
+      f&quot;{60000.0 / rr_pvc.mean():.2f} bpm&quot;)
+mu = rr_pvc.mean()
+out_idx = np.flatnonzero(np.abs(rr_pvc - mu) &gt; sdnn_pvc) + 1
+print(f&quot;    measured RR (ms): {np.round(rr_pvc, 1)}&quot;)
+print(f&quot;    intervals outside measured mean +- SDNN: {[int(i) for i in out_idx]} &quot;
+      f&quot;({&#x27;, &#x27;.join(f&#x27;{v:.1f}&#x27; for v in rr_pvc[out_idx - 1])} ms)&quot;)
+mu_t = rr_true_pvc.mean()
+out_true = np.flatnonzero(np.abs(rr_true_pvc - mu_t) &gt; sdnn_true_pvc) + 1
+print(f&quot;  Ground truth for the same record: mean {mu_t:.2f} ms, SDNN &quot;
+      f&quot;{sdnn_true_pvc:.2f} ms, RMSSD {rmssd_true_pvc:.2f} ms&quot;)
+print(f&quot;    intervals outside truth mean +- SDNN: {[int(i) for i in out_true]} &quot;
+      f&quot;({&#x27;, &#x27;.join(f&#x27;{v:.1f}&#x27; for v in rr_true_pvc[out_true - 1])} ms)&quot;)
+print(&quot;    the two extreme intervals as z-scores of the very same series:&quot;)
+for _i in out_true:
+    _v = rr_true_pvc[_i - 1]
+    print(f&quot;      interval {_i}: ({_v:.1f} - {mu_t:.2f}) / {sdnn_true_pvc:.2f} = &quot;
+          f&quot;{(_v - mu_t) / sdnn_true_pvc:+.2f} sigma&quot;)
+print(&quot;    -&gt; the exercise&#x27;s &#x27;two points clearly outside the SDNN band&#x27; is NOT &quot;
+      &quot;what happens: two extreme&quot;)
+print(f&quot;       intervals in twelve inflate SDNN to {sdnn_true_pvc:.0f} ms, which &quot;
+      f&quot;puts both of them INSIDE mean +- SDNN.&quot;)
+
+FRACS = np.round(np.arange(0.05, 0.62, 0.05), 2)
+print(f&quot;\n  peak_fraction sweep on the PVC record (refractory {REFRACTORY} &quot;
+      f&quot;samples, {PEAK_PVC_REF.size} true beats)&quot;)
+print(f&quot;      {&#x27;alpha&#x27;:&gt;6} {&#x27;cand&#x27;:&gt;5} {&#x27;groups&#x27;:&gt;7} {&#x27;peaks&#x27;:&gt;6} {&#x27;matched&#x27;:&gt;8} &quot;
+      f&quot;{&#x27;missed&#x27;:&gt;7} {&#x27;extras&#x27;:&gt;7} {&#x27;min II&#x27;:&gt;7} {&#x27;margin&#x27;:&gt;7}&quot;)
+sweep = []
+for frac in FRACS:
+    p, c, g, e, th = detect(ECG_DN_PVC, float(frac))
+    m = match_count(p, PEAK_PVC_REF)
+    matched = int(m.sum())
+    margin = min((float(e[q] / th[q]) for q in p), default=0.0)
+    mi = int(np.diff(p).min()) if p.size &gt; 1 else 0
+    sweep.append((float(frac), int(c.size), len(g), int(p.size), matched,
+                  PEAK_PVC_REF.size - matched, int(p.size) - matched, mi, margin))
+    print(f&quot;      {frac:6.2f} {c.size:5d} {len(g):7d} {p.size:6d} {matched:8d} &quot;
+          f&quot;{PEAK_PVC_REF.size - matched:7d} {p.size - matched:7d} {mi:7d} &quot;
+          f&quot;{margin:7.2f}&quot;)
+ok = [s for s in sweep if s[4] == PEAK_PVC_REF.size and s[6] == 0]
+bad_lo = [s for s in sweep if s[6] &gt; 0]
+bad_hi = [s for s in sweep if s[5] &gt; 0 and s[6] == 0]
+print(f&quot;\n  alpha range with all {PEAK_PVC_REF.size} beats and no false &quot;
+      f&quot;detections: {min(s[0] for s in ok):.2f} .. {max(s[0] for s in ok):.2f}&quot;)
+if bad_lo:
+    print(f&quot;  at or below alpha = {min(s[0] for s in bad_lo):.2f} false detections &quot;
+          f&quot;appear (up to {max(s[6] for s in bad_lo)} extra peak(s)): the &quot;
+          f&quot;threshold drops&quot;)
+    print(&quot;      below the T wave, which carries about 20 % of the R-peak &quot;
+          &quot;amplitude&quot;)
+if bad_hi:
+    print(f&quot;  from alpha = {min(s[0] for s in bad_hi):.2f} upwards beats start &quot;
+          f&quot;being missed ({max(s[5] for s in bad_hi)} at worst): the running &quot;
+          f&quot;envelope&quot;)
+    print(&quot;      maximum is set by the largest beat seen so far and the smaller &quot;
+          &quot;ones fall below&quot;)
+    print(&quot;      alpha x that maximum. With no forgetting factor in &quot;
+          &quot;np.maximum.accumulate, the PVC raises&quot;)
+    print(&quot;      the bar for the rest of the record.&quot;)
+at_article = [s for s in sweep if abs(s[0] - CONFIG[&quot;peak_fraction&quot;]) &lt; 1e-9][0]
+print(f&quot;  the article&#x27;s alpha = {CONFIG[&#x27;peak_fraction&#x27;]:.2f} misses &quot;
+      f&quot;{at_article[5]} beat(s): it is already outside the safe band for this &quot;
+      f&quot;record.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.1))
+
+ax = axes[0]
+lo = PEAK_PVC_REF[5] - int(0.45 * FS)
+hi = PEAK_PVC_REF[8] + int(0.55 * FS)
+ax.plot(T_PVC[lo:hi], PVC[&quot;clean_a&quot;][lo:hi], color=theme.C_TRUTH, lw=1.8,
+        ls=&quot;--&quot;, label=&quot;clean reference&quot;)
+ax.plot(T_PVC[lo:hi], ECG_DN_PVC[lo:hi], color=theme.C_MEASURED, lw=1.1,
+        label=&quot;denoised&quot;)
+sel = (pk &gt;= lo) &amp; (pk &lt;= hi)
+ax.scatter(T_PVC[pk[sel]], ECG_DN_PVC[pk[sel]], s=42, color=theme.C_ERROR,
+           zorder=6, label=&quot;detected R peaks&quot;)
+selr = (PEAK_PVC_REF &gt;= lo) &amp; (PEAK_PVC_REF &lt;= hi)
+ax.scatter(T_PVC[PEAK_PVC_REF[selr]], ECG_DN_PVC[PEAK_PVC_REF[selr]], s=70,
+           marker=&quot;x&quot;, color=theme.C_REFERENCE, zorder=7, linewidths=1.8,
+           label=&quot;reference peaks&quot;)
+pvc_i = 6
+ax.axvspan(T_PVC[PEAK_PVC_REF[pvc_i] - int(0.06 * FS)],
+           T_PVC[PEAK_PVC_REF[pvc_i] + int(0.09 * FS)],
+           color=theme.C_ERROR, alpha=0.14, zorder=0)
+ax.annotate(&quot;PVC: 2x wider QRS, 1.3x amplitude,\nshort RR then a compensatory pause&quot;,
+            xy=(T_PVC[PEAK_PVC_REF[pvc_i]], -0.55), xycoords=&quot;data&quot;,
+            xytext=(0.03, 0.06), textcoords=&quot;axes fraction&quot;, zorder=8,
+            fontsize=8.5, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1,
+                            zorder=8))
+ax.set_xlabel(&quot;Time (s)&quot;)
+ax.set_ylabel(&quot;Amplitude (mV)&quot;)
+ax.set_title(&quot;(a) Beats 6, 7 (the PVC) and 8&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+beat_no = np.arange(1, rr_pvc.size + 1)
+beat_t = np.arange(1, rr_true_pvc.size + 1)
+ax.fill_between(np.concatenate([[0], beat_t, [rr_true_pvc.size + 1]]),
+                mu_t - sdnn_true_pvc, mu_t + sdnn_true_pvc,
+                color=theme.C_TRUTH, alpha=0.16,
+                label=f&quot;truth mean $\\pm$ SDNN = {sdnn_true_pvc:.0f} ms&quot;)
+ax.plot(beat_t, rr_true_pvc, &quot;x&quot;, color=theme.C_TRUTH, ms=9, mew=1.8,
+        label=f&quot;ground-truth RR (SDNN {sdnn_true_pvc:.0f} ms)&quot;)
+ax.plot(beat_no, rr_pvc, &quot;o&quot;, color=theme.C_MEASURED, ms=6,
+        label=f&quot;measured RR (SDNN {sdnn_pvc:.0f} ms)&quot;)
+ax.axhline(mu_t, color=theme.C_REFERENCE, ls=&quot;--&quot;, lw=1.2,
+           label=f&quot;truth mean = {mu_t:.1f} ms&quot;)
+ax.annotate(f&quot;{rr_true_pvc[out_true[0] - 1]:.0f} ms (PVC RR)&quot;,
+            xy=(out_true[0], rr_true_pvc[out_true[0] - 1]), xytext=(-6, -32),
+            textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.5,
+            color=theme.C_TRUTH,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_TRUTH, lw=1.1))
+ax.annotate(f&quot;{rr_true_pvc[out_true[1] - 1]:.0f} ms (compensatory pause)&quot;,
+            xy=(out_true[1], rr_true_pvc[out_true[1] - 1]), xytext=(58, 6),
+            textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.5,
+            color=theme.C_TRUTH,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_TRUTH, lw=1.1))
+ax.annotate(f&quot;{rr_pvc[out_idx[2] - 1]:.0f} ms measured:\ntwo beats, one was LOST&quot;,
+            xy=(out_idx[2], rr_pvc[out_idx[2] - 1]), xytext=(28, -10),
+            textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.5,
+            color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.1))
+ax.set_xlabel(&quot;Beat number&quot;)
+ax.set_ylabel(&quot;RR interval (ms)&quot;)
+ax.set_ylim(280, 1820)
+ax.text(0.02, 0.76, &quot;both PVC intervals fall INSIDE mean $\\pm$ SDNN.\n&quot;
+                    &quot;SDNN is computed from this very series, so two extreme\n&quot;
+                    f&quot;intervals in twelve inflate it to {sdnn_true_pvc:.0f} ms, &quot;
+                    f&quot;which swallows them.&quot;,
+        transform=ax.transAxes, fontsize=8.5, color=theme.C_ERROR, va=&quot;top&quot;)
+ax.set_title(&quot;(b) Two extreme intervals inflate SDNN until they fit\n&quot;
+             &quot;inside the band meant to reveal them&quot;)
+ax.legend(loc=&quot;upper center&quot;, bbox_to_anchor=(0.5, -0.22), fontsize=8, ncol=3)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+xs = np.arange(len(sweep))
+ax.bar(xs - 0.19, [s[4] for s in sweep], width=0.36, color=theme.C_TRUTH,
+       label=&quot;beats found&quot;)
+ax.bar(xs - 0.19, [s[6] for s in sweep], width=0.36,
+       bottom=[s[4] for s in sweep], color=theme.C_ERROR, label=&quot;false peaks&quot;)
+ax.axhline(PEAK_PVC_REF.size, color=theme.C_TRUTH, ls=&quot;:&quot;, lw=1.2)
+ax.set_ylim(0, PEAK_PVC_REF.size * 1.62)
+ax.set_yticks(np.arange(0, PEAK_PVC_REF.size + 1, 2))
+ax.set_ylabel(&quot;beats found&quot;)
+ax3 = ax.twinx()
+ax3.bar(xs + 0.19, [s[7] for s in sweep], width=0.36, color=theme.C_ESTIMATE,
+        label=&quot;min inter-peak interval&quot;)
+ax3.axhline(REFRACTORY, color=theme.C_ERROR, ls=&quot;--&quot;, lw=1.3)
+ax3.set_ylim(0, max(max(s[7] for s in sweep), REFRACTORY) * 1.95)
+ax3.set_ylabel(&quot;min inter-peak interval (samples)&quot;, color=theme.C_ESTIMATE)
+ax3.tick_params(axis=&quot;y&quot;, colors=theme.C_ESTIMATE)
+ax3.spines[&quot;top&quot;].set_visible(False)
+ax.set_xticks(xs)
+ax.set_xticklabels([f&quot;{s[0]:.2f}&quot; for s in sweep], fontsize=8.5, rotation=45)
+ax.set_xlabel(r&quot;$\alpha$ = peak_fraction&quot;)
+h1, l1 = ax.get_legend_handles_labels()
+h2, l2 = ax3.get_legend_handles_labels()
+ax.legend(h1 + h2 + [plt.Line2D([], [], ls=&quot;--&quot;, color=theme.C_ERROR)],
+          l1 + l2 + [f&quot;refractory = {REFRACTORY} samples&quot;],
+          loc=&quot;upper center&quot;, fontsize=8, ncol=2)
+ax.set_title(&quot;(c) The refractory period never fires;\nthe threshold loses &quot;
+             &quot;beats instead&quot;)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 2 — a PVC is not killed by the refractory window; it is &quot;
+             &quot;exposed by the adaptive threshold&quot;, fontsize=12.5, y=1.02)
+theme.save(fig, &quot;sol06_pvc.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol06_pvc.png&quot;)
+
+
+# ==========================================================================
+# Exercise 3 — what changes when the signal stops being synthetic
+# ==========================================================================
+theme.exercise(3, &quot;replacing the synthetic record (the wfdb path is untested here)&quot;)
+
+print(&quot;\n  `wfdb` is not installed in this environment and is not installed by &quot;
+      &quot;this script.&quot;)
+print(&quot;  UNTESTED: wfdb.rdrecord(&#x27;100&#x27;, pn_dir=&#x27;mitdb&#x27;) and &quot;
+      &quot;wfdb.rdann(&#x27;100&#x27;, &#x27;atr&#x27;, pn_dir=&#x27;mitdb&#x27;).&quot;)
+print(&quot;  Everything below runs the article&#x27;s pipeline, unchanged, on a synthetic &quot;
+      &quot;stand-in that carries the&quot;)
+print(&quot;  three properties the exercise asks to look for.&quot;)
+
+_state = np.random.get_state()
+np.random.seed(11)
+RR_REAL = make_rr(CONFIG[&quot;duration&quot;])
+np.random.seed(13)
+_walk = np.cumsum(np.random.randn(N))
+_norm = float(np.std(np.cumsum(np.random.randn(N))))
+WANDER = 0.30 * _walk / _norm * 0.20
+BASE_REAL = (0.16 * np.sin(2.0 * np.pi * 0.05 * T + 0.7)
+             + 0.10 * np.sin(2.0 * np.pi * 0.11 * T + 2.1)
+             + 0.07 * np.sin(2.0 * np.pi * 0.23 * T + 4.4)
+             + WANDER)
+STEP_T = int(4.0 * FS)
+STEP_W = int(0.08 * FS)
+STEP = np.zeros(N)
+STEP[STEP_T:] += 0.30
+STEP[STEP_T:STEP_T + STEP_W] *= np.linspace(1.0, 0.0, STEP_W)
+beat_time = np.cumsum(RR_REAL) / 1000.0
+RESPIRATORY_AMP = (1.0 + 0.35 * np.sin(2.0 * np.pi * 0.25 * beat_time)
+                   + 0.10 * np.sin(2.0 * np.pi * 0.05 * beat_time))
+np.random.seed(77)
+CLEAN_REAL, PEAKS_REAL = build_ecg(RR_REAL, N, RESPIRATORY_AMP)
+np.random.set_state(_state)
+
+BASE_SYNTH = 0.30 * np.sin(2.0 * np.pi * 0.20 * T)
+NOISE_SYNTH = (BASE_SYNTH
+               + 0.10 * np.random.RandomState(88).standard_normal(N)
+               + 0.15 * np.sin(2.0 * np.pi * 60.0 * T)
+               + 0.05 * np.sin(2.0 * np.pi * 120.0 * T))
+NOISE_REAL = (BASE_REAL
+              + 0.10 * np.random.RandomState(88).standard_normal(N)
+              + 0.15 * np.sin(2.0 * np.pi * 60.0 * T)
+              + 0.05 * np.sin(2.0 * np.pi * 120.0 * T)
+              + 0.03 * np.random.RandomState(89).standard_normal(N)
+              + STEP)
+
+amp_real = np.abs(CLEAN_REAL[PEAKS_REAL])
+CV_REAL = float(np.std(amp_real) / np.mean(amp_real))
+print(f&quot;\n  (b) R-peak amplitude: mean {np.mean(amp_real):.3f} mV, sd &quot;
+      f&quot;{np.std(amp_real):.3f} mV, coefficient of variation {100 * CV_REAL:.1f} %&quot;)
+print(f&quot;      range {amp_real.min():.3f} .. {amp_real.max():.3f} mV, a ratio of &quot;
+      f&quot;{amp_real.max() / amp_real.min():.2f}x&quot;)
+print(&quot;      the article&#x27;s model has 4 % jitter, i.e. a ratio near 1.08x&quot;)
+
+B_DRIFT, A_DRIFT = butter(CONFIG[&quot;order&quot;], 1.5 / NYQUIST, btype=&quot;low&quot;)
+
+
+def st_drift(noise):
+    &quot;&quot;&quot;Residual baseline drift at the ST segment, after the band-pass.
+
+    The ST window is R+60 ms .. R+200 ms. The band-passed signal is additionally
+    low-passed at 1.5 Hz before the window is read out, so what is reported is
+    wander that survived the band-pass&#x27;s own high-pass edge rather than broadband
+    muscle noise: the 1.5 Hz low-pass on the residual is what isolates it.
+    &quot;&quot;&quot;
+    x = np.concatenate([np.zeros(DELAY), bandpass(CLEAN_REAL + noise)])[:N]
+    drift = lfilter(B_DRIFT, A_DRIFT, x)
+    ref = PEAKS_REAL + DELAY
+    st = np.concatenate([drift[p + int(0.060 * FS):p + int(0.200 * FS)]
+                         for p in ref])
+    tp = np.concatenate([drift[p + int(0.420 * FS):p + int(0.580 * FS)]
+                         for p in ref[:-1]])
+    return float(np.std(st)), float(np.ptp(st)), float(np.std(tp))
+
+
+ST_SYNTH = st_drift(NOISE_SYNTH)
+ST_REAL = st_drift(NOISE_REAL)
+print(&quot;\n  (a) residual baseline drift at the ST segment (R+60..R+200 ms), &quot;
+      &quot;low-passed at 1.5 Hz&quot;)
+print(f&quot;      {&#x27;noise model&#x27;:&gt;24} {&#x27;ST rms (mV)&#x27;:&gt;13} {&#x27;ST p-p (mV)&#x27;:&gt;13} &quot;
+      f&quot;{&#x27;TP rms (mV)&#x27;:&gt;13}&quot;)
+for tag, res in ((&quot;single 0.20 Hz sine&quot;, ST_SYNTH), (&quot;4 tones + walk + step&quot;, ST_REAL)):
+    print(f&quot;      {tag:&gt;24} {res[0]:13.5f} {res[1]:13.5f} {res[2]:13.5f}&quot;)
+print(&quot;      a 0.20 Hz sine is a stationary, purely periodic disturbance, which &quot;
+      &quot;is the easy case for a&quot;)
+print(&quot;      1.5 Hz isolation low-pass. The real model adds an 80 ms motion step, &quot;
+      &quot;and a low-pass with a long impulse&quot;)
+print(f&quot;      response cannot remove that: measured ST p-p {ST_SYNTH[1]:.5f} mV &quot;
+      f&quot;(sine) -&gt; {ST_REAL[1]:.5f} mV&quot;)
+print(f&quot;      (step), a factor of {ST_REAL[1] / ST_SYNTH[1]:.1f}x.&quot;)
+_mag_drift = np.abs(freqz(B_DRIFT, A_DRIFT, worN=[0.05, 0.11, 0.20, 0.23, 0.5],
+                          fs=FS)[1])
+print(&quot;      that isolation filter PASSES the drift, it does not remove it: &quot;
+      f&quot;|H| at 0.05 / 0.11 / 0.20 / 0.23 Hz = &quot;
+      f&quot;{_mag_drift[0]:.4f} / {_mag_drift[1]:.4f} / {_mag_drift[2]:.4f} / &quot;
+      f&quot;{_mag_drift[3]:.4f}&quot;)
+print(f&quot;      so the ST rms above IS the residual drift itself: &quot;
+      f&quot;({0.20 / 1.5:.4f})^8 = {(0.20 / 1.5) ** 8:.3e} would be the value only if the &quot;
+      f&quot;cutoff were 0.5 Hz, and the 0.5 Hz point itself is &quot;
+      f&quot;{_mag_drift[4]:.4f}&quot;)
+
+REALP = prepare(CLEAN_REAL, PEAKS_REAL, NOISE_REAL, N)
+PR_REAL = REALP[&quot;refs&quot;]
+rr_true_real = np.diff(PR_REAL) / FS * 1000.0
+sdnn_true_real = float(rr_true_real.std(ddof=1))
+rmssd_true_real = float(np.sqrt(np.mean(np.diff(rr_true_real) ** 2)))
+print(f&quot;\n  (c) detector on the stand-in record, alpha swept&quot;)
+print(f&quot;      {&#x27;alpha&#x27;:&gt;6} {&#x27;peaks&#x27;:&gt;6} {&#x27;truth&#x27;:&gt;6} {&#x27;matched&#x27;:&gt;8} &quot;
+      f&quot;{&#x27;SDNN meas&#x27;:&gt;10} {&#x27;SDNN truth&#x27;:&gt;11} {&#x27;RMSSD meas&#x27;:&gt;11} &quot;
+      f&quot;{&#x27;RMSSD truth&#x27;:&gt;12} {&#x27;HR (bpm)&#x27;:&gt;9}&quot;)
+print(f&quot;      {&#x27;-&#x27;:&gt;6} {&#x27;-&#x27;:&gt;6} {PR_REAL.size:6d} {&#x27;-&#x27;:&gt;8} {&#x27;-&#x27;:&gt;10} &quot;
+      f&quot;{sdnn_true_real:11.2f} {&#x27;-&#x27;:&gt;11} {rmssd_true_real:12.2f} &quot;
+      f&quot;{60000.0 / rr_true_real.mean():9.2f}&quot;)
+alpha_rows = []
+for frac in (0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50):
+    p, c, g, e, th = detect(REALP[&quot;dn&quot;], frac)
+    m = match_count(p, PR_REAL)
+    rr, sdnn, rmssd, _ = rr_stats(p)
+    alpha_rows.append((frac, int(p.size), int(m.sum()), sdnn, rmssd,
+                       [int(i) + 1 for i in np.flatnonzero(~m)]))
+    if p.size &gt; 2:
+        print(f&quot;      {frac:6.2f} {p.size:6d} {PR_REAL.size:6d} {int(m.sum()):8d} &quot;
+              f&quot;{sdnn:10.2f} {sdnn_true_real:11.2f} {rmssd:11.2f} &quot;
+              f&quot;{rmssd_true_real:12.2f} {60000.0 / rr.mean():9.2f}&quot;)
+    else:
+        print(f&quot;      {frac:6.2f} {p.size:6d} {PR_REAL.size:6d} {int(m.sum()):8d} &quot;
+              f&quot;{&#x27;--&#x27;:&gt;10} {sdnn_true_real:11.2f} {&#x27;--&#x27;:&gt;11} &quot;
+              f&quot;{rmssd_true_real:12.2f} {&#x27;--&#x27;:&gt;9}&quot;)
+full = [r for r in alpha_rows if r[1] == PR_REAL.size and r[2] == PR_REAL.size]
+print(f&quot;  alpha values recovering all {PR_REAL.size} beats with no extra peaks: &quot;
+      f&quot;{&#x27;, &#x27;.join(f&#x27;{r[0]:.2f}&#x27; for r in full)}&quot;)
+at_article = [r for r in alpha_rows if abs(r[0] - CONFIG[&quot;peak_fraction&quot;]) &lt; 1e-9][0]
+print(f&quot;  the article&#x27;s alpha = {CONFIG[&#x27;peak_fraction&#x27;]:.2f} finds &quot;
+      f&quot;{at_article[1]} of {PR_REAL.size} beats, missing beats &quot;
+      f&quot;{at_article[5]}&quot;)
+if full:
+    pick = min(full, key=lambda r: abs(r[0] - 0.20))
+    p, c, g, e, th = detect(REALP[&quot;dn&quot;], pick[0])
+    rr_b, sdnn_b, rmssd_b, pnn_b = rr_stats(p)
+    print(f&quot;  at alpha = {pick[0]:.2f}: SDNN {sdnn_b:.2f} ms measured against &quot;
+          f&quot;{sdnn_true_real:.2f} ms truth &quot;
+          f&quot;({sdnn_b - sdnn_true_real:+.2f} ms),&quot;)
+    print(f&quot;      RMSSD {rmssd_b:.2f} against {rmssd_true_real:.2f} ms &quot;
+          f&quot;({rmssd_b - rmssd_true_real:+.2f} ms), HR &quot;
+          f&quot;{60000.0 / rr_b.mean():.2f} against &quot;
+          f&quot;{60000.0 / rr_true_real.mean():.2f} bpm, pNN50 {pnn_b:.0f} %&quot;)
+    print(&quot;      this is the first trustworthy HRV cross-check on a record whose &quot;
+          &quot;R amplitudes really do&quot;)
+    print(&quot;      vary; it needs alpha re-tuned, not carried over from the &quot;
+          &quot;4 %-jitter record.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.1))
+
+ax = axes[0]
+sl = slice(0, int(5.0 * FS))
+ax.plot(T[sl], BASE_SYNTH[sl], color=theme.C_ERROR, lw=1.1, ls=&quot;--&quot;,
+        label=&quot;single 0.20 Hz sine (article&#x27;s model)&quot;)
+ax.plot(T[sl], BASE_REAL[sl], color=theme.C_MEASURED, lw=1.0,
+        label=&quot;4 tones + slow random walk&quot;)
+w0, w1 = STEP_T - 60, STEP_T + 1100
+ax.plot(T[w0:w1], (BASE_REAL + STEP)[w0:w1], color=theme.C_ESTIMATE, lw=1.4,
+        label=&quot;+ 80 ms motion step&quot;)
+ax.axvline(STEP_T / FS, color=theme.C_ERROR, lw=1.0, ls=&quot;:&quot;)
+ax.annotate(f&quot;step at {STEP_T / FS:.1f} s&quot;, xy=(STEP_T / FS, 0.30),
+            xytext=(8, 6), textcoords=&quot;offset points&quot;, fontsize=8.5,
+            color=theme.C_ERROR)
+ax.set_xlim(0, 5.0)
+ax.set_xlabel(&quot;Time (s)&quot;)
+ax.set_ylabel(&quot;Baseline component (mV)&quot;)
+ax.set_title(&quot;(a) Real wander is not one 0.20 Hz sine,\nand it contains steps&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+ax.bar(np.arange(1, amp_real.size + 1), amp_real, width=0.6,
+       color=theme.C_MEASURED, label=&quot;true R amplitude&quot;)
+ax.axhline(np.mean(amp_real), color=theme.C_REFERENCE, ls=&quot;--&quot;, lw=1.2,
+           label=f&quot;mean = {np.mean(amp_real):.3f} mV&quot;)
+for frac, col, mk in ((CONFIG[&quot;peak_fraction&quot;], theme.C_ERROR, &quot;x&quot;),
+                      (full[0][0] if full else 0.15, theme.C_TRUTH, &quot;o&quot;)):
+    missed = [r for r in alpha_rows if abs(r[0] - frac) &lt; 1e-9][0][5]
+    ax.plot([m - 0.25 for m in missed], [amp_real[m - 1] for m in missed],
+            marker=mk, ms=11, ls=&quot;none&quot;, color=col, mew=2.2,
+            label=f&quot;$\\alpha$ = {frac:.2f}: {PR_REAL.size - len(missed)}/&quot;
+                  f&quot;{PR_REAL.size} beats found&quot;)
+ax.set_xlabel(&quot;Beat number&quot;)
+ax.set_ylabel(&quot;R-peak amplitude (mV)&quot;)
+ax.set_title(f&quot;(b) Amplitude CV = {100 * CV_REAL:.1f} % against the article&#x27;s 4 %\n&quot;
+             f&quot;the marked beats are the ones each alpha loses&quot;)
+ax.legend(loc=&quot;upper center&quot;, bbox_to_anchor=(0.5, -0.20), fontsize=8, ncol=3)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+ax.axhline(sdnn_true_real, color=theme.C_TRUTH, ls=&quot;--&quot;, lw=1.5,
+           label=f&quot;ground-truth SDNN = {sdnn_true_real:.2f} ms&quot;)
+ok_rows = [r for r in alpha_rows if r[1] &gt; 2]
+ax.plot([r[0] for r in ok_rows], [r[3] for r in ok_rows], marker=&quot;o&quot;, ms=5,
+        color=theme.C_MEASURED, lw=1.4)
+ax.scatter([r[0] for r in ok_rows], [r[3] for r in ok_rows], s=80, marker=&quot;o&quot;,
+           facecolors=&quot;none&quot;, edgecolors=theme.C_MEASURED, linewidths=1.6,
+           label=&quot;measured SDNN, complete RR series&quot;)
+lost_rows = [r for r in ok_rows if r[1] &lt; PR_REAL.size]
+if lost_rows:
+    ax.scatter([r[0] for r in lost_rows], [r[3] for r in lost_rows], s=80,
+               marker=&quot;x&quot;, linewidths=2.2, color=theme.C_ERROR, zorder=6,
+               label=&quot;SDNN from an incomplete RR series&quot;)
+ax.axvline(CONFIG[&quot;peak_fraction&quot;], color=theme.C_ERROR, ls=&quot;-.&quot;, lw=1.2,
+           label=f&quot;article&#x27;s $\\alpha$ = {CONFIG[&#x27;peak_fraction&#x27;]:.2f}&quot;)
+ax.set_yscale(&quot;log&quot;)
+ax.set_ylim(18, 1400)
+ax.set_yticks([20, 30, 100, 300, 1000])
+ax.set_yticklabels([&quot;20&quot;, &quot;30&quot;, &quot;100&quot;, &quot;300&quot;, &quot;1000&quot;])
+ax.set_xlabel(r&quot;$\alpha$ = peak_fraction&quot;)
+ax.set_ylabel(&quot;SDNN (ms, log scale)&quot;)
+ax.annotate(f&quot;only $\\alpha \\in$ [0.15, 0.20] lands on the truth;\n&quot;
+            f&quot;every other value is 10-30x too large&quot;,
+            xy=(0.20, ok_rows[4][3]), xytext=(0, -40),
+            textcoords=&quot;offset points&quot;, fontsize=8.5, color=theme.C_TRUTH,
+            ha=&quot;center&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_TRUTH, lw=1.1))
+ax.set_title(&quot;(c) SDNN against the ground-truth RR sequence\n&quot;
+             &quot;(log scale: the two families are two orders apart)&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 3 — replacing the synthetic record changes three measured &quot;
+             &quot;conclusions at once (the wfdb path is untested here)&quot;,
+             fontsize=12.5, y=1.02)
+theme.save(fig, &quot;sol06_realish.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol06_realish.png&quot;)
+
+theme.banner(&quot;Article 06 exercise solutions complete&quot;)</code></pre></details>
+  </div>
+</body>
+</html>

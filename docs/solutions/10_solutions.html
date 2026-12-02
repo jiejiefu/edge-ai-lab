@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 10 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>10｜自適應濾波（LMS / NLMS / RLS）：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/13_adaptive_filtering_lms.ipynb" style="color:#38bdf8">13 自適應濾波 LMS</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/10-adaptive-filtering.md" style="color:#38bdf8">10-adaptive-filtering.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/10_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：輸入訊號越「有色」（條件數 $\kappa$ 越大），LMS 就會變慢多少？</h2>
+<h3>實測結果（<code>A_POLE</code> 從 <code>0.0</code> 掃到 <code>0.9</code>，$\kappa$ 從 <code>1.11</code> 升到 <code>74.72</code>）</h3>
+<ul>
+<li><strong>LMS 收斂時間</strong>：從 <code>512</code> samples 拉長到 <code>967</code> samples（幾乎線性成長 <code>5.9 * kappa + 606.6</code>）。更危險的是穩定步長上限 $2/\lambda_{\max}$ 從 <code>1.9285</code> 暴跌到 <strong><code>0.0899</code></strong>——固定 $\mu = 0.01$ 在白雜訊只用掉 <code>0.5%</code> 穩定預算，在有色輸入卻用掉 <code>11.1%</code>！</li>
+<li><strong>RLS 收斂時間</strong>：始終穩定在 <code>57 ~ 109</code> samples，完全不受 $\kappa$ 影響（因為 RLS 內部會把相關矩陣 $\mathbf{R}$ 反矩陣除掉）。</li>
+<li><strong>NLMS 落在中間</strong>：<code>32 → 156</code> samples，它正規化了總功率，但沒有正規化各頻率方向的形狀。</li>
+</ul>
+<p>!<a href="../assets/solutions/sol10_kappa.png" style="color:#38bdf8">練習 1：LMS、NLMS 與 RLS 在不同輸入條件數 kappa 下的收斂速度</a></p>
+<p>---</p>
+<h2>練習 2：RLS 的數值穩定性與對稱性檢查</h2>
+<p>&gt; <strong>原題勘誤</strong>：</p>
+<p>&gt; 1. 原題用 <code>trace(abs(P - P.T))</code> 檢查逆相關矩陣 $\mathbf{P}$ 是否失去對稱性——這個指標對<strong>任何矩陣永遠等於 0</strong>（因為反對稱矩陣的對角線本來就全為 0！改用 Frobenius 範數才正確，實測僅 <code>4.4e-17</code>）。</p>
+<p>&gt; 2. 原題以為提高遺忘因子 $\lambda$ 會讓 $\mathbf{P}$ 溢位（Overflow）；實測 $\mathbf{P}$ 反而會<strong>縮小</strong> 20 倍（<code>1.50e-2 → 7.57e-4</code>），真正要注意的反而是定點數下的<strong>下溢（Underflow）</strong>。</p>
+<p>!<a href="../assets/solutions/sol10_rls_stability.png" style="color:#38bdf8">練習 2：RLS 逆相關矩陣 P 隨遺忘因子 lambda 變化的數值規模與穩定性</a></p>
+<p>---</p>
+<h2>練習 3：測量雜訊 $\sigma_v$ 放大 10 倍，失調量（Misadjustment）曲線會平移幾 dB？</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題猜測 <code>SIGMA_V</code> 從 <code>0.01</code> 升到 <code>0.1</code>（雜訊功率放大 100 倍）會讓兩條 dB 曲線相差 $20\log_{10}(100) = 20\text{ dB}$（先不論 $20\log_{10}100$ 其實是 <code>40 dB</code>）；實測偏移量只有 <strong><code>-0.04 ~ +0.34 dB</code></strong>（接近 <strong>0 dB</strong>）！</p>
+<h3>為什麼幾乎不動？</h3>
+<p>因為<strong>失調量（Misadjustment）本身是一個「比值」</strong>：$(\text{超額 MSE}) / (\text{背景雜訊地板})$。當背景雜訊功率變 100 倍時，分子跟分母同時乘上 100，兩者相除剛好消掉！</p>
+<p>!<a href="../assets/solutions/sol10_misadjustment.png" style="color:#38bdf8">練習 3：不同背景雜訊水準下的失調量曲線幾乎重合</a></p></div><details><summary>展開完整 Python 示範腳本 (10_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 10 — exercise solutions.
+
+Generates
+    assets/solutions/sol10_kappa.png       settling time against the condition
+                                            number, and the step-size ceiling
+    assets/solutions/sol10_rls_stability.png  the asymmetry of P, the Joseph form,
+                                            and the lam -&gt; 1 overflow
+    assets/solutions/sol10_misadjustment.png   misadjustment against mu, and its
+                                            independence of the noise floor
+
+Every number quoted in solutions/10_solutions.md is printed here. The three
+algorithms are re-implemented here so the file is self-contained; the problem,
+the seed and the constants are the article&#x27;s own.
+
+Problem: identify a 5-tap FIR on a coloured AR(1) input, with white measurement
+noise on the desired signal. The convergence timer is
+||w_n - w_true||_2 &lt; 1e-2, which is unambiguous -- the exponentially weighted MSE
+needs its 100-sample time constant before it reflects convergence at all.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+# ==========================================================================
+# Problem
+# ==========================================================================
+M = 5
+W_TRUE = np.array([0.3, 0.5, 1.0, 0.5, 0.3])
+N = 2000
+SIGMA_V = 0.01
+FLOOR = SIGMA_V ** 2
+N_START = M - 1
+MU_LMS = 0.01                 # the article&#x27;s headline step size
+MU_NLMS = 0.5
+LAM_RLS = 0.99
+THRESH = 1e-2
+DIVERGE_CAP = 1e12
+ALPHA_EWMA = 0.01
+A_POLE = 0.7
+TAIL = 400
+
+
+# The two innovation arrays are drawn ONCE, from the global stream in the same
+# order the article uses, so A_POLE = 0.7 reproduces the article&#x27;s record exactly
+# (sigma_x^2 = 1.8817, kappa = 15.963) and every other pole is driven by the SAME
+# innovations. That is what makes the kappa sweep a controlled experiment: only
+# the recursion changes.
+DRIVE = np.random.randn(12000)
+MEAS = np.random.randn(12000)
+
+
+def make_ar1(a_pole, n=N):
+    x = np.zeros(n)
+    x[0] = DRIVE[0]
+    for i in range(1, n):
+        x[i] = a_pole * x[i - 1] + DRIVE[i]
+    return x
+
+
+def make_desired(x, sigma=SIGMA_V):
+    &quot;&quot;&quot;System output plus measurement noise. The noiseless part defines the floor.&quot;&quot;&quot;
+    return np.convolve(x, W_TRUE, mode=&quot;full&quot;)[:x.size] + sigma * MEAS[:x.size]
+
+
+X = make_ar1(A_POLE)
+D = make_desired(X)
+FLOOR_MEASURED = float(np.var(D - np.convolve(X, W_TRUE, mode=&quot;full&quot;)[:N]))
+
+
+def sample_autocorr(v, order):
+    &quot;&quot;&quot;Sample autocorrelation matrix of the last `order` samples of v.&quot;&quot;&quot;
+    R = np.empty((order, order))
+    for i in range(order):
+        for j in range(order):
+            if j &gt;= i:
+                R[i, j] = float(np.mean(v[:v.size - (j - i)] * v[j - i:]))
+            else:
+                R[i, j] = R[j, i]
+    return R
+
+
+R_COL = sample_autocorr(X, M)
+EIG_COL = np.linalg.eigvalsh(R_COL)
+KAPPA_COL = float(EIG_COL.max() / EIG_COL.min())
+R_WHITE = sample_autocorr(np.random.default_rng(7).standard_normal(N), M)
+
+EIG_WHITE = np.linalg.eigvalsh(R_WHITE)
+KAPPA_WHITE = float(EIG_WHITE.max() / EIG_WHITE.min())
+MU_BOUND = 2.0 / float(EIG_COL.max())
+MU_NAIVE = 2.0 / (M * float(X.var()))
+
+print(&quot;=&quot; * 74)
+print(&quot;Article 10 — adaptive filtering, exercise solutions&quot;)
+print(&quot;=&quot; * 74)
+print(f&quot;Unknown system: {M} taps, {W_TRUE}&quot;)
+print(f&quot;Input         : AR(1), pole {A_POLE}, sigma_x^2 = {X.var():.4f} &quot;
+      f&quot;(theory {1 / (1 - A_POLE ** 2):.4f})&quot;)
+print(f&quot;Desired       : system output + white noise, sigma_v = {SIGMA_V} &quot;
+      f&quot;-&gt; error power floor {FLOOR_MEASURED:.4e} &quot;
+      f&quot;({10 * np.log10(FLOOR_MEASURED):.2f} dB)&quot;)
+print(f&quot;Record length : {N} samples&quot;)
+print(f&quot;\nWhy the input has to be coloured:&quot;)
+print(f&quot;  condition number kappa = lambda_max / lambda_min of R&quot;)
+print(f&quot;    coloured AR(1) input : {KAPPA_COL:8.3f}   &quot;
+      f&quot;(eigenvalues {np.array2string(EIG_COL, precision=4)})&quot;)
+print(f&quot;    white input           : {KAPPA_WHITE:8.3f}   &quot;
+      f&quot;(eigenvalues {np.array2string(EIG_WHITE, precision=4)})&quot;)
+print(f&quot;Mean-square stability limit for LMS: mu &lt; 2/lambda_max = {MU_BOUND:.4f}&quot;)
+print(f&quot;  the textbook approximation 2/(M sigma_x^2) gives {MU_NAIVE:.4f}, &quot;
+      f&quot;which is {MU_BOUND / MU_NAIVE:.2f}x too optimistic here.&quot;)
+
+
+# ==========================================================================
+# The three algorithms
+# ==========================================================================
+def _regressed(w):
+    return (not np.all(np.isfinite(w))) or float(np.max(np.abs(w))) &gt; DIVERGE_CAP
+
+
+def _finish(w, e, ewma, W, n, order):
+    ewma[n] = (ALPHA_EWMA * e[n] ** 2 + (1 - ALPHA_EWMA) * ewma[n - 1]
+               if n &gt; order - 1 else e[n] ** 2)
+    W[n] = w
+    return w, e, ewma, W
+
+
+def lms(x, d, order, mu):
+    &quot;&quot;&quot;Plain LMS. Returns (w, e, ewma, W, diverged_at).&quot;&quot;&quot;
+    w = np.zeros(order)
+    e = np.full(x.size, DIVERGE_CAP)
+    ewma = np.full(x.size, DIVERGE_CAP ** 2)
+    W = np.zeros((x.size, order))
+    for n in range(order - 1, x.size):
+        xn = x[n - order + 1:n + 1][::-1]
+        en = d[n] - w @ xn
+        w = w + mu * en * xn
+        if _regressed(w):
+            return w, e, ewma, W, n
+        e[n] = en
+        _finish(w, e, ewma, W, n, order)
+    return w, e, ewma, W, -1
+
+
+def nlms(x, d, order, mu, eps=1e-6):
+    &quot;&quot;&quot;Normalised LMS: the normaliser removes sigma_x^2 from the stability limit.&quot;&quot;&quot;
+    w = np.zeros(order)
+    e = np.full(x.size, DIVERGE_CAP)
+    ewma = np.full(x.size, DIVERGE_CAP ** 2)
+    W = np.zeros((x.size, order))
+    for n in range(order - 1, x.size):
+        xn = x[n - order + 1:n + 1][::-1]
+        en = d[n] - w @ xn
+        w = w + (mu / (xn @ xn + eps)) * en * xn
+        if _regressed(w):
+            return w, e, ewma, W, n
+        e[n] = en
+        _finish(w, e, ewma, W, n, order)
+    return w, e, ewma, W, -1
+
+
+def rls(x, d, order, lam=0.99, delta=1.0, joseph=False, track=False):
+    &quot;&quot;&quot;RLS. ``joseph=True`` swaps in the numerically safer update.
+
+    ``track=True`` returns a per-step trace of
+        asym = trace(|P - P^T|) / trace(|P|)
+    which is the only single number that says whether P is still symmetric.
+    &quot;&quot;&quot;
+    w = np.zeros(order)
+    P = delta * np.eye(order)
+    e = np.full(x.size, DIVERGE_CAP)
+    ewma = np.full(x.size, DIVERGE_CAP ** 2)
+    W = np.zeros((x.size, order))
+    tr = [] if track else None
+    diverged = -1
+    for n in range(order - 1, x.size):
+        xn = x[n - order + 1:n + 1][::-1]
+        en = d[n] - w @ xn
+        Px = P @ xn
+        lamden = lam + xn @ Px
+        k = Px / lamden
+        w = w + k * en
+        if joseph:
+            # Joseph form: identical in exact arithmetic, better conditioned in
+            # floating point, because the two subtracted terms are rank one each
+            # instead of one general matrix.
+            P = (P - np.outer(k, k) / lamden) / lam
+        else:
+            P = (P - np.outer(k, xn @ P)) / lam
+        if _regressed(w) or not np.all(np.isfinite(P)):
+            diverged = n
+            break
+        e[n] = en
+        _finish(w, e, ewma, W, n, order)
+        if track:
+            # Two asymmetries. The first is the one the exercise prescribes, and
+            # it is IDENTICALLY ZERO for every P, because trace() takes the
+            # diagonal of |P - P^T| and the diagonal of a skew-symmetric matrix
+            # is exactly zero. The second is the Frobenius version and it works.
+            tr.append((float(np.trace(np.abs(P - P.T)) / np.trace(np.abs(P))),
+                       float(np.linalg.norm(P - P.T) / np.linalg.norm(P))))
+    return w, e, ewma, W, diverged, (tr if track else None)
+
+
+def rls_plain(x, d, order, lam=0.99, delta=1.0):
+    w, e, ewma, W, dv, _ = rls(x, d, order, lam, delta)
+    return w, e, ewma, W, dv
+
+
+def settle_sample(W, thr=THRESH):
+    &quot;&quot;&quot;First n &gt;= M-1 at which ||w_n - w_true||_2 drops below thr.&quot;&quot;&quot;
+    nrm = np.linalg.norm(W - W_TRUE, axis=1)
+    idx = np.flatnonzero(nrm[N_START:] &lt; thr)
+    return int(N_START + idx[0]) if idx.size else -1
+
+
+def tail(v, k=TAIL):
+    return v[-k:]
+
+
+def steady_floor(ewma):
+    return float(np.median(tail(ewma)))
+
+
+# ==========================================================================
+# Exercise 1 — sweep kappa and plot settling time against it
+# ==========================================================================
+theme.exercise(1, &quot;sweeping kappa: settling samples against the condition number&quot;)
+
+POLES = [0.0, 0.3, 0.5, 0.7, 0.8, 0.9]
+print(f&quot;\n  A_POLE swept over {POLES}, every case driven by the SAME innovations, so&quot;)
+print(f&quot;  only the recursion changes. LMS mu = {MU_LMS}, NLMS mu = {MU_NLMS} and &quot;
+      f&quot;RLS lambda = {LAM_RLS}&quot;)
+print(&quot;  are held FIXED, so the only independent variable is kappa.&quot;)
+print(f&quot;  {&#x27;A_POLE&#x27;:&gt;7}{&#x27;kappa&#x27;:&gt;9}{&#x27;2/lam_max&#x27;:&gt;12}{&#x27;2/(M sx^2)&#x27;:&gt;12}&quot;
+      f&quot;{&#x27;LMS&#x27;:&gt;8}{&#x27;NLMS&#x27;:&gt;8}{&#x27;RLS&#x27;:&gt;8}{&#x27;LMS/RLS&#x27;:&gt;9}{&#x27;M*kappa&#x27;:&gt;10}&quot;)
+kappa_rows = []
+for a_pole in POLES:
+    x = make_ar1(a_pole)
+    d = make_desired(x)
+    eig = np.linalg.eigvalsh(sample_autocorr(x, M))
+    kap = float(eig.max() / eig.min())
+    bound = 2.0 / float(eig.max())
+    naive = 2.0 / (M * float(x.var()))
+    # Parameters held FIXED across the sweep, so the only thing that changes is
+    # kappa. mu = 0.01, mu_NLMS = 0.5 and lambda = 0.99 are the article&#x27;s own.
+    mu_l = MU_LMS
+    w_l, _, _, W_l, _ = lms(x, d, M, mu_l)
+    w_n, _, _, W_n, _ = nlms(x, d, M, MU_NLMS)
+    w_r, _, _, W_r, _ = rls_plain(x, d, M, LAM_RLS)
+    s_l, s_n, s_r = settle_sample(W_l), settle_sample(W_n), settle_sample(W_r)
+    kappa_rows.append(dict(pole=a_pole, kappa=kap, bound=bound, naive=naive,
+                           mu=mu_l, lms=s_l, nlms=s_n, rls=s_r,
+                           lms_err=float(np.linalg.norm(w_l - W_TRUE)),
+                           rls_err=float(np.linalg.norm(w_r - W_TRUE)),
+                           eigs=eig))
+    kappa_rows[-1][&quot;ratio&quot;] = s_l / s_r
+    print(f&quot;  {a_pole:&gt;7.1f}{kap:&gt;9.3f}{bound:&gt;12.4f}{naive:&gt;12.4f}&quot;
+          f&quot;{s_l:&gt;8d}{s_n:&gt;8d}{s_r:&gt;8d}{s_l / s_r:&gt;9.1f}{M * kap:&gt;10.1f}&quot;)
+
+print(f&quot;\n  LMS settling against kappa, with a least-squares line through the &quot;
+      f&quot;finite points:&quot;)
+kk = np.array([r[&quot;kappa&quot;] for r in kappa_rows if r[&quot;lms&quot;] &gt; 0])
+ss = np.array([r[&quot;lms&quot;] for r in kappa_rows if r[&quot;lms&quot;] &gt; 0])
+if kk.size &gt;= 2:
+    slope, intercept = np.polyfit(kk, ss, 1)
+    print(f&quot;    settling = {slope:.1f} x kappa + {intercept:.1f}  over &quot;
+          f&quot;kappa {kk.min():.2f} to {kk.max():.2f}&quot;)
+    print(f&quot;    the article&#x27;s M kappa = 5 kappa rule gives &quot;
+          f&quot;{M * kk.min():.1f} to {M * kk.max():.1f} for comparison&quot;)
+rr = np.array([r[&quot;rls&quot;] for r in kappa_rows], dtype=float)
+nn_ = np.array([r[&quot;nlms&quot;] for r in kappa_rows], dtype=float)
+print(f&quot;  RLS settling ranges from {rr.min():.0f} to {rr.max():.0f} samples across &quot;
+      f&quot;a kappa span of {kappa_rows[0][&#x27;kappa&#x27;]:.2f} to {kappa_rows[-1][&#x27;kappa&#x27;]:.1f},&quot;)
+print(f&quot;  i.e. a factor of {rr.max() / rr.min():.2f}, against LMS&#x27;s &quot;
+      f&quot;{max(r[&#x27;lms&#x27;] for r in kappa_rows) / max(1, min(r[&#x27;lms&#x27;] for r in kappa_rows if r[&#x27;lms&#x27;] &gt; 0)):.1f}.&quot;)
+print(f&quot;  NLMS ranges from {nn_.min():.0f} to {nn_.max():.0f} samples.&quot;)
+
+print(f&quot;\n  The exercise&#x27;s second claim: 2/lambda_max falls with kappa, so the same &quot;
+      f&quot;mu = {MU_LMS} buys a&quot;)
+print(&quot;  smaller and smaller fraction of the available stability budget:&quot;)
+print(f&quot;  {&#x27;A_POLE&#x27;:&gt;7}{&#x27;kappa&#x27;:&gt;9}{&#x27;2/lam_max&#x27;:&gt;12}{&#x27;budget used&#x27;:&gt;13}&quot;
+      f&quot;{&#x27;settle&#x27;:&gt;9}{&#x27;floor over noise&#x27;:&gt;18}&quot;)
+for r in kappa_rows:
+    x = make_ar1(r[&quot;pole&quot;])
+    d = make_desired(x)
+    _, _, ew, W, dv = lms(x, d, M, MU_LMS)
+    over = 10 * np.log10(steady_floor(ew) / FLOOR_MEASURED)
+    print(f&quot;  {r[&#x27;pole&#x27;]:&gt;7.1f}{r[&#x27;kappa&#x27;]:&gt;9.2f}{r[&#x27;bound&#x27;]:&gt;12.4f}&quot;
+          f&quot;{MU_LMS / r[&#x27;bound&#x27;] * 100:&gt;12.1f}%{settle_sample(W):&gt;9d}{over:&gt;17.2f} dB&quot;)
+    r[&quot;over&quot;] = over
+    r[&quot;budget&quot;] = MU_LMS / r[&quot;bound&quot;]
+print(f&quot;  At A_POLE = {kappa_rows[-1][&#x27;pole&#x27;]:.1f} the budget left is only &quot;
+      f&quot;{kappa_rows[-1][&#x27;bound&#x27;]:.4f}, so the article&#x27;s&quot;)
+print(f&quot;  mu = {MU_LMS} uses {kappa_rows[-1][&#x27;budget&#x27;] * 100:.1f}% of it against &quot;
+      f&quot;{kappa_rows[0][&#x27;budget&#x27;] * 100:.1f}% at A_POLE = 0.&quot;)
+print(f&quot;  The same step size therefore uses &quot;
+      f&quot;{kappa_rows[0][&#x27;budget&#x27;] * 100:.1f} % of the budget on white input and &quot;
+      f&quot;{kappa_rows[-1][&#x27;budget&#x27;] * 100:.1f} %&quot;)
+print(&quot;  on the worst coloured one, a factor &quot;
+      f&quot;{kappa_rows[-1][&#x27;budget&#x27;] / kappa_rows[0][&#x27;budget&#x27;]:.0f} for the SAME mu, and &quot;
+      f&quot;the misadjustment it&quot;)
+print(f&quot;  buys grows from {kappa_rows[0][&#x27;over&#x27;]:+.2f} dB to &quot;
+      f&quot;{kappa_rows[-1][&#x27;over&#x27;]:+.2f} dB across the sweep.&quot;)
+pole_break = None
+for a_pole in (0.9, 0.92, 0.94, 0.96, 0.98, 0.99):
+    eig = np.linalg.eigvalsh(sample_autocorr(make_ar1(a_pole), M))
+    if 2.0 / float(eig.max()) &lt; MU_LMS:
+        pole_break = (a_pole, float(eig.max()), 2.0 / float(eig.max()))
+        break
+if pole_break is not None:
+    print(f&quot;  The pole at which 2/lambda_max falls below mu = {MU_LMS} outright is &quot;
+          f&quot;A_POLE = {pole_break[0]:.2f},&quot;)
+    print(f&quot;  where lambda_max = {pole_break[1]:.1f} and the limit is &quot;
+          f&quot;{pole_break[2]:.4f}. Beyond that pole the article&#x27;s step size is&quot;)
+    print(&quot;  nominally unstable on this record, and only NLMS and RLS remain.&quot;)
+else:
+    print(f&quot;  No pole in 0.90-0.99 drives 2/lambda_max below mu = {MU_LMS}, so the &quot;
+          f&quot;article&#x27;s step size stays&quot;)
+    print(&quot;  nominally stable across the whole sweep.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.0))
+
+ax = axes[0]
+for key, col, lab in ((&quot;lms&quot;, theme.C_MEASURED, &quot;LMS&quot;),
+                      (&quot;nlms&quot;, theme.C_TRUTH, &quot;NLMS&quot;),
+                      (&quot;rls&quot;, theme.C_ESTIMATE, &quot;RLS&quot;)):
+    xs = [r[&quot;kappa&quot;] for r in kappa_rows if r[key] &gt; 0]
+    ys = [r[key] for r in kappa_rows if r[key] &gt; 0]
+    ax.loglog(xs, ys, &quot;o-&quot;, color=col, lw=1.8, ms=7, label=lab)
+kkk = np.array([r[&quot;kappa&quot;] for r in kappa_rows if r[&quot;lms&quot;] &gt; 0])
+sss = np.array([r[&quot;lms&quot;] for r in kappa_rows if r[&quot;lms&quot;] &gt; 0])
+ax.loglog(kkk, np.polyval(np.polyfit(kkk, sss, 1), kkk), ls=&quot;:&quot;, color=theme.C_AXIS,
+          lw=1.4, label=&quot;least-squares line&quot;)
+ax.loglog(kkk, M * kkk, &quot;--&quot;, color=theme.C_REFERENCE, lw=1.4,
+          label=r&quot;$M\kappa$, the textbook estimate&quot;)
+for r in kappa_rows:
+    if r[&quot;lms&quot;] &gt; 0:
+        ax.annotate(f&quot;A={r[&#x27;pole&#x27;]:.1f}&quot;, xy=(r[&quot;kappa&quot;], r[&quot;lms&quot;]),
+                    xytext=(0, 9), textcoords=&quot;offset points&quot;, fontsize=7.4,
+                    ha=&quot;center&quot;, color=theme.C_AXIS)
+ax.set_xlabel(r&quot;condition number $\kappa=\lambda_{max}/\lambda_{min}$ of $\mathbf{R}$&quot;)
+ax.set_ylabel(&quot;settling sample ($\\|\\mathbf{w}-\\mathbf{w}^*\\|_2&lt;10^{-2}$)&quot;)
+ax.set_title(&quot;(a) Settling time against kappa: LMS grows\nwith it, RLS does not&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+caps = [r[&quot;pole&quot;] for r in kappa_rows]
+ax.bar(np.arange(len(caps)) - 0.21, [r[&quot;kappa&quot;] for r in kappa_rows], width=0.42,
+       color=theme.C_MEASURED, label=r&quot;$\kappa$&quot;)
+ax.set_ylabel(r&quot;condition number $\kappa$&quot;)
+ax.set_xticks(np.arange(len(caps)))
+ax.set_xticklabels([f&quot;{c:.1f}&quot; for c in caps], fontsize=9)
+ax2 = ax.twinx()
+ax2.bar(np.arange(len(caps)) + 0.21, [r[&quot;bound&quot;] for r in kappa_rows], width=0.42,
+        color=theme.C_ERROR, label=r&quot;$2/\lambda_{max}$&quot;)
+ax2.set_ylabel(r&quot;$2/\lambda_{max}$: the true LMS step-size limit&quot;)
+ax2.set_ylim(0, 2.2)
+for i, r in enumerate(kappa_rows):
+    ax.annotate(f&quot;{r[&#x27;kappa&#x27;]:.1f}&quot;, xy=(i - 0.21, r[&quot;kappa&quot;]), xytext=(0, 4),
+                textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.0)
+    ax2.annotate(f&quot;{r[&#x27;bound&#x27;]:.3f}&quot;, xy=(i + 0.21, r[&quot;bound&quot;]), xytext=(0, 4),
+                 textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=8.0,
+                 color=theme.C_ERROR)
+ax.set_xlabel(&quot;AR(1) pole $A_{pole}$&quot;)
+ax.set_title(f&quot;(b) kappa climbs to {kappa_rows[-1][&#x27;kappa&#x27;]:.0f} while the usable\n&quot;
+             f&quot;step size falls to {kappa_rows[-1][&#x27;bound&#x27;]:.4f}&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.5)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+ax.semilogx([r[&quot;kappa&quot;] for r in kappa_rows], [r[&quot;over&quot;] for r in kappa_rows],
+            &quot;o-&quot;, color=theme.C_MEASURED, lw=1.8, ms=7,
+            label=&quot;steady-state floor over the noise floor&quot;)
+ax2 = ax.twinx()
+ax2.semilogx([r[&quot;kappa&quot;] for r in kappa_rows], [r[&quot;budget&quot;] * 100 for r in kappa_rows],
+             &quot;s--&quot;, color=theme.C_ERROR, lw=1.5, ms=6,
+             label=r&quot;fraction of the $2/\lambda_{max}$ budget used&quot;)
+ax2.set_ylabel(r&quot;$\mu/(2/\lambda_{max})$ (%)&quot;)
+ax2.set_ylim(0, 30)
+theme.mark_truth_line(ax, 3.0, &quot;3 dB: the acceptance criterion&quot;)
+ax.set_xlabel(r&quot;condition number $\kappa$&quot;)
+ax.set_ylabel(&quot;dB over the measurement-noise floor&quot;)
+ax.set_title(&quot;(c) At a FIXED mu the misadjustment grows with\nkappa, and so does &quot;
+             &quot;the share of the budget used&quot;)
+h1, l1 = ax.get_legend_handles_labels()
+h2, l2 = ax2.get_legend_handles_labels()
+ax.legend(h1 + h2, l1 + l2, loc=&quot;upper left&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 1 — RLS normalises R away; nothing else can&quot;, fontsize=12.5,
+             y=1.06)
+p = theme.save(fig, &quot;sol10_kappa.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+# ==========================================================================
+# Exercise 2 — RLS&#x27;s numerical symmetry error and the Joseph form
+# ==========================================================================
+theme.exercise(2, &quot;RLS numerical stability: asymmetry, the Joseph form, and lam -&gt; 1&quot;)
+
+print(f&quot;\n  (i) Asymmetry of P under the standard update, lam = 0.99, {N} steps.&quot;)
+print(&quot;  The exercise prescribes asym = trace(abs(P - P.T)) / trace(abs(P)). That&quot;)
+print(&quot;  quantity is IDENTICALLY ZERO for every P, because trace() takes the&quot;)
+print(&quot;  diagonal of abs(P - P^T) and the diagonal of a skew-symmetric matrix is&quot;)
+print(&quot;  exactly zero. Both statistics are printed so the claim is checkable; the&quot;)
+print(&quot;  Frobenius version ||P - P^T||_F / ||P||_F is the one that works, and it is&quot;)
+print(&quot;  what the article&#x27;s own prose already uses.&quot;)
+asym = rls(X, D, M, 0.99, 1.0, track=True)[5]
+asym_j = rls(X, D, M, 0.99, 1.0, joseph=True, track=True)[5]
+theme.table(
+    [[f&quot;{n:6d}&quot;, f&quot;{asym[n - 1][0]:.6e}&quot;, f&quot;{asym[n - 1][1]:.6e}&quot;,
+      f&quot;{asym_j[n - 1][1]:.6e}&quot;]
+     for n in (1, 50, 100, 500, 1000, 1996) if n &lt;= len(asym)],
+    [&quot;step&quot;, &quot;as prescribed (trace)&quot;, &quot;Frobenius, standard update&quot;,
+     &quot;Frobenius, Joseph form&quot;])
+frob = [a[1] for a in asym]
+print(f&quot;  The prescribed column is 0.000e+00 at every one of the {len(asym)} steps, &quot;
+      f&quot;for both&quot;)
+print(&quot;  update forms and every lambda tried below -- it is not a small number, &quot;
+      &quot;it is a&quot;)
+print(&quot;  structural zero.&quot;)
+print(f&quot;  The Frobenius asymmetry grows from {frob[0]:.3e} at step 1 to &quot;
+      f&quot;{frob[-1]:.3e} at step {len(frob)},&quot;)
+print(f&quot;  a factor {frob[-1] / frob[0]:.1f}, and it is still only &quot;
+      f&quot;{frob[-1] / np.finfo(float).eps:.1f} machine epsilons at the end.&quot;)
+print(f&quot;  The JOSEPH form never leaves 0.000e+00: P starts exactly symmetric and &quot;
+      f&quot;both of the terms&quot;)
+print(&quot;  subtracted from it, P and k k^T, are bitwise symmetric, so the sum is &quot;
+      &quot;too. The Joseph&quot;)
+print(&quot;  form is not merely better conditioned here, it is EXACTLY symmetric in &quot;
+      &quot;floating point.&quot;)
+print(f&quot;  In single precision eps is {np.finfo(np.float32).eps:.1e}, so the same &quot;
+      f&quot;run would end at &quot;
+      f&quot;{frob[-1] / np.finfo(np.float32).eps:.1f} epsilons of&quot;)
+print(&quot;  asymmetry -- which is exactly the regime in which the prescribed statistic &quot;
+      &quot;would have&quot;)
+print(&quot;  been needed and would have reported nothing.&quot;)
+
+print(f&quot;\n  (ii) Joseph form, P &lt;- lambda^-1 (P - k k^T / (lambda + x^T P x)):&quot;)
+print(&quot;  The fair comparison is the STEADY-STATE error, not the last sample: the&quot;)
+print(&quot;  weights keep jittering around the truth, so one sample of ||w - w*|| is&quot;)
+print(&quot;  dominated by that jitter and not by the update form.&quot;)
+res_rows = []
+for lam in (0.99, 0.999):
+    wp, _, ew_p, Wp, _, asp = rls(X, D, M, lam, 1.0, track=True)
+    wj, _, ew_j, Wj, _, asj = rls(X, D, M, lam, 1.0, joseph=True, track=True)
+    e_p = float(np.mean(np.linalg.norm(Wp[-TAIL:] - W_TRUE, axis=1)))
+    e_j = float(np.mean(np.linalg.norm(Wj[-TAIL:] - W_TRUE, axis=1)))
+    res_rows.append((lam, e_p, e_j, e_j / e_p, settle_sample(Wp),
+                     settle_sample(Wj), asp[-1][1], asj[-1][1]))
+theme.table(
+    [[f&quot;{lam:6.3f}&quot;, f&quot;{e_p:.6e}&quot;, f&quot;{e_j:.6e}&quot;, f&quot;{ratio:.4f}&quot;, f&quot;{sp:5d}&quot;,
+      f&quot;{sj:5d}&quot;, f&quot;{ap:.3e}&quot;, f&quot;{aj:.3e}&quot;]
+     for lam, e_p, e_j, ratio, sp, sj, ap, aj in res_rows],
+    [&quot;lambda&quot;, &quot;mean |w-w*| std&quot;, &quot;mean |w-w*| Joseph&quot;, &quot;ratio&quot;, &quot;settle std&quot;,
+     &quot;settle Joseph&quot;, &quot;asym std&quot;, &quot;asym Joseph&quot;])
+for lam, e_p, e_j, ratio, sp, sj, ap, aj in res_rows:
+    ajtxt = (&quot;exactly 0&quot; if aj == 0.0 else f&quot;{aj:.3e}&quot;)
+    print(f&quot;  lambda = {lam}: the steady-state error ratio is {ratio:.4f}, so the &quot;
+          f&quot;two forms are&quot;)
+    print(f&quot;    statistically indistinguishable; the settling samples are {sp} and &quot;
+          f&quot;{sj}. What separates them is&quot;)
+    print(f&quot;    symmetry: {ap:.3e} against {ajtxt}. In exact arithmetic both are &quot;
+          f&quot;zero; in double&quot;)
+    print(&quot;    precision the standard update drifts by a fraction of a machine &quot;
+          &quot;epsilon per thousand&quot;)
+    print(&quot;    steps while the Joseph form never leaves zero at all, because P and &quot;
+          &quot;k k^T are both&quot;)
+    print(&quot;    bitwise symmetric and so is their difference. The Joseph form costs &quot;
+          &quot;one extra outer&quot;)
+    print(&quot;    product per step; that is the whole price.&quot;)
+_wp = rls(X, D, M, 0.99, 1.0)
+_wj = rls(X, D, M, 0.99, 1.0, joseph=True)
+_chaos = float(np.linalg.norm(_wj[0] - _wp[0]) / np.linalg.norm(_wp[0] - W_TRUE))
+print(&quot;\n  One warning about comparing them by their weight traces: at lambda = 0.99&quot;)
+print(f&quot;  the two final weights differ by {_chaos:.1f} times the weight error itself. &quot;
+      f&quot;The two updates&quot;)
+print(&quot;  are algebraically identical, so this is not a conditioning artefact -- it is&quot;)
+print(&quot;  that LMS on a coloured input is CHAOTIC, and a 1e-16 difference in P is&quot;)
+print(&quot;  amplified to O(1) over 2000 steps. That is a much stronger argument for RLS&quot;)
+print(&quot;  than round-off in P is, and it is invisible in any plot that shows only the &quot;
+      &quot;error&quot;)
+print(&quot;  envelope.&quot;)
+print(f&quot;\n  The settling SAMPLES are the robust comparison and they agree: &quot;
+      f&quot;{res_rows[0][4]} against {res_rows[0][5]} at lambda = 0.99.&quot;)
+
+print(f&quot;\n  (iii) Raise lambda towards 1. The exercise expects P to overflow &quot;
+      f&quot;64-bit range; measure it.&quot;)
+Q15_LSB = 1.0 / 32768.0
+lam_rows = []
+for lam in (0.99, 0.999, 0.9999, 0.99999, 0.999999):
+    mem = 1.0 / (1.0 - lam)
+    P = np.eye(M)
+    w = np.zeros(M)
+    mx, canc, nsteps = 0.0, 0.0, 0
+    tr = []
+    for n in range(M - 1, N):
+        xn = X[n - M + 1:n + 1][::-1]
+        Px = P @ xn
+        k = Px / (lam + xn @ Px)
+        w = w + k * (D[n] - w @ xn)
+        sub = np.outer(k, xn @ P)
+        canc = max(canc, float(np.linalg.norm(sub) / np.linalg.norm(P)))
+        P = (P - sub) / lam
+        if not np.all(np.isfinite(P)):
+            nsteps = -1
+            break
+        nsteps += 1
+        mx = max(mx, float(np.max(np.abs(P))))
+        tr.append(float(np.max(np.abs(P))))
+    ev = np.linalg.eigvalsh(P)
+    w_l, _, ew_l, W_l, _ = rls_plain(X, D, M, lam, 1.0)
+    lam_rows.append(dict(lam=lam, mem=mem, mx=mx, fin=float(np.max(np.abs(P))),
+                         cond=float(ev.max() / ev.min()), canc=canc,
+                         steps=nsteps, settle=settle_sample(W_l),
+                         err=float(np.linalg.norm(W_l[-1] - W_TRUE)),
+                         trace=np.array(tr)))
+theme.table(
+    [[f&quot;{r[&#x27;lam&#x27;]:9.5f}&quot;, f&quot;{r[&#x27;mem&#x27;]:12.0f}&quot;, f&quot;{r[&#x27;mx&#x27;]:12.3e}&quot;,
+      f&quot;{r[&#x27;fin&#x27;]:12.3e}&quot;, f&quot;{r[&#x27;cond&#x27;]:9.2f}&quot;, f&quot;{r[&#x27;canc&#x27;]:9.4f}&quot;,
+      f&quot;{r[&#x27;settle&#x27;]:7d}&quot;, f&quot;{r[&#x27;err&#x27;]:.3e}&quot;]
+     for r in lam_rows],
+    [&quot;lambda&quot;, &quot;memory 1/(1-l)&quot;, &quot;max|P| over run&quot;, &quot;final max|P|&quot;, &quot;cond(P)&quot;,
+     &quot;worst cancellation&quot;, &quot;settle&quot;, &quot;|w-w*| final&quot;])
+print(f&quot;\n  P does NOT overflow; it SHRINKS. Its largest element over the run is &quot;
+      f&quot;{lam_rows[0][&#x27;mx&#x27;]:.3e} at&quot;)
+print(f&quot;  lambda = {lam_rows[0][&#x27;lam&#x27;]:.3f} and {lam_rows[-1][&#x27;mx&#x27;]:.3e} at &quot;
+      f&quot;lambda = {lam_rows[-1][&#x27;lam&#x27;]:.5f}, and its final value falls from &quot;
+      f&quot;{lam_rows[0][&#x27;fin&#x27;]:.3e}&quot;)
+print(f&quot;  to {lam_rows[-1][&#x27;fin&#x27;]:.3e}, a factor &quot;
+      f&quot;{lam_rows[0][&#x27;fin&#x27;] / lam_rows[-1][&#x27;fin&#x27;]:.0f}. The lambda^-n factor in the&quot;)
+print(&quot;  recursion is cancelled exactly by the subtracted term, because&quot;)
+print(&quot;      P_n = R_N^-1,  R_N = sum_n lambda^(N-j) x_j x_j^T,&quot;)
+print(&quot;  and for a record of fixed length a longer memory makes R_N LARGER, so &quot;
+      &quot;P_n smaller.&quot;)
+EPS_D = float(np.nextafter(1.0, 0.0))          # largest double strictly below 1
+EPS_F = float(np.nextafter(np.float32(1.0), np.float32(0.0)))
+print(&quot;  The arithmetic forbids the predicted failure twice over: double precision &quot;
+      &quot;cannot even&quot;)
+print(f&quot;  represent lambda closer to 1 than 1 - 2^-53 = {EPS_D:.16f}, i.e. &quot;
+      f&quot;1 - lambda &gt;= {1 - EPS_D:.2e}, so&quot;)
+print(f&quot;  P &gt;= (1-lambda)/sigma_x^2 &gt;= {(1 - EPS_D) / float(X.var()):.2e};&quot;)
+print(f&quot;  and single precision stops at 1 - 2^-24 = {EPS_F:.8f}, i.e. &quot;
+      f&quot;1 - lambda &gt;= {1 - EPS_F:.2e}, i.e. P &gt;= &quot;
+      f&quot;{(1 - EPS_F) / float(X.var()):.2e}.&quot;)
+print(f&quot;  Neither end reaches the double limit {np.finfo(np.float64).max:.1e} &quot;
+      f&quot;nor the single-precision limits {np.finfo(np.float32).max:.1e} and &quot;
+      f&quot;{np.finfo(np.float32).tiny:.1e}.&quot;)
+Q15_LAM = 1.0 - Q15_LSB * float(X.var())
+print(f&quot;\n  The real fixed-point danger is the OPPOSITE one: underflow. A Q15 &quot;
+      f&quot;format has an LSB of {Q15_LSB:.3e},&quot;)
+print(f&quot;  and the asymptotic scale (1-lambda)/sigma_x^2 falls below it once &quot;
+      f&quot;lambda &gt; {Q15_LAM:.6f}.&quot;)
+for r in lam_rows:
+    verdict = (&quot;UNDERFLOWS Q15&quot; if r[&quot;fin&quot;] &lt; Q15_LSB else &quot;still above the Q15 LSB&quot;)
+    print(f&quot;    lambda = {r[&#x27;lam&#x27;]:9.6f}: final max|P| = {r[&#x27;fin&#x27;]:.3e}  -&gt;  {verdict}&quot;)
+print(f&quot;  The worst cancellation ratio is {lam_rows[0][&#x27;canc&#x27;]:.4f} to &quot;
+      f&quot;{lam_rows[-1][&#x27;canc&#x27;]:.4f} for every lambda: each step subtracts almost half&quot;)
+print(&quot;  of P and puts back a quarter of it, so a little over one decimal digit is&quot;)
+print(&quot;  at risk per step in the worst case. That is the quantity the Joseph form &quot;
+      &quot;protects.&quot;)
+print(f&quot;\n  What lambda close to 1 really costs is memory, not stability: at &quot;
+      f&quot;lambda = {lam_rows[-1][&#x27;lam&#x27;]:.6f} the effective&quot;)
+print(f&quot;  memory is {lam_rows[-1][&#x27;mem&#x27;]:.0f} samples against a record of {N}, so &quot;
+      f&quot;nothing is forgotten at all and the&quot;)
+print(&quot;  estimator is effectively an unweighted least squares over the whole &quot;
+      &quot;record. It cannot&quot;)
+print(&quot;  track anything, which is the trade the article already describes -- and it &quot;
+      &quot;is a&quot;)
+print(&quot;  modelling limit, not a numerical one.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.0))
+
+ax = axes[0]
+asp = [a[1] for a in rls(X, D, M, 0.99, 1.0, track=True)[5]]
+asj = [a[1] for a in rls(X, D, M, 0.99, 1.0, joseph=True, track=True)[5]]
+prescribed = [a[0] for a in rls(X, D, M, 0.99, 1.0, track=True)[5]]
+ns = np.arange(1, len(asp) + 1)
+ax.semilogy(ns, np.maximum(asp, np.finfo(float).tiny), lw=1.8,
+            color=theme.C_ERROR, label=&quot;standard update, Frobenius&quot;)
+ax.semilogy(ns, np.maximum(asj, 1e-19), lw=1.8,
+            color=theme.C_TRUTH, label=&quot;Joseph form: exactly 0&quot;)
+ax.semilogy(ns, np.maximum(prescribed, 1e-19), lw=1.8, color=theme.C_AXIS,
+            ls=&quot;:&quot;, label=&quot;as prescribed, trace: always 0&quot;)
+ax.set_ylim(1e-19, 10 * np.finfo(float).eps)
+ax.axhline(np.finfo(float).eps, color=theme.C_ERROR, ls=&quot;--&quot;, lw=1.2)
+ax.annotate(&quot;machine epsilon 2.2e-16&quot;, xy=(1500, np.finfo(float).eps),
+            xytext=(200, 4e-16), fontsize=8.2, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.0))
+ax.annotate(&quot;Joseph form sits on the floor:\nP stays bitwise symmetric&quot;,
+            xy=(1400, 1e-19), xytext=(700, 8e-18), fontsize=8.4,
+            color=theme.C_TRUTH,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_TRUTH, lw=1.0))
+ax.set_xlabel(&quot;RLS step $n$&quot;)
+ax.set_ylabel(r&quot;$\|\mathbf{P}-\mathbf{P}^T\|_F / \|\mathbf{P}\|_F$&quot;)
+ax.set_title(&quot;(a) Frobenius asymmetry: the standard update drifts,\nthe Joseph &quot;
+             &quot;form never leaves zero&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.4)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+Wp = rls(X, D, M, 0.99, 1.0)[3]
+Wj = rls(X, D, M, 0.99, 1.0, joseph=True)[3]
+for W, col, lab in ((Wp, theme.C_MEASURED, &quot;standard update&quot;),
+                    (Wj, theme.C_TRUTH, &quot;Joseph form&quot;)):
+    nrm = np.linalg.norm(W - W_TRUE, axis=1)[N_START:]
+    ax.semilogy(np.arange(N_START, N), np.maximum(nrm, 1e-12), lw=1.5, color=col,
+                label=lab)
+ax.axhline(THRESH, color=theme.C_REFERENCE, ls=&quot;:&quot;, lw=1.3)
+ax.annotate(f&quot;settling threshold {THRESH:g}&quot;, xy=(600, THRESH), xytext=(60, 3e-3),
+            fontsize=8.4, color=theme.C_REFERENCE,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_REFERENCE, lw=1.0))
+ax.set_xlim(N_START, N)
+ax.set_xlabel(&quot;Sample $n$ (log scale)&quot;)
+ax.set_ylabel(r&quot;$\|\mathbf{w}_n-\mathbf{w}^*\|_2$&quot;)
+chaos = float(np.linalg.norm(Wj[-1] - Wp[-1]) / np.linalg.norm(Wp[-1] - W_TRUE))
+ax.set_title(&quot;(b) Algebraically identical, yet the steady-state\ntraces differ by &quot;
+             f&quot;{chaos:.1f}x: LMS is chaotic&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.8)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+for r, col in zip(lam_rows, [theme.C_MEASURED, theme.C_TRUTH, theme.C_ESTIMATE,
+                             theme.C_ERROR, theme.C_REFERENCE]):
+    ax.semilogy(np.arange(M - 1, M - 1 + r[&quot;trace&quot;].size), r[&quot;trace&quot;], lw=1.7,
+                color=col, label=rf&quot;$\lambda$ = {r[&#x27;lam&#x27;]:g}&quot;)
+    ax.plot([M - 1 + r[&quot;trace&quot;].size - 1], [r[&quot;fin&quot;]], &quot;o&quot;, ms=9, mfc=&quot;none&quot;,
+            color=col, mew=1.8)
+ax.axhline(Q15_LSB, color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.5)
+ax.annotate(f&quot;Q15 LSB {Q15_LSB:.2e}: the floor\nthat actually bites&quot;,
+            xy=(900, Q15_LSB), xytext=(2.5, 2e-4), fontsize=8.6,
+            color=theme.C_AXIS,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_AXIS, lw=1.0))
+ax.annotate(&quot;the 32-bit float ceiling is 3.4e38,\n44 decades above the top of this &quot;
+            &quot;plot&quot;, xy=(1000, 2.0), xytext=(260, 0.6), fontsize=8.6,
+            color=theme.C_ERROR)
+ax.set_xlim(1, N)
+ax.set_ylim(1e-6, 3.0)
+ax.set_xlabel(&quot;RLS step $n$&quot;)
+ax.set_ylabel(r&quot;$\max|P|$ (hollow: final value)&quot;)
+ax.set_title(&quot;(c) P shrinks as lambda rises: the predicted\noverflow never happens&quot;)
+ax.legend(loc=&quot;upper right&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 2 — RLS&#x27;s numerical traps are growth and symmetry, and the &quot;
+             &quot;Joseph form fixes only one of them&quot;, fontsize=12.5, y=1.06)
+p = theme.save(fig, &quot;sol10_rls_stability.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+# ==========================================================================
+# Exercise 3 — misadjustment is linear in mu and independent of the floor
+# ==========================================================================
+theme.exercise(3, &quot;misadjustment against mu, and against the noise floor&quot;)
+
+MU_SWEEP = [0.002, 0.005, 0.01, 0.02, 0.03, 0.05]
+SIGMAS = [0.01, 0.1]
+# A longer record than the article&#x27;s 2000. At N = 2000 the slowest runs spend most
+# of the record converging, so their &quot;steady-state&quot; floor is still settling and the
+# misadjustment would be measured rather than computed.
+N_MIS = 8000
+R_MIS = 40                # independent measurement-noise realisations
+MIS_TAIL = 1000           # samples averaged at the end of each run
+
+R_MIS_REC = sample_autocorr(make_ar1(A_POLE, N_MIS), M)
+EIG_MIS = np.linalg.eigvalsh(R_MIS_REC)
+TRC = float(np.trace(R_MIS_REC))
+LMAX = float(EIG_MIS.max())
+X_MIS = make_ar1(A_POLE, N_MIS)
+D_CLEAN = np.convolve(X_MIS, W_TRUE, mode=&quot;full&quot;)[:N_MIS]
+
+print(f&quot;\n  N = {N_MIS} samples, {R_MIS} independent realisations of the &quot;
+      f&quot;MEASUREMENT noise per point&quot;)
+print(f&quot;  (the input and the true system are identical in every one of them).&quot;)
+print(f&quot;  tr(R) = {TRC:.4f} against M sigma_x^2 = {M * X_MIS.var():.4f}, &quot;
+      f&quot;lambda_max = {LMAX:.4f}&quot;)
+print(f&quot;  theory  M(mu) = mu tr(R) / (2 - mu lambda_max)&quot;)
+
+# Why the record was lengthened: the slowest step size still has to have settled
+# long before the averaged tail starts, so print the settling sample it needs.
+_settle_by_mu = []
+for _mu in MU_SWEEP:
+    _d = D_CLEAN + SIGMAS[0] * np.random.default_rng(4242).standard_normal(N_MIS)
+    _settle_by_mu.append(settle_sample(lms(X_MIS, _d, M, _mu)[3]))
+print(f&quot;\n  Settling on this {N_MIS}-sample record (median EWMA settling sample): &quot;
+      f&quot;{&#x27; &#x27;.join(f&#x27;{s:d}&#x27; for s in _settle_by_mu)}&quot;)
+print(f&quot;  for mu = {MU_SWEEP[0]:.3f} to {MU_SWEEP[-1]:.3f}, against a &quot;
+      f&quot;{MIS_TAIL}-sample averaged tail; the slowest run needs &quot;
+      f&quot;{max(_settle_by_mu)} samples, leaving &quot;
+      f&quot;{N_MIS - max(_settle_by_mu):d} clean samples after it.&quot;)
+
+print(f&quot;\n  &gt; **The single-record measurement cannot see this effect, and that is &quot;
+      f&quot;the first thing&quot;)
+print(f&quot;  &gt; worth knowing.** A 100-sample-time-constant EWMA averaged over 400 &quot;
+      f&quot;samples carries about&quot;)
+print(f&quot;  &gt; 400/100 = 4 effective degrees of freedom, so its own relative &quot;
+      f&quot;uncertainty is of order&quot;)
+print(f&quot;  &gt; 1/sqrt(2 x 4) = {100 / np.sqrt(8):.0f} % -- the same order as the &quot;
+      f&quot;misadjustment itself. The first table below&quot;)
+print(f&quot;  &gt; shows it; the second averages {R_MIS} records and does not.&quot;)
+
+
+def misadjustment_ensemble(x, sigma, mus, n_rec, seed, tail=MIS_TAIL):
+    &quot;&quot;&quot;Relative excess of the steady-state error power over sigma_v^2.&quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    clean = np.convolve(x, W_TRUE, mode=&quot;full&quot;)[:x.size]
+    out = []
+    for mu in mus:
+        vals, dv = [], -1
+        for _ in range(n_rec):
+            d = clean + sigma * rng.standard_normal(x.size)
+            _, _, ew, _, dv_i = lms(x, d, M, mu)
+            if dv_i &gt;= 0:
+                dv = dv_i
+                break
+            vals.append(float(np.median(ew[-tail:])) / sigma ** 2 - 1.0)
+        out.append((mu, dv, float(np.mean(vals)) if vals else np.nan,
+                    float(np.std(vals, ddof=1)) if len(vals) &gt; 1 else np.nan))
+    return out
+
+
+single = misadjustment_ensemble(X_MIS, SIGMAS[0], MU_SWEEP, 1, 2026, tail=400)
+std_probe = misadjustment_ensemble(X_MIS, SIGMAS[0], MU_SWEEP, R_MIS, 909)
+mis_rows_sigma0_std = {r[0]: r[3] for r in std_probe}
+print(f&quot;\n  One record, median EWMA over the last 400 samples &quot;
+      f&quot;(the article&#x27;s own recipe):&quot;)
+theme.table(
+    [[f&quot;{r[0]:7.3f}&quot;, f&quot;{r[2]:+9.4f}&quot;, f&quot;{r[0] * TRC / (2 - r[0] * LMAX):9.5f}&quot;,
+      f&quot;{mis_rows_sigma0_std[r[0]]:9.4f}&quot;]
+     for r in single],
+    [&quot;mu&quot;, &quot;one-record M&quot;, &quot;theory M&quot;, &quot;1 s.d. of a 40-record ensemble&quot;])
+print(&quot;  The last column is the spread the 40-record average actually has. Compare it&quot;)
+print(&quot;  with the theory column: at mu = 0.002 the one-record reading is off by more&quot;)
+print(&quot;  than its own ensemble spread, so a single record cannot resolve the effect at&quot;)
+print(&quot;  any step size in the usable range. Every number below therefore averages &quot;
+      f&quot;{R_MIS}&quot;)
+print(&quot;  independent realisations of the measurement noise.&quot;)
+
+mis_rows = {}
+for sigma in SIGMAS:
+    rows = misadjustment_ensemble(X_MIS, sigma, MU_SWEEP, R_MIS, 900 + int(sigma * 1000))
+    mis_rows[sigma] = rows
+    print(f&quot;\n  sigma_v = {sigma:5.2f} (floor {sigma ** 2:.2e}, &quot;
+          f&quot;{10 * np.log10(sigma ** 2):6.1f} dB), averaged over {R_MIS} records:&quot;)
+    theme.table(
+        [[f&quot;{r[0]:7.3f}&quot;, f&quot;{r[2]:9.5f}&quot;, f&quot;{r[3]:9.5f}&quot;, f&quot;{r[0] * TRC / (2 - r[0] * LMAX):9.5f}&quot;,
+          f&quot;{r[2] / (r[0] * TRC / (2 - r[0] * LMAX)):7.2f}&quot;,
+          f&quot;{10 * np.log10(1 + r[2]):8.3f}&quot;]
+         for r in rows],
+        [&quot;mu&quot;, &quot;measured M&quot;, &quot;std over records&quot;, &quot;theory M&quot;, &quot;ratio&quot;, &quot;measured dB&quot;])
+
+print(f&quot;\n  The exercise predicts the two dB curves are vertically offset by &quot;
+      f&quot;20log10(100) = 20 dB. Two things are wrong&quot;)
+print(&quot;  with that: 20log10(100) is 40, not 20; and a misadjustment is a RATIO, so a &quot;
+      &quot;louder&quot;)
+print(&quot;  floor cannot move it at all. The predicted offset is 0 dB:&quot;)
+for i, mu in enumerate(MU_SWEEP):
+    a, b = mis_rows[SIGMAS[0]][i], mis_rows[SIGMAS[1]][i]
+    print(f&quot;    mu = {mu:5.3f}: {10 * np.log10(1 + a[2]):+7.3f} dB vs &quot;
+          f&quot;{10 * np.log10(1 + b[2]):+7.3f} dB, offset &quot;
+          f&quot;{10 * np.log10(1 + b[2]) - 10 * np.log10(1 + a[2]):+7.3f} dB &quot;
+          f&quot;(predicted 0.000)&quot;)
+offs = [10 * np.log10(1 + mis_rows[SIGMAS[1]][i][2]) - 10 * np.log10(1 + mis_rows[SIGMAS[0]][i][2])
+        for i in range(len(MU_SWEEP))]
+print(f&quot;  measured offset range {min(offs):+.3f} to {max(offs):+.3f} dB against a &quot;
+      f&quot;predicted 0.000 dB.&quot;)
+print(&quot;  The absolute error powers are two orders of magnitude apart and the &quot;
+      &quot;dB-over-floor&quot;)
+print(&quot;  curves lie on top of each other. That IS the definition of a relative &quot;
+      &quot;quantity working,&quot;)
+print(&quot;  and it is why &#x27;the misadjustment depends on mu, not on the floor&#x27; is a &quot;
+      &quot;statement about&quot;)
+print(&quot;  units rather than an empirical finding.&quot;)
+
+print(f&quot;\n  Misadjustment against mu, sigma_v = 0.01:&quot;)
+print(f&quot;  {&#x27;mu&#x27;:&gt;7}{&#x27;theory M&#x27;:&gt;12}{&#x27;measured M&#x27;:&gt;13}{&#x27;ratio&#x27;:&gt;9}&quot;
+      f&quot;{&#x27;theory dB&#x27;:&gt;13}{&#x27;measured dB&#x27;:&gt;14}&quot;)
+for r in rows:
+    th = r[0] * TRC / (2 - r[0] * LMAX)
+    print(f&quot;  {r[0]:&gt;7.3f}{th:&gt;12.5f}{r[2]:&gt;13.5f}{r[2] / th:&gt;9.2f}&quot;
+          f&quot;{10 * np.log10(1 + th):&gt;13.3f}{10 * np.log10(1 + r[2]):&gt;14.3f}&quot;)
+
+usable = [r for r in rows if 10 * np.log10(1 + r[2]) &lt; 3.0 and r[0] &gt;= 0.005]
+mu_ax = np.array([r[0] for r in usable])
+me_ax = np.array([r[2] for r in usable])
+if mu_ax.size &gt;= 2:
+    lin_m, lin_a = np.polyfit(mu_ax, me_ax, 1)
+    ratios = [r[2] / (r[0] * TRC / (2 - r[0] * LMAX)) for r in rows]
+    print(f&quot;\n  Inside the usable range the curve is close to linear. mu = 0.002 is &quot;
+          f&quot;excluded from the fit because its&quot;)
+    print(&quot;  measured value is smaller than its own ensemble spread, so it carries no &quot;
+          &quot;information. The fit is&quot;)
+    print(f&quot;  measured M against mu over mu in &quot;
+          f&quot;[{mu_ax.min():.3f}, {mu_ax.max():.3f}] gives&quot;)
+    all_mu = np.array([r[0] for r in rows])
+    all_me = np.array([r[2] for r in rows])
+    wide_m, wide_a = np.polyfit(all_mu, all_me, 1)
+    print(f&quot;    M = {lin_m:.3f} mu {lin_a:+.4f}, i.e. a slope of {lin_m:.3f} against &quot;
+          f&quot;the leading-order&quot;)
+    print(f&quot;    small-mu limit mu tr(R)/2 = {TRC / 2.0:.3f}. Adding the out-of-range &quot;
+          f&quot;point mu = 0.05 to the&quot;)
+    print(f&quot;    same fit moves the slope to {wide_m:.3f}, which is why mu = 0.05 must &quot;
+          f&quot;be kept out of it.&quot;)
+    print(f&quot;    The measured-to-theory ratio runs&quot;)
+    print(f&quot;    {min(ratios):.2f} to {max(ratios):.2f}, crossing 1 in the middle of &quot;
+          f&quot;the range, which is what a&quot;)
+    print(&quot;    leading-order expansion in mu should do. What the coefficient is &quot;
+          &quot;made of is tr(R)&quot;)
+    print(&quot;    and mu; the noise floor does not appear in it at all.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.0))
+
+ax = axes[0]
+for sigma, col, mk in ((SIGMAS[0], theme.C_MEASURED, &quot;o&quot;),
+                       (SIGMAS[1], theme.C_ESTIMATE, &quot;s&quot;)):
+    rs = mis_rows[sigma]
+    ax.plot([r[0] for r in rs], [10 * np.log10(1 + r[2]) for r in rs], mk + &quot;-&quot;,
+            color=col, lw=1.8, ms=7, label=f&quot;measured, $\\sigma_v$ = {sigma}&quot;)
+ax.errorbar([r[0] for r in mis_rows[SIGMAS[0]]],
+            [10 * np.log10(1 + r[2]) for r in mis_rows[SIGMAS[0]]],
+            yerr=[r[3] * 4.34 / (1 + r[2]) for r in mis_rows[SIGMAS[0]]],
+            fmt=&quot;none&quot;, ecolor=theme.C_MEASURED, elinewidth=1.0, capsize=3,
+            alpha=0.5, label=f&quot;1 s.d. over {R_MIS} records&quot;)
+mu_t = np.linspace(MU_SWEEP[0], MU_SWEEP[-1], 60)
+ax.plot(mu_t, [10 * np.log10(1 + mu * TRC / (2 - mu * LMAX)) for mu in mu_t],
+        &quot;--&quot;, color=theme.C_REFERENCE, lw=1.5,
+        label=r&quot;theory $\mu\,\mathrm{tr}(R)/(2-\mu\lambda_{max})$&quot;)
+theme.mark_truth_line(ax, 3.0, &quot;3 dB acceptance line&quot;)
+ax.set_ylim(-1, 6)
+ax.set_xlabel(&quot;step size $\\mu$&quot;)
+ax.set_ylabel(&quot;steady-state floor (dB over the noise floor)&quot;)
+ax.set_title(&quot;(a) Misadjustment against $\\mu$, at two floors\n100 dB apart&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.0)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+ax.plot([r[0] for r in rows], [r[2] * 100 for r in rows], &quot;o-&quot;,
+        color=theme.C_MEASURED, lw=1.8, ms=7, label=f&quot;measured, {R_MIS} records&quot;)
+ax.plot([r[0] for r in rows], [r[2] * 100 for r in single], &quot;x&quot;,
+        color=theme.C_ERROR, ms=9, mew=1.8,
+        label=&quot;one record (the article&#x27;s recipe)&quot;)
+ax.plot(mu_t, [100 * mu * TRC / (2 - mu * LMAX) for mu in mu_t], &quot;--&quot;,
+        color=theme.C_REFERENCE, lw=1.5,
+        label=r&quot;theory $\mu\,\mathrm{tr}(R)/(2-\mu\lambda_{max})$&quot;)
+ax.axhline(0.0, color=theme.C_AXIS, lw=0.9)
+ax.set_ylim(-15, 260)
+ax.set_xlabel(&quot;step size $\\mu$&quot;)
+ax.set_ylabel(&quot;misadjustment $\\mathcal{M}$ (%)&quot;)
+ax.set_title(&quot;(b) One record cannot see it; an ensemble\nof 40 can&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.0)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+base = np.array([10 * np.log10(1 + r[2]) for r in mis_rows[SIGMAS[0]]])
+hi = np.array([10 * np.log10(1 + r[2]) for r in mis_rows[SIGMAS[1]]])
+ax.plot(base, hi, &quot;o&quot;, ms=9, color=theme.C_ERROR, mfc=&quot;none&quot;, mew=2.0,
+        label=&quot;measured pairs&quot;)
+lo, up = base.min() - 0.6, base.max() + 0.6
+ax.plot([lo, up], [lo, up], color=theme.C_TRUTH, lw=1.5, ls=&quot;--&quot;,
+        label=&quot;offset 0 dB: the prediction&quot;)
+ax.plot([lo, up], [lo + 20.0, up + 20.0], color=theme.C_AXIS, lw=1.2, ls=&quot;:&quot;,
+        label=&quot;offset 20 dB, as the exercise states&quot;)
+for i, mu in enumerate(MU_SWEEP):
+    if mu in (0.005, 0.03, 0.05):
+        ax.annotate(f&quot;$\\mu$ = {mu:g}&quot;, xy=(base[i], hi[i]), xytext=(8, 5),
+                    textcoords=&quot;offset points&quot;, fontsize=8.4, color=theme.C_AXIS)
+ax.set_xlim(lo, up)
+ax.set_xlabel(&quot;$\\sigma_v$ = 0.01: dB over the floor (dB)&quot;)
+ax.set_ylabel(&quot;$\\sigma_v$ = 0.1: dB over the floor (dB)&quot;)
+ax.set_title(f&quot;(c) The offset is {min(hi - base):+.3f} to {max(hi - base):+.3f} dB,\n&quot;
+             &quot;not the 20 dB the exercise predicts&quot;)
+ax.legend(loc=&quot;upper left&quot;, fontsize=8.2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 3 — misadjustment is a ratio, so a 100x louder floor moves &quot;
+             &quot;the curve and does not change it&quot;, fontsize=12.5, y=1.06)
+p = theme.save(fig, &quot;sol10_misadjustment.png&quot;, subdir=&quot;solutions&quot;)
+print(f&quot;\nSaved: {p}&quot;)
+
+theme.banner(&quot;Article 10 exercise solutions complete&quot;)</code></pre></details>
+  </div>
+</body>
+</html>

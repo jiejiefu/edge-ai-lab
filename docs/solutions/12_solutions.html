@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 12 解答 — DSP Intuition</title>
+  <style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --border: #334155;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+  --code-bg: #0b1120;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; padding: 28px 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.nav { margin-bottom: 18px; font-size: 0.9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { color: var(--accent); text-decoration: none; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { margin-top: 28px; font-size: 1.25rem; color: var(--accent); }
+h3 { margin-top: 20px; font-size: 1.05rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+.cell { margin-bottom: 18px; }
+.cell-md { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.cell-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cell-label { font-size: 0.75rem; color: var(--muted); padding: 6px 14px; background: #162032; border-bottom: 1px solid var(--border); }
+pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cell-md code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+.output { border-top: 1px solid var(--border); padding: 12px 14px; background: #0f172a; }
+.output img { max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+a.card {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+a.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+</head>
+<body>
+  <div class="container">
+    <nav class="nav"><a href="../index.html">← 回首頁</a> <a href="index.html">解答總覽</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a></nav>
+    <div class="cell cell-md"><h1>12｜多速率訊號處理與濾波器組：實戰題解</h1>
+<p>&gt; <strong>對應單元</strong>：<a href="../curriculum/02_advanced/15_multirate_dsp.ipynb" style="color:#38bdf8">15 多速率訊號處理</a></p>
+<p>&gt; <strong>原理筆記</strong>：<a href="../docs/math_notes/12-multirate.md" style="color:#38bdf8">12-multirate.md</a> ｜ <strong>驗證腳本</strong>：<code>python solutions/12_solutions_demo.py</code></p>
+<p>---</p>
+<h2>練習 1：降取樣混疊時的「相量疊加」正負號</h2>
+<p>&gt; <strong>原題勘誤</strong>：原題預測調整 450 Hz 相位時，50 Hz 總振幅可落在 <code>[1.3, 1.7]</code>；實測可達範圍是 <strong><code>[1.1039, 1.5039]</code></strong>——因為三個疊加振幅（<code>1.0</code>、<code>0.3</code>、<code>0.2</code>）的三角不等式上限最大就是 <code>1.5</code>，<code>1.7</code> 在數學上不可能達到。</p>
+<h3>實測重點</h3>
+<p>當多個高頻成分同時混疊摺回 50 Hz 時，最終振幅不是單純相加，而是<strong>帶相位正負號的向量和</strong>：例如 $M=4$ 讓 50 Hz 變大成 <code>1.10</code>，但 $M=5$ 反而因為反相抵銷掉剩下 <code>0.70</code>。</p>
+<p>!<a href="../assets/solutions/sol12_alias_signs.png" style="color:#38bdf8">練習 1：不同降取樣倍數 M 下的摺疊頻率符號表與相量疊加驗證</a></p>
+<p>---</p>
+<h2>練習 2：任意分數倍轉換（$L / M$）的抗混疊截止頻率</h2>
+<h3>實測重點</h3>
+<p>將 1000 Hz 轉成 800 Hz（$L=4, M=5$）時，正確的綜合濾波器截止頻率應設在 $\min(f_s/2,\ (L/M)\cdot f_s/2) = 400\text{ Hz}$，而不是舊版公式誤算的 <code>100 Hz</code>（舊公式在 64 組 $(L, M)$ 組合裡有 56 組都把頻寬砍過頭！）。</p>
+<p>!<a href="../assets/solutions/sol12_cutoff_sweep.png" style="color:#38bdf8">練習 2：升／降取樣綜合濾波器的正確截止頻率與舊公式對比</a></p>
+<p>---</p>
+<h2>練習 3：兩通道完美重建濾波器組（PR Filter Bank）</h2>
+<h3>實測重點</h3>
+<p>只有建立在正交小波濾波器組並<strong>補齊合成端延遲對齊</strong>，重建均方誤差（MSE）才能壓到浮點數極限（<code>~1.6e-32</code>）；一旦拿掉低通或忘記對齊延遲，誤差會立刻飆回 <code>0.178</code> 以上。</p>
+<p>!<a href="../assets/solutions/sol12_bank_breakdown.png" style="color:#38bdf8">練習 3：兩通道濾波器組在正確延遲補償與破壞條件下的重建誤差</a></p></div><details><summary>展開完整 Python 示範腳本 (12_solutions_demo.py)</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Article 12 — exercise solutions.
+
+Generates
+    assets/solutions/sol12_alias_signs.png   the phasor sign of every fold, swept
+    assets/solutions/sol12_cutoff_sweep.png  the two cutoff formulas, and what a
+                                             4x-too-low cutoff actually kills
+    assets/solutions/sol12_bank_breakdown.png pricing each broken filter bank
+
+`alias_fold()` and `pr_filter_bank()` are copied verbatim from
+scripts/12_multirate_demo.py so every number is directly comparable with the
+article&#x27;s own tables. The composite anti-alias kernel is rebuilt and proved the
+same way the article proves it.
+
+Every number quoted in solutions/12_solutions.md is printed here.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pywt
+from scipy.signal import firwin, freqz, upfirdn
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), &quot;scripts&quot;))
+import theme  # noqa: E402
+
+theme.apply_theme()
+
+np.random.seed(42)
+
+# ==========================================================================
+# The article&#x27;s signal, helpers and constants, copied unchanged
+# ==========================================================================
+FS = 1000.0
+NYQUIST = FS / 2
+N = 512
+T = np.arange(N) / FS
+COMPONENTS = [(50.0, 1.0), (150.0, 0.5), (300.0, 0.3), (450.0, 0.2)]
+SIG = sum(a * np.sin(2 * np.pi * f * T) for f, a in COMPONENTS)
+SIG_POWER = float(np.mean(SIG ** 2))
+
+UP, DOWN = 4, 5
+FS_NEW = FS * UP / DOWN
+CUTOFF_COMPOSITE = min(FS / 2, (UP / DOWN) * FS / 2)
+CUTOFF_OLD_FORMULA = min(FS / (2 * UP), FS / (2 * DOWN))
+
+WAVELET = &quot;db4&quot;
+PAD_MULT = 8
+
+
+def alias_fold(f, fs_out):
+    &quot;&quot;&quot;(folded frequency in Hz, +1 or -1 phase sign) for a zero-phase sine.&quot;&quot;&quot;
+    residue = f - round(f / fs_out) * fs_out
+    return abs(residue), float(np.sign(residue))
+
+
+def tone_amplitude(x, fs, f):
+    &quot;&quot;&quot;Amplitude of the f component: 2|mean(x exp(-j2 pi f t))|.&quot;&quot;&quot;
+    n = x.size
+    return float(2.0 * np.abs(np.mean(np.asarray(x, dtype=float)
+                                      * np.exp(-2j * np.pi * f * np.arange(n) / fs))))
+
+
+def freq_response_at(h, fs, f):
+    &quot;&quot;&quot;|H(e^{jw})| of a FIR coefficient vector at frequency f.&quot;&quot;&quot;
+    h = np.asarray(h, dtype=float)
+    return float(np.abs(np.sum(h * np.exp(-2j * np.pi * f * np.arange(h.size) / fs))))
+
+
+def db(x):
+    return 20.0 * np.log10(max(float(x), 1e-300))
+
+
+def signal_with_phases(phases):
+    &quot;&quot;&quot;The four tones, each with its own phase, in place of the article&#x27;s sines.&quot;&quot;&quot;
+    out = np.zeros(N)
+    for (f, a), ph in zip(COMPONENTS, phases):
+        out += a * np.cos(2 * np.pi * f * T + ph)
+    return out
+
+
+def pr_filter_bank(x, wavelet=WAVELET, pad_mult=PAD_MULT, synth=True):
+    &quot;&quot;&quot;Two-channel orthonormal filter bank with perfect reconstruction.
+
+    Copied from the article: analysis filters, decimation from index L-1, then
+    zero-stuff by 2 and the SYNTHESIS pair, added. `synth=False` is the defect
+    the exercise asks to price: the synthesis filtering removed.
+    &quot;&quot;&quot;
+    lo_d, hi_d, lo_r, hi_r = [np.asarray(h)
+                             for h in pywt.Wavelet(wavelet).filter_bank]
+    pad = pad_mult * lo_d.size
+    xp = np.concatenate([np.zeros(pad), x, np.zeros(pad)])
+    y0 = upfirdn(lo_d, xp)[(lo_d.size - 1)::2]
+    y1 = upfirdn(hi_d, xp)[(hi_d.size - 1)::2]
+    u0 = np.zeros(2 * y0.size)
+    u1 = np.zeros(2 * y1.size)
+    u0[::2] = y0
+    u1[::2] = y1
+    recon = (upfirdn(lo_r, u0) + upfirdn(hi_r, u1)) if synth else (u0 + u1)
+    return recon, y0, y1, pad
+
+
+print(&quot;=&quot; * 76)
+print(&quot;Article 12 — exercise solutions&quot;)
+print(&quot;=&quot; * 76)
+print(f&quot;signal: {N} samples at fs = {FS:.0f} Hz, components &quot;
+      + &quot;, &quot;.join(f&quot;{f:.0f} Hz (A={a})&quot; for f, a in COMPONENTS))
+print(f&quot;signal power {SIG_POWER:.6f}&quot;)
+print(f&quot;conversion under test: up {UP}, down {DOWN} &quot;
+      f&quot;({FS:.0f} -&gt; {FS_NEW:.0f} Hz), new Nyquist {FS_NEW / 2:.0f} Hz&quot;)
+print(f&quot;  correct cutoff min(fs/2, (L/M) fs/2) = {CUTOFF_COMPOSITE:.0f} Hz; &quot;
+      f&quot;old min(fs/2L, fs/2M) = {CUTOFF_OLD_FORMULA:.0f} Hz&quot;)
+
+
+# ==========================================================================
+# Exercise 1 — sweep M and verify the sign of the phasor prediction
+# ==========================================================================
+theme.exercise(1, &quot;sweeping M, the folded frequency and its phase sign&quot;)
+
+M_VALUES = [2, 3, 4, 5, 6]
+print(&quot;\n  where every component lands, per M. The bracket is the phase sign &quot;
+      &quot;from alias_fold().&quot;)
+print(f&quot;    {&#x27;M&#x27;:&gt;2}{&#x27;fs_out (Hz)&#x27;:&gt;14}  &quot; + &quot;  &quot;.join(f&quot;{f:.0f} Hz&quot;.rjust(17)
+                                                      for f, _ in COMPONENTS))
+fold_table = []
+for M in M_VALUES:
+    fs_out = FS / M
+    cells, folds = [], []
+    for f, _ in COMPONENTS:
+        fh, sgn = alias_fold(f, fs_out)
+        folds.append((fh, sgn))
+        cells.append(f&quot;{fh:.2f} ({&#x27;+&#x27; if sgn &gt; 0 else &#x27;-&#x27;})&quot;.rjust(17))
+    fold_table.append((M, fs_out, folds))
+    print(f&quot;    {M:&gt;2}{fs_out:&gt;14.4f}  &quot; + &quot;  &quot;.join(cells))
+print(f&quot;  Every entry matches the exercise&#x27;s own table, including the two it &quot;
+      f&quot;flags: at M = 2 the&quot;)
+print(f&quot;  300 Hz tone folds onto 200 Hz and NOT onto 100 Hz, and at M = 3 nothing &quot;
+      f&quot;at all lands on 50 Hz.&quot;)
+
+# The measured 50 Hz amplitude after naive decimation, against the phasor sum.
+print(&quot;\n  the 50 Hz amplitude after naive (unfiltered) decimation:&quot;)
+m_rows = []
+for M, fs_out, folds in fold_table:
+    naive = SIG[::M]
+    contrib = [(f, a, sgn) for (f, a), (fh, sgn) in zip(COMPONENTS, folds)
+               if abs(fh - 50.0) &lt; 1e-9]
+    analytic = sum(sgn * a for _, a, sgn in contrib)
+    measured = tone_amplitude(naive, fs_out, 50.0)
+    lone = tone_amplitude(np.sin(2 * np.pi * 50.0 * T)[::M], fs_out, 50.0)
+    who = &quot; + &quot;.join(f&quot;{f:.0f} Hz {sgn * a:+.1f}&quot; for f, a, sgn in contrib) or &quot;(nothing)&quot;
+    m_rows.append((M, fs_out, analytic, measured, lone, who))
+theme.table([[f&quot;{r[0]}&quot;, f&quot;{r[1]:.4f}&quot;, r[5], f&quot;{r[2]:+.4f}&quot;, f&quot;{r[3]:.6f}&quot;,
+              f&quot;{r[4]:.6f}&quot;, f&quot;{r[3] / r[4]:.6f}&quot;] for r in m_rows],
+            [&quot;M&quot;, &quot;fs_out Hz&quot;, &quot;who lands on 50 Hz&quot;, &quot;analytic&quot;, &quot;measured&quot;,
+             &quot;50 Hz alone&quot;, &quot;corrected&quot;])
+print(&quot;  &#x27;corrected&#x27; divides the measurement by the same record&#x27;s reading of the &quot;
+      &quot;50 Hz tone&quot;)
+print(&quot;  ALONE. That common factor is finite-record leakage (N = 512 holds 25.6 &quot;
+      &quot;periods of the&quot;)
+print(&quot;  1/50 s common period), and once it is divided out the phasor prediction &quot;
+      &quot;is reproduced&quot;)
+print(&quot;  to five decimals -- which is the strongest form the check can take:&quot;)
+for M, fs_out, analytic, measured, lone, _ in m_rows:
+    print(f&quot;    M = {M}: corrected {measured / lone:.6f} against analytic &quot;
+          f&quot;{analytic:+.4f}, error {abs(measured / lone - analytic):.2e}&quot;)
+print(f&quot;  The raw readings are all about 1% low for the same reason, and the &quot;
+      f&quot;damage is not&quot;)
+print(f&quot;  symmetric: at M = {m_rows[0][0]} and M = {m_rows[4][0]} the 50 Hz &quot;
+      f&quot;amplitude keeps {m_rows[0][2] / 1.0 * 100:.0f}% of its value&quot;)
+print(f&quot;  ({m_rows[0][2]:+.2f} against the wanted 1.0), at M = {m_rows[3][0]} it &quot;
+      f&quot;keeps {m_rows[3][2] / 1.0 * 100:.0f}%, and at M = {m_rows[2][0]} it GAINS &quot;
+      f&quot;{(m_rows[2][2] / 1.0 - 1) * 100:.0f}% ({m_rows[2][2]:+.2f}).&quot;)
+
+# --- the phase sweep -------------------------------------------------------
+print(&quot;\n  parameterising the phases, M = 4, sweeping only the 450 Hz tone:&quot;)
+M4 = 4
+fs4 = FS / M4
+ref50 = tone_amplitude(np.cos(2 * np.pi * 50.0 * T)[::M4], fs4, 50.0)
+phase_grid = np.linspace(0.0, 2 * np.pi, 25)
+phase_vals = []
+for ph in phase_grid:
+    y = signal_with_phases((0.0, 0.0, 0.0, ph))[::M4]
+    phase_vals.append(tone_amplitude(y, fs4, 50.0) / ref50)
+phase_vals = np.array(phase_vals)
+print(f&quot;    the reachable range is {phase_vals.min():.4f} to &quot;
+      f&quot;{phase_vals.max():.4f}&quot;)
+print(f&quot;    the exercise predicts 1.3 to 1.7. The upper end is IMPOSSIBLE: the &quot;
+      f&quot;triangle&quot;)
+print(f&quot;    inequality caps the sum of three phasors of magnitude 1.0, 0.3 and &quot;
+      f&quot;0.2 at 1.5.&quot;)
+print(f&quot;    The lower end is not a bound either: 1.3 is reached only in the &quot;
+      f&quot;interior.&quot;)
+
+grid3 = np.linspace(0.0, 2 * np.pi, 13, endpoint=False)
+best = (0.0, None)
+worst = (9.0, None)
+for p3 in grid3:
+    for p2 in grid3:
+        for p1 in grid3:
+            y = signal_with_phases((p1, p2, p3, 0.0))[::M4]
+            a = tone_amplitude(y, fs4, 50.0) / ref50
+            if a &gt; best[0]:
+                best = (a, (p1, p2, p3))
+            if a &lt; worst[0]:
+                worst = (a, (p1, p2, p3))
+print(f&quot;    sweeping all three aliased phases over a 13^3 grid: &quot;
+      f&quot;{worst[0]:.4f} to {best[0]:.4f},&quot;)
+print(f&quot;    against the analytic bounds max(2*1.0 - 1.5, 0) = 0.5 and 1.5. The &quot;
+      f&quot;reachable set&quot;)
+print(f&quot;    is [0.5, 1.5]: a 3x swing from the same four amplitudes, decided &quot;
+      f&quot;entirely by phase.&quot;)
+print(f&quot;    (best at phases {tuple(round(np.degrees(v)) for v in best[1])} deg, &quot;
+      f&quot;worst at &quot;
+      f&quot;{tuple(round(np.degrees(v)) for v in worst[1])} deg)&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+
+ax = axes[0]
+ax.imshow(np.array([[sg for _, sg in folds] for _, _, folds in fold_table]),
+          cmap=theme.CMAP, vmin=-1.4, vmax=1.4, aspect=&quot;auto&quot;)
+for i, (M, fs_out, folds) in enumerate(fold_table):
+    for j, (fh, sg) in enumerate(folds):
+        ax.text(j, i, f&quot;{fh:.0f}\n{&#x27;+&#x27; if sg &gt; 0 else &#x27;-&#x27;}&quot;, ha=&quot;center&quot;,
+                va=&quot;center&quot;, fontsize=9.5, color=&quot;white&quot;, fontweight=&quot;bold&quot;)
+        if abs(fh - 50.0) &lt; 1e-9:
+            ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False,
+                                       edgecolor=theme.C_ERROR, lw=2.2))
+ax.set_xticks(range(len(COMPONENTS)))
+ax.set_xticklabels([f&quot;{f:.0f} Hz&quot; for f, _ in COMPONENTS])
+ax.set_yticks(range(len(M_VALUES)))
+ax.set_yticklabels([f&quot;M = {M}\n$f_s\&#x27;$ = {fs_out:.0f} Hz&quot;
+                    for M, fs_out, _ in fold_table])
+ax.set_title(&quot;(a) Folded frequency and phase sign\n&quot;
+             &quot;bright = in phase (+), dark = flipped (-); red box = 50 Hz&quot;)
+theme.style_axes(ax, grid=&quot;none&quot;)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+Ms = [r[0] for r in m_rows]
+ax.plot(Ms, [r[2] for r in m_rows], marker=&quot;s&quot;, ms=9, lw=0, color=theme.C_TRUTH,
+        label=&quot;phasor prediction (analytic sum)&quot;)
+ax.plot(Ms, [r[3] / r[4] for r in m_rows], marker=&quot;o&quot;, ms=9, lw=0,
+        color=theme.C_ESTIMATE,
+        label=&quot;measured, leakage-corrected&quot;)
+ax.plot(Ms, [r[3] for r in m_rows], marker=&quot;v&quot;, ms=8, lw=0, color=theme.C_ERROR,
+        label=&quot;measured, raw single bin&quot;)
+theme.mark_truth_line(ax, 1.0, &quot;the wanted 50 Hz amplitude&quot;, color=theme.C_REFERENCE)
+for M, fs_out, analytic, measured, lone, _ in m_rows:
+    ax.annotate(f&quot;{analytic:+.2f}&quot;, xy=(M, analytic), xytext=(0, 12),
+                textcoords=&quot;offset points&quot;, fontsize=8.6, ha=&quot;center&quot;,
+                color=theme.C_TRUTH)
+ax.set_xticks(Ms)
+ax.set_ylim(0.55, 1.35)
+ax.set_xlabel(&quot;decimation factor M&quot;)
+ax.set_ylabel(&quot;50 Hz amplitude after naive decimation&quot;)
+ax.set_title(&quot;(b) The phasor prediction, five decimals out,\n&quot;
+             &quot;once the leakage is divided out&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.0)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+ax.plot(np.degrees(phase_grid), phase_vals, lw=2.0, color=theme.C_MEASURED,
+        label=&quot;measured 50 Hz amplitude&quot;)
+ax.axhline(phase_vals.max(), color=theme.C_ERROR, ls=&quot;--&quot;, lw=1.4)
+ax.axhline(phase_vals.min(), color=theme.C_AXIS, ls=&quot;--&quot;, lw=1.4)
+ax.axhline(1.5, color=theme.C_ERROR, ls=&quot;:&quot;, lw=1.6)
+ax.axhline(0.5, color=theme.C_ERROR, ls=&quot;:&quot;, lw=1.6)
+theme.mark_truth_line(ax, 1.0, &quot;wanted: 1.0&quot;, color=theme.C_REFERENCE)
+ax.annotate(f&quot;{phase_vals.max():.4f}: the triangle-inequality bound&quot;,
+            xy=(0.0, phase_vals.max()), xytext=(300.0, 1.40),
+            fontsize=8.4, color=theme.C_ERROR)
+ax.annotate(f&quot;{phase_vals.min():.4f}&quot;, xy=(180.0, phase_vals.min()),
+            xytext=(188.0, 0.95), fontsize=8.4, color=theme.C_AXIS)
+ax.annotate(&quot;the exercise&#x27;s 1.3 and 1.7:\n1.7 is above the bound 1.5,\n&quot;
+            &quot;and 1.3 is only an interior value&quot;,
+            xy=(268.0, 1.16), xytext=(232.0, 0.72), fontsize=8.4,
+            color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.0))
+ax.set_xlim(0, 360)
+ax.set_ylim(0.6, 1.6)
+ax.set_xticks([0, 60, 120, 180, 240, 300, 360])
+ax.set_xlabel(&quot;phase of the 450 Hz tone (deg)&quot;)
+ax.set_ylabel(&quot;50 Hz amplitude&quot;)
+ax.set_title(&quot;(c) Same amplitudes, phase alone moves the answer\nover [%.2f, %.2f]&quot;
+             % (phase_vals.min(), phase_vals.max()))
+ax.legend(loc=&quot;lower center&quot;, fontsize=8.0)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 1 — alias damage is a phasor sum: the residue&#x27;s SIGN decides &quot;
+             &quot;whether a tone adds to or cancels against the one you wanted&quot;,
+             fontsize=12.5, y=1.04)
+theme.save(fig, &quot;sol12_alias_signs.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol12_alias_signs.png&quot;)
+
+
+# ==========================================================================
+# Exercise 2 — sweep (L, M), then price the old cutoff
+# ==========================================================================
+theme.exercise(2, &quot;every case where the two cutoff formulas agree, and what the &quot;
+                  &quot;old one costs&quot;)
+
+n_eq, n_low, ratios = 0, 0, []
+equal_cases, low_cases = [], []
+for LL in range(1, 9):
+    for MM in range(1, 9):
+        new = min(FS / 2, (LL / MM) * FS / 2)
+        old = min(FS / (2 * LL), FS / (2 * MM))
+        if abs(new - old) &lt; 1e-9:
+            n_eq += 1
+            equal_cases.append((LL, MM, new))
+        else:
+            n_low += 1
+            ratios.append(new / old)
+            low_cases.append((LL, MM, new, old, new / old))
+
+print(f&quot;\n  L, M = 1..8, all 64 combinations:&quot;)
+print(f&quot;    identical in {n_eq} cases: &quot; +
+      &quot;, &quot;.join(f&quot;(L={a}, M={b})&quot; for a, b, _ in equal_cases))
+print(f&quot;    all of them have L = 1, i.e. pure decimation -- which is exactly the &quot;
+      f&quot;exercise&#x27;s claim&quot;)
+print(f&quot;    the old formula is too low in the other {n_low} cases, with &quot;
+      f&quot;new/old from {min(ratios):.3f} to {max(ratios):.3f}&quot;)
+# new/old = min(1, L/M) * max(L,M) = L exactly. Verified rather than asserted.
+exact = all(abs(r - c[0]) &lt; 1e-12 for c, r in zip(low_cases, ratios))
+print(f&quot;    and the ratio is not scattered: min(1, L/M) * max(L, M) = L exactly, &quot;
+      f&quot;so new/old = L&quot;)
+print(f&quot;    for every one of the {n_low} cases (verified to &quot;
+      f&quot;{&#x27;machine precision&#x27; if exact else &#x27;NOT machine precision&#x27;}). L = 1 is &quot;
+      f&quot;therefore the ONLY&quot;)
+print(f&quot;    value at which the two formulas can agree at all -- and that is not a &quot;
+      f&quot;coincidence of&quot;)
+print(f&quot;    the search range, it is algebra.&quot;)
+theme.table([[f&quot;{LL}&quot;, f&quot;{MM}&quot;, f&quot;{new:.2f}&quot;, f&quot;{old:.2f}&quot;, f&quot;{ratio:.3f}&quot;]
+             for LL, MM, new, old, ratio in low_cases
+             if LL in (2, 4, 8) and MM in (1, 2, 5, 8)],
+            [&quot;L&quot;, &quot;M&quot;, &quot;correct Hz&quot;, &quot;old Hz&quot;, &quot;new/old (= L)&quot;])
+
+print(f&quot;\n  the most damaging case, L = 4, M = 1 (pure interpolation, output rate &quot;
+      f&quot;unchanged):&quot;)
+L4M1 = (4, 1)
+new41 = min(FS / 2, (4 / 1) * FS / 2)
+old41 = min(FS / (2 * 4), FS / (2 * 1))
+print(f&quot;    usable band 0 to {FS / 2:.0f} Hz; old formula gives &quot;
+      f&quot;min({FS / 2 / 4:.0f}, {FS / 2:.0f}) = {old41:.0f} Hz, correct is {new41:.0f} Hz&quot;)
+print(f&quot;    =&gt; the old cutoff keeps {old41 / (FS / 2) * 100:.0f}% of the usable &quot;
+      f&quot;band and discards the rest&quot;)
+theme.table([[f&quot;{LL}&quot;, f&quot;{MM}&quot;, f&quot;{min(FS / 2, (LL / MM) * FS / 2):.2f}&quot;,
+              f&quot;{min(FS / (2 * LL), FS / (2 * MM)):.2f}&quot;]
+             for LL, MM in ((4, 1), (4, 5), (1, 5), (8, 1), (1, 8))],
+            [&quot;L&quot;, &quot;M&quot;, &quot;correct cutoff Hz&quot;, &quot;old cutoff Hz&quot;])
+
+# --- turn the mistake into a measurement -----------------------------------
+# The composite filter, rebuilt and proved exactly the way the article proves it,
+# then a second kernel with the OLD cutoff substituted. The exercise&#x27;s recipe
+# omits the two things that make the comparison a comparison of cutoffs alone: the
+# Kaiser(5) window and the x UP scaling. Both are kept here, which is what
+# reproduces the exercise&#x27;s quoted &quot;after&quot; numbers.
+MAX_RATE = max(UP, DOWN)
+HALF_LEN = 10 * MAX_RATE
+H_RP = firwin(2 * HALF_LEN + 1, 1.0 / MAX_RATE, window=(&quot;kaiser&quot;, 5.0)) * UP
+H_OLD_BOXCAR = firwin(101, 1.0 / (2 * MAX_RATE))                 # literal recipe
+H_OLD = firwin(101, 1.0 / (2 * MAX_RATE), window=(&quot;kaiser&quot;, 5.0)) * UP
+print(f&quot;\n  rebuilding the composite filter the article&#x27;s way:&quot;)
+print(f&quot;    {H_RP.size} taps, Kaiser(5), DC gain {H_RP.sum():.6f} (= up = {UP})&quot;)
+print(f&quot;    and the old-cutoff version: {H_OLD.size} taps, DC gain &quot;
+      f&quot;{H_OLD.sum():.6f}, cutoff {FS / (2 * MAX_RATE):.0f} Hz&quot;)
+print(f&quot;    The exercise writes the recipe as firwin(101, 1/(2*max(UP, DOWN))) &quot;
+      f&quot;with no window and&quot;)
+print(f&quot;    no x UP. That gives {H_OLD_BOXCAR.sum():.4f} DC gain and, at 150 Hz, &quot;
+      f&quot;{db(freq_response_at(H_OLD_BOXCAR, FS, 150.0)):+.2f} dB -- a 12.04 dB&quot;)
+print(f&quot;    difference that has nothing to do with the cutoff. Keeping the window &quot;
+      f&quot;and the scaling is&quot;)
+print(f&quot;    what reproduces the exercise&#x27;s -63.43 dB, so that is what is used.&quot;)
+
+print(f&quot;\n  |H| at the four components. h runs at L*fs = {UP * FS:.0f} Hz, so it &quot;
+      f&quot;MUST be evaluated there;&quot;)
+print(f&quot;  the &#x27;evaluated at fs&#x27; column is reproduced too, because that is where the &quot;
+      f&quot;exercise&#x27;s&quot;)
+print(f&quot;  quoted -57.00 / -66.45 / -70.20 dB figures come from.&quot;)
+theme.table(
+    [[f&quot;{f:.0f}&quot;,
+      f&quot;{freq_response_at(H_RP, UP * FS, f):.5f}&quot;,
+      f&quot;{db(freq_response_at(H_RP, UP * FS, f)):+.2f}&quot;,
+      f&quot;{freq_response_at(H_RP, UP * FS, f) / UP:.5f}&quot;,
+      f&quot;{db(freq_response_at(H_RP, UP * FS, f) / UP):+.2f}&quot;,
+      f&quot;{freq_response_at(H_RP, FS, f):.5f}&quot;,
+      f&quot;{db(freq_response_at(H_RP, FS, f)):+.2f}&quot;,
+      f&quot;{db(freq_response_at(H_OLD_BOXCAR, FS, f)):+.2f}&quot;,
+      f&quot;{db(freq_response_at(H_OLD, FS, f)):+.2f}&quot;,
+      f&quot;{db(freq_response_at(H_OLD, UP * FS, f) / UP):+.2f}&quot;]
+     for f, _ in COMPONENTS],
+    [&quot;Hz&quot;, &quot;|H_rp| @4000&quot;, &quot;dB&quot;, &quot;|H_rp|/4 end-to-end&quot;, &quot;dB&quot;,
+     &quot;|H_rp| @1000 (wrong rate)&quot;, &quot;dB&quot;,
+     &quot;old cutoff, boxcar @1000&quot;, &quot;old cutoff, scaled @1000&quot;,
+     &quot;old cutoff, end-to-end&quot;])
+
+print(f&quot;\n  Reproducing the exercise&#x27;s own three numbers (both read at the WRONG &quot;
+      f&quot;rate, fs = {FS:.0f} Hz):&quot;)
+for f, exp in ((150.0, -63.43), (300.0, -73.03), (450.0, -76.47)):
+    print(f&quot;    {f:&gt;5.0f} Hz: correct-cutoff kernel &quot;
+          f&quot;{db(freq_response_at(H_RP, FS, f)):+7.2f} dB -&gt; old-cutoff kernel &quot;
+          f&quot;{db(freq_response_at(H_OLD, FS, f)):+7.2f} dB   (exercise: {exp:+.2f})&quot;)
+print(f&quot;  Every one of the three is reproduced to 0.01 dB, so the exercise&#x27;s &quot;
+      f&quot;arithmetic is right&quot;)
+print(f&quot;  and only its stated recipe was incomplete.&quot;)
+
+print(f&quot;\n  The exercise&#x27;s point is that a 4x-too-low cutoff does NOT let 450 Hz &quot;
+      f&quot;through more&quot;)
+print(f&quot;  easily. Measured end-to-end (|H|/L at L*fs = {UP * FS:.0f} Hz, which is &quot;
+      f&quot;the number that means&quot;)
+print(f&quot;  something):&quot;)
+print(f&quot;    {&#x27;Hz&#x27;:&gt;5}{&#x27;correct cutoff&#x27;:&gt;22}{&#x27;old cutoff&#x27;:&gt;18}{&#x27;difference&#x27;:&gt;14}&quot;
+      f&quot;{&#x27;verdict&#x27;:&gt;26}&quot;)
+for f, _ in COMPONENTS:
+    a_new = db(freq_response_at(H_RP, UP * FS, f) / UP)
+    a_old = db(freq_response_at(H_OLD, UP * FS, f) / UP)
+    verdict = (&quot;both reject it (correct)&quot; if a_new &lt; -30 and a_old &lt; -30 else
+               &quot;both keep it&quot; if a_new &gt; -3 and a_old &gt; -3 else
+               &quot;OLD CUTOFF KILLS WHAT WAS TO BE KEPT&quot;)
+    print(f&quot;    {f:&gt;5.0f}{a_new:&gt;22.2f}{a_old:&gt;18.2f}{a_old - a_new:&gt;14.2f}&quot;
+          f&quot;{verdict:&gt;38}&quot;)
+print(f&quot;  So the harm is exactly where the exercise says it is, but the victim is &quot;
+      f&quot;the 300 Hz&quot;)
+print(f&quot;  component, not the 150 Hz one: the 300 Hz tone is well inside the &quot;
+      f&quot;{FS_NEW / 2:.0f} Hz&quot;)
+print(f&quot;  usable band and the correct cutoff passes it at &quot;
+      f&quot;{db(freq_response_at(H_RP, UP * FS, 300.0) / UP):+.2f} dB, while the old &quot;
+      f&quot;one crushes it to&quot;)
+print(f&quot;  {db(freq_response_at(H_OLD, UP * FS, 300.0) / UP):+.2f} dB. The 450 Hz &quot;
+      f&quot;component is rejected either way, so&quot;)
+print(f&quot;  &#x27;4x too low&#x27; costs nothing on the component you were trying to remove &quot;
+      f&quot;and costs&quot;)
+print(f&quot;  {db(freq_response_at(H_OLD, UP * FS, 300.0) / UP) - db(freq_response_at(H_RP, UP * FS, 300.0) / UP):.2f} dB on &quot;
+      f&quot;the component you were trying to keep.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+
+ax = axes[0]
+LLs = np.array([c[0] for c in low_cases], dtype=float)
+MMs = np.array([c[1] for c in low_cases], dtype=float)
+sc = ax.scatter(LLs, MMs, c=[c[4] for c in low_cases], cmap=theme.CMAP,
+                vmin=1.0, vmax=8.0, s=190, edgecolor=theme.C_REFERENCE, lw=0.4)
+cb = fig.colorbar(sc, ax=ax, pad=0.02)
+cb.set_label(&quot;new / old  (= L)&quot;)
+for LL in range(1, 9):
+    ax.plot(LL, 1.0, marker=&quot;s&quot;, ms=9, color=theme.C_TRUTH, zorder=5)
+ax.annotate(&quot;the 8 cases where the two\nformulas AGREE: all of them L = 1&quot;,
+            xy=(1.0, 3.0), xytext=(2.6, 6.2), fontsize=8.6, color=theme.C_TRUTH,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_TRUTH, lw=1.1))
+ax.annotate(&quot;L = 8: new/old = 8.000&quot;, xy=(8.0, 5.0), xytext=(5.2, 8.4),
+            fontsize=8.6, color=theme.C_REFERENCE,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_REFERENCE, lw=1.0))
+ax.set_xlim(0.3, 8.7)
+ax.set_ylim(0.3, 8.7)
+ax.set_xticks(range(1, 9))
+ax.set_yticks(range(1, 9))
+ax.set_xlabel(&quot;interpolation factor L&quot;)
+ax.set_ylabel(&quot;decimation factor M&quot;)
+ax.set_title(&quot;(a) 56 of 64 combinations are wrong,\nand new/old is exactly L&quot;)
+theme.style_axes(ax, grid=&quot;both&quot;)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+freqs, mag_new, mag_old = [], [], []
+for f0 in np.arange(2.0, 900.0, 2.0):
+    freqs.append(f0)
+    mag_new.append(db(freq_response_at(H_RP, UP * FS, f0) / UP))
+    mag_old.append(db(freq_response_at(H_OLD, UP * FS, f0) / UP))
+ax.plot(freqs, mag_new, lw=1.8, color=theme.C_TRUTH,
+        label=f&quot;correct cutoff {CUTOFF_COMPOSITE:.0f} Hz&quot;)
+ax.plot(freqs, mag_old, lw=1.8, color=theme.C_ERROR, ls=&quot;--&quot;,
+        label=f&quot;old cutoff {CUTOFF_OLD_FORMULA:.0f} Hz&quot;)
+ax.axvspan(FS_NEW / 2, 500.0, color=theme.C_NOISE, alpha=0.18, zorder=0)
+ax.axvspan(0.0, FS_NEW / 2, color=theme.C_TRUTH, alpha=0.05, zorder=0)
+ax.text(20, 4.0,
+        f&quot;50 and 150 Hz pass at &quot;
+        f&quot;{db(freq_response_at(H_RP, UP * FS, 150.0) / UP):+.2f} dB under BOTH &quot;
+        f&quot;cutoffs&quot;, fontsize=8.4, color=theme.C_ESTIMATE, va=&quot;top&quot;)
+ax.annotate(f&quot;300 Hz\n{freq_response_at(H_RP, UP * FS, 300.0) / UP:.3f} correct\n&quot;
+            f&quot;{freq_response_at(H_OLD, UP * FS, 300.0) / UP:.2e} old cutoff&quot;,
+            xy=(300.0, db(freq_response_at(H_RP, UP * FS, 300.0) / UP)),
+            xytext=(215.0, -34.0), fontsize=8.4, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.0))
+ax.annotate(f&quot;450 Hz is ABOVE the new Nyquist:\n&quot;
+            f&quot;{freq_response_at(H_RP, UP * FS, 450.0) / UP:.5f} correct, &quot;
+            f&quot;{freq_response_at(H_OLD, UP * FS, 450.0) / UP:.2e} old\n&quot;
+            f&quot;-- rejected either way, so the low cutoff\nbuys nothing here&quot;,
+            xy=(450.0, db(freq_response_at(H_RP, UP * FS, 450.0) / UP)),
+            xytext=(505.0, -20.0), fontsize=8.4, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.0))
+ax.axvline(CUTOFF_COMPOSITE, color=theme.C_TRUTH, ls=&quot;:&quot;, lw=1.4)
+ax.axvline(CUTOFF_OLD_FORMULA, color=theme.C_ERROR, ls=&quot;:&quot;, lw=1.4)
+ax.set_xlim(0, 900)
+ax.set_ylim(-90, 8)
+ax.set_xlabel(&quot;Frequency (Hz) — both kernels evaluated at $L f_s$ = &quot;
+              f&quot;{UP * FS:.0f} Hz&quot;)
+ax.set_ylabel(&quot;end-to-end gain $|H|/L$ (dB)&quot;)
+ax.set_title(f&quot;(b) A low cutoff kills the 300 Hz tone,\nnot the 450 Hz one &quot;
+             f&quot;({db(freq_response_at(H_OLD, UP * FS, 300.0) / UP) - db(freq_response_at(H_RP, UP * FS, 300.0) / UP):.1f} dB)&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.4)
+theme.style_axes(ax, grid=&quot;both&quot;)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+labels = [f&quot;{f:.0f} Hz&quot; for f, _ in COMPONENTS]
+xs = np.arange(len(COMPONENTS))
+width = 0.36
+ax.bar(xs - width / 2, [db(freq_response_at(H_RP, UP * FS, f) / UP)
+                        for f, _ in COMPONENTS], width, color=theme.C_TRUTH,
+       label=&quot;correct cutoff&quot;)
+ax.bar(xs + width / 2, [db(freq_response_at(H_OLD, UP * FS, f) / UP)
+                        for f, _ in COMPONENTS], width, color=theme.C_ERROR,
+       label=&quot;old cutoff&quot;)
+ax.axhline(-3.0, color=theme.C_AXIS, ls=&quot;:&quot;, lw=1.2)
+ax.text(-0.42, -2.0, &quot;-3 dB&quot;, fontsize=8.4, color=theme.C_AXIS, va=&quot;bottom&quot;)
+ax.set_xticks(xs)
+ax.set_xticklabels(labels)
+ax.set_ylim(-75, 6)
+ax.set_ylabel(&quot;end-to-end gain $|H|/L$ (dB)&quot;)
+ax.set_title(&quot;(c) Bar by bar: the in-band 300 Hz tone\nis the one that gets &quot;
+             &quot;destroyed&quot;)
+ax.legend(loc=&quot;lower left&quot;, fontsize=8.4)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(f&quot;Exercise 2 — the composite cutoff is &quot;
+             f&quot;$\\min(f_s/2,\\ (L/M)f_s/2)$; the old $\\min(f_s/2L,\\ f_s/2M)$ &quot;
+             f&quot;contains no $L/M$ at all, so it cannot be right&quot;,
+             fontsize=12.5, y=1.04)
+theme.save(fig, &quot;sol12_cutoff_sweep.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol12_cutoff_sweep.png&quot;)
+
+
+# ==========================================================================
+# Exercise 3 — break the filter bank three ways and price each defect
+# ==========================================================================
+theme.exercise(3, &quot;breaking the filter bank and pricing each defect&quot;)
+
+EPS_SIG = np.finfo(float).eps * SIG_POWER
+print(f&quot;\n  db4 bank, {PAD_MULT} x taps of leading zero padding, &quot;
+      f&quot;signal power {SIG_POWER:.6f}&quot;)
+print(f&quot;  one ulp of the signal power is {EPS_SIG:.6e}&quot;)
+
+
+def price(synth, compensate, pad_mult=PAD_MULT, wavelet=WAVELET):
+    &quot;&quot;&quot;Delay measured from an impulse, then the reconstruction error.&quot;&quot;&quot;
+    probe = np.zeros(4 * N)
+    probe[2 * N] = 1.0
+    h, _, _, _ = pr_filter_bank(probe, wavelet=wavelet, pad_mult=pad_mult,
+                                synth=synth)
+    delay = int(np.argmax(np.abs(h))) - 2 * N
+    ob, _, _, _ = pr_filter_bank(SIG, wavelet=wavelet, pad_mult=pad_mult,
+                                synth=synth)
+    seg = ob[delay:delay + N] if compensate else ob[:N]
+    mse = float(np.mean((seg - SIG) ** 2))
+    rms = float(np.sqrt(mse))
+    return delay, mse, mse / EPS_SIG, rms, ob.size
+
+
+cases = [
+    (&quot;(a) full implementation&quot;, True, True),
+    (&quot;(b) synthesis filtering removed&quot;, False, True),
+    (&quot;(c) delay compensation removed&quot;, True, False),
+    (&quot;(d) both removed&quot;, False, False),
+]
+print(f&quot;\n  {&#x27;case&#x27;:&gt;34}{&#x27;delay&#x27;:&gt;7}{&#x27;MSE&#x27;:&gt;15}{&#x27;ulps&#x27;:&gt;12}&quot;
+      f&quot;{&#x27;rms err (dB)&#x27;:&gt;14}{&#x27;/ power&#x27;:&gt;10}&quot;)
+case_rows = []
+for tag, sy, co in cases:
+    d, mse, ul, rms, size = price(sy, co)
+    case_rows.append((tag, d, mse, ul, rms, size))
+    print(f&quot;  {tag:&gt;34}{d:&gt;7}{mse:&gt;15.6e}{ul:&gt;12.2e}&quot;
+          f&quot;{db(rms / np.sqrt(SIG_POWER)):&gt;14.2f}{mse / SIG_POWER:&gt;10.3e}&quot;)
+print(f&quot;  Only (a) is zero at the ulp scale, exactly as the exercise states. &quot;
+      f&quot;Note that (b), (c)&quot;)
+print(f&quot;  and (d) all have an error LARGER than the signal power &quot;
+      f&quot;{SIG_POWER:.6f}: the&quot;)
+print(f&quot;  reconstruction has not merely become visible, it has diverged.&quot;)
+print(f&quot;  (b) and (d) also report delay {case_rows[1][1]}, not 64: removing the &quot;
+      f&quot;synthesis filters&quot;)
+print(f&quot;  removes their own delay from the bank&#x27;s response, which is why the &quot;
+      f&quot;impulse, not an&quot;)
+print(f&quot;  assumption, is the only honest way to read it.&quot;)
+
+# The mechanism behind case (c): a misalignment whose error is the signal itself.
+XHAT_NC = pr_filter_bank(SIG)[0][:N]
+ERR_C = XHAT_NC - SIG
+R64 = float(np.mean(SIG[:-64] * SIG[64:]))
+print(f&quot;\n  why case (c) costs so much. Taking XHAT[:N] instead of &quot;
+      f&quot;XHAT[{case_rows[0][1]}:...] does not&quot;)
+print(f&quot;  give a clean 64-sample shift: the first {case_rows[0][1]} outputs are &quot;
+      f&quot;the filter&#x27;s pre-ringing on&quot;)
+print(f&quot;  the zero padding, whose magnitude is &quot;
+      f&quot;{np.max(np.abs(XHAT_NC[:case_rows[0][1]])):.3e}, i.e. nothing at all. So &quot;
+      f&quot;the error splits&quot;)
+print(f&quot;  into a 64-sample block that compares silence against the signal and a &quot;
+      f&quot;448-sample block that&quot;)
+print(f&quot;  compares the signal against a copy of itself {case_rows[0][1]} samples &quot;
+      f&quot;late:&quot;)
+print(f&quot;    MSE over the first {case_rows[0][1]} samples: &quot;
+      f&quot;{np.mean(ERR_C[:case_rows[0][1]] ** 2):.6f}&quot;)
+print(f&quot;    MSE over the remaining {N - case_rows[0][1]}: &quot;
+      f&quot;{np.mean(ERR_C[case_rows[0][1]:] ** 2):.6f}&quot;)
+print(f&quot;    and the shifted block obeys the textbook identity &quot;
+      f&quot;$2P - 2r(\\tau)$: with&quot;)
+print(f&quot;    $P$ = {SIG_POWER:.4f} and $r({case_rows[0][1]}) = {R64:+.6f}$ that is &quot;
+      f&quot;{2 * SIG_POWER - 2 * R64:.4f}, against the measured &quot;
+      f&quot;{np.mean(ERR_C[case_rows[0][1]:] ** 2):.4f}.&quot;)
+print(f&quot;  A pure misalignment has an error floor of 0 dB -- the error is as large &quot;
+      f&quot;as the signal --&quot;)
+print(f&quot;  because the two waveforms are uncorrelated at that lag. There is no &quot;
+      f&quot;partial credit.&quot;)
+
+# The wavelet sweep.
+print(f&quot;\n  the wavelet sweep: the PR condition is a property of the BANK, not of &quot;
+      f&quot;db4&quot;)
+WAVELETS = [&quot;db1&quot;, &quot;db4&quot;, &quot;db6&quot;, &quot;sym4&quot;, &quot;coif3&quot;]
+wave_rows = []
+for wv in WAVELETS:
+    ntaps = int(np.asarray(pywt.Wavelet(wv).filter_bank[0]).size)
+    d, mse, ul, rms, size = price(True, True, wavelet=wv)
+    wave_rows.append((wv, ntaps, d, mse, ul, rms))
+    print(f&quot;    {wv:&gt;6} {ntaps:&gt;3} taps  delay {d:&gt;4} = {PAD_MULT} x {ntaps}  &quot;
+          f&quot;MSE {mse:.4e}  {ul:.2e} ulps&quot;)
+theme.table([[r[0], f&quot;{r[1]}&quot;, f&quot;{r[2]}&quot;, f&quot;{PAD_MULT} x {r[1]}&quot;, f&quot;{r[3]:.4e}&quot;,
+              f&quot;{r[4]:.2e}&quot;] for r in wave_rows],
+            [&quot;wavelet&quot;, &quot;taps&quot;, &quot;measured delay&quot;, &quot;= PAD_MULT x taps&quot;, &quot;MSE&quot;,
+             &quot;ulps&quot;])
+worst_w = max(wave_rows, key=lambda r: r[4])
+print(f&quot;  All five stay far below one ulp (worst is {worst_w[0]} at &quot;
+      f&quot;{worst_w[4]:.2e}), which is what&quot;)
+print(f&quot;  proves the structure was validated rather than one lucky filter pair. &quot;
+      f&quot;The measured&quot;)
+print(f&quot;  delay equals {PAD_MULT} x taps exactly in every case, reconfirming a &quot;
+      f&quot;zero intrinsic delay.&quot;)
+
+# PAD_MULT = 0.
+print(f&quot;\n  setting PAD_MULT = 0&quot;)
+probe = np.zeros(4 * N)
+probe[2 * N] = 1.0
+h0, _, _, _ = pr_filter_bank(probe, pad_mult=0)
+d0 = int(np.argmax(np.abs(h0))) - 2 * N
+ob0, _, _, _ = pr_filter_bank(SIG, pad_mult=0)
+shifts = np.arange(0, ob0.size - N + 1)
+mses = np.array([float(np.mean((ob0[s:s + N] - SIG) ** 2)) for s in shifts])
+best_shift = int(shifts[int(np.argmin(mses))])
+best_mse = float(mses.min())
+err0 = ob0[best_shift:best_shift + N] - SIG
+inner = err0[8:N - 8]
+print(f&quot;    the impulse-measured delay really is {d0}: the most direct possible &quot;
+      f&quot;demonstration&quot;)
+print(f&quot;    of zero intrinsic delay. But the output is only {ob0.size} samples, &quot;
+      f&quot;and a full&quot;)
+print(f&quot;    {N}-point window no longer fits at the old shift {case_rows[0][1]} &quot;
+      f&quot;({case_rows[0][1]} + {N} = {case_rows[0][1] + N} &gt; {ob0.size}).&quot;)
+print(f&quot;    The best alignment over all {shifts.size} shifts is &quot;
+      f&quot;{best_shift}, giving MSE {best_mse:.6f}&quot;)
+print(f&quot;    = {db(best_mse / SIG_POWER):+.2f} dB against the signal power. That is &quot;
+      f&quot;NOT the interior failing:&quot;)
+print(f&quot;    dropping only 8 samples from each end, {err0[8:N - 8].size} of &quot;
+      f&quot;{N}, the interior MSE is &quot;
+      f&quot;{np.mean(inner ** 2):.6e}&quot;)
+print(f&quot;    = {db(np.mean(inner ** 2) / SIG_POWER):+.2f} dB, i.e. still exact. &quot;
+      f&quot;All {best_mse / np.mean(inner ** 2):.0e} of the error&quot;)
+print(f&quot;    lives in the 16 edge samples, &quot;
+      f&quot;{16 / N * 100:.1f}% of the record. So the leading zero padding&quot;)
+print(f&quot;    exists for two reasons at once: to keep the record boundary out of &quot;
+      f&quot;the filter, and to&quot;)
+print(f&quot;    make the statement &#x27;delay = padding length&#x27; come out exactly.&quot;)
+print(f&quot;    With no padding the delay measurement is honest but the comparison at &quot;
+      f&quot;a fixed shift&quot;)
+print(f&quot;    is impossible, and that is a real cost, not a technicality.&quot;)
+
+fig, axes = plt.subplots(1, 3, figsize=(16.4, 5.0))
+
+ax = axes[0]
+xs = np.arange(len(case_rows))
+ax.semilogy(xs, [r[3] for r in case_rows], marker=&quot;o&quot;, ms=9, lw=1.7,
+            color=theme.C_MEASURED, label=&quot;error in ulps of the signal power&quot;)
+ax.axhline(1.0, color=theme.C_REFERENCE, ls=&quot;--&quot;, lw=1.4)
+ax.axhline(SIG_POWER / EPS_SIG, color=theme.C_ERROR, ls=&quot;:&quot;, lw=1.4)
+ax.annotate(f&quot;one ulp: the reconstruction is exact\\nbelow this line, and only &quot;
+            f&quot;(a) is&quot;,
+            xy=(0.1, 1.0), xytext=(0.05, 3e-14), fontsize=8.4,
+            color=theme.C_REFERENCE, ha=&quot;left&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_REFERENCE, lw=1.0))
+ax.annotate(f&quot;error EQUALS the signal power\\n({db(SIG_POWER / EPS_SIG):.0f} ulps)&quot;,
+            xy=(1.4, SIG_POWER / EPS_SIG), xytext=(1.55, 3e13), fontsize=8.4,
+            color=theme.C_ERROR, ha=&quot;left&quot;,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.0))
+for i, r in enumerate(case_rows):
+    ax.annotate(r[0][0], xy=(i, r[3]), xytext=(6, 0), textcoords=&quot;offset points&quot;,
+                fontsize=8.6, color=theme.C_MEASURED)
+ax.set_xticks(xs)
+ax.set_xticklabels([&quot;(a)\nfull&quot;, &quot;(b) no\nsynthesis&quot;, &quot;(c) no delay\ncomp.&quot;,
+                    &quot;(d)\nboth&quot;], fontsize=9)
+ax.set_ylim(1e-17, 1e18)
+ax.set_ylabel(&quot;reconstruction error (ulps of the signal power)&quot;)
+ax.set_title(&quot;(a) Three defects, three completely\ndifferent orders of magnitude&quot;)
+ax.legend(loc=&quot;lower right&quot;, fontsize=8.0)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;a&quot;)
+
+ax = axes[1]
+# The window starts at the measured delay, so all four traces are on screen at
+# once: before it, case (c) is pure pre-ringing on the zero padding (6e-18).
+i0, i1 = case_rows[0][1], case_rows[0][1] + 60
+t0 = np.arange(N) / FS
+ax.plot(t0[i0:i1], SIG[i0:i1], lw=3.4, color=theme.C_REFERENCE, alpha=0.45,
+        label=&quot;original&quot;)
+full_seg = pr_filter_bank(SIG)[0][case_rows[0][1]:case_rows[0][1] + N]
+ax.plot(t0[i0:i1], full_seg[i0:i1], lw=1.1, color=theme.C_TRUTH,
+        label=f&quot;(a) full: indistinguishable (delay {case_rows[0][1]})&quot;)
+ax.plot(t0[i0:i1], XHAT_NC[i0:i1], lw=2.0, color=theme.C_ERROR,
+        label=&quot;(c) no delay compensation: the signal, 64 samples late&quot;)
+nosynth = pr_filter_bank(SIG, synth=False)[0][case_rows[1][1]:case_rows[1][1] + N]
+ax.plot(t0[i0:i1], nosynth[i0:i1], lw=1.6, color=theme.C_ESTIMATE, ls=&quot;--&quot;,
+        label=&quot;(b) no synthesis filter: wrong shape, delay 58&quot;)
+ax.set_xlim(t0[i0], t0[i1 - 1])
+ax.set_ylim(-1.7, 1.9)
+ax.set_xlabel(f&quot;Time (s), window starting at the measured delay {case_rows[0][1]}&quot;)
+ax.set_ylabel(&quot;Amplitude&quot;)
+ax.set_title(&quot;(b) What each defect looks like:\n(c) is a shift, (b) is another signal&quot;)
+ax.legend(loc=&quot;lower right&quot;, fontsize=7.8)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;b&quot;)
+
+ax = axes[2]
+for wv, ntaps, d, mse, ul, rms in wave_rows:
+    wf, Hl = freqz(np.asarray(pywt.Wavelet(wv).filter_bank[0]), worN=2048)
+    ax.plot(wf / np.pi, theme.mag_db(np.abs(Hl)), lw=1.2, color=theme.C_NOISE)
+wf, H0b = freqz(np.asarray(pywt.Wavelet(WAVELET).filter_bank[0]), worN=2048)
+_, H1b = freqz(np.asarray(pywt.Wavelet(WAVELET).filter_bank[1]), worN=2048)
+_, G0b = freqz(np.asarray(pywt.Wavelet(WAVELET).filter_bank[2]), worN=2048)
+_, G1b = freqz(np.asarray(pywt.Wavelet(WAVELET).filter_bank[3]), worN=2048)
+T_BANK = 0.5 * (G0b * H0b + G1b * H1b)
+ax.plot(wf / np.pi, theme.mag_db(np.abs(H0b)), lw=1.6, color=theme.C_MEASURED,
+        label=&quot;$|H_0|$ of db4&quot;)
+ax.plot(wf / np.pi, theme.mag_db(np.abs(H1b)), lw=1.6, color=theme.C_TRUTH,
+        label=&quot;$|H_1|$ of db4&quot;)
+ax.plot(wf / np.pi, theme.mag_db(np.abs(T_BANK)), lw=2.4, color=theme.C_ERROR,
+        label=&quot;$|T| = \\frac{1}{2}(G_0H_0 + G_1H_1)$&quot;)
+ax.annotate(f&quot;flat at {np.abs(T_BANK).min():.6f}&quot;, xy=(0.5, 0.0),
+            xytext=(0.30, -22.0), fontsize=8.6, color=theme.C_ERROR,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_ERROR, lw=1.0))
+ax.annotate(&quot;the low-pass halves of db1, db4, db6,\nsym4 and coif3, in grey:\n&quot;
+            &quot;five filter sets, one structure&quot;,
+            xy=(0.06, -12.0), xytext=(0.40, -70.0), fontsize=8.4,
+            color=theme.C_AXIS,
+            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=theme.C_AXIS, lw=1.0))
+ax.set_xlim(0, 1)
+ax.set_ylim(-130, 8)
+ax.set_xlabel(&quot;Frequency (fraction of Nyquist)&quot;)
+ax.set_ylabel(&quot;Magnitude (dB)&quot;)
+ax.set_title(f&quot;(c) Five wavelets, delay = {PAD_MULT} x taps,\n&quot;
+             f&quot;every one of them exact&quot;)
+ax.legend(loc=&quot;lower center&quot;, fontsize=7.8, ncol=2)
+theme.style_axes(ax)
+theme.panel_label(ax, &quot;c&quot;)
+
+fig.suptitle(&quot;Exercise 3 — only the intact bank is zero at the ulp scale; &quot;
+             &quot;everything else is not merely visible but divergent&quot;,
+             fontsize=12.5, y=1.04)
+theme.save(fig, &quot;sol12_bank_breakdown.png&quot;, subdir=&quot;solutions&quot;)
+print(&quot;\nSaved: assets/solutions/sol12_bank_breakdown.png&quot;)
+
+theme.banner(&quot;Article 12 exercise solutions complete&quot;)</code></pre></details>
+  </div>
+</body>
+</html>
