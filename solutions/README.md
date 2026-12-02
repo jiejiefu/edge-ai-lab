@@ -1,73 +1,30 @@
----
-title: "練習解答"
-title_en: "Exercise Solutions"
-author: "Signal Processing Team"
-date: "2026-05-18"
-layout: article
-tags:
-  - signal-processing
-  - exercises
----
+# 實戰練習題解（Lab Solutions）
 
-每篇正文的三道練習都附完整解答：中文與英文並列，每一題都有可執行的程式碼、量測結果表格、
-以及解釋**機制**（而不只是數字）的段落。
+這裡收錄了 12 組進階練習（共 36 題）的完整解答與驗證腳本。每份解答都附有可直接執行的 Python 腳本（`solutions/NN_solutions_demo.py`）與實測圖表（`assets/solutions/`），專門用來驗證那些「直覺以為對、但實測不一定如此」的工程陷阱。
 
-A full worked solution for every exercise in the series. Each article has three
-exercises; each solution file gives the method, the measured numbers, the
-mechanism behind them, and the traps, in Chinese and English.
+> **學習建議**：先跟著 [curriculum/01_beginner/](../curriculum/01_beginner/README.md) 與 [curriculum/02_advanced/](../curriculum/02_advanced/README.md) 的 16 份互動式 Notebook 建立直覺，再挑感興趣的主題來做這裡的延伸實驗。
 
-## 執行方式 Running
+## 題解目錄
+
+| 篇號 | 題解文件 | 驗證腳本 | 對應 Notebook 單元 |
+|---|---|---|---|
+| 01 | [01_solutions.md](01_solutions.md) | `01_solutions_demo.py` | [01 取樣與混疊](../curriculum/01_beginner/01_sampling_and_aliasing.ipynb)、[08 DAC 重建與量化](../curriculum/02_advanced/08_reconstruction_and_quantization.ipynb) |
+| 02 | [02_solutions.md](02_solutions.md) | `02_solutions_demo.py` | [02 FFT 直覺](../curriculum/01_beginner/02_fft_intuition.ipynb)、[03 窗函數與洩漏](../curriculum/01_beginner/03_windowing_and_leakage.ipynb) |
+| 03 | [03_solutions.md](03_solutions.md) | `03_solutions_demo.py` | [04 濾波入門](../curriculum/01_beginner/04_filtering_basics.ipynb)、[09 相位延遲與循環卷積](../curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb) |
+| 04 | [04_solutions.md](04_solutions.md) | `04_solutions_demo.py` | [05 STFT 與頻譜圖](../curriculum/01_beginner/05_stft_spectrogram.ipynb) |
+| 05 | [05_solutions.md](05_solutions.md) | `05_solutions_demo.py` | [06 小波去噪](../curriculum/01_beginner/06_wavelet_denoising.ipynb) |
+| 06 | [06_solutions.md](06_solutions.md) | `06_solutions_demo.py` | [07 ECG 實戰專題](../curriculum/01_beginner/07_ecg_capstone.ipynb) |
+| 07 | [07_solutions.md](07_solutions.md) | `07_solutions_demo.py` | [10 Z 轉換與穩定性](../curriculum/02_advanced/10_z_transform_and_stability.ipynb) |
+| 08 | [08_solutions.md](08_solutions.md) | `08_solutions_demo.py` | [11 功率譜密度與 Welch](../curriculum/02_advanced/11_psd_and_welch.ipynb) |
+| 09 | [09_solutions.md](09_solutions.md) | `09_solutions_demo.py` | [12 FIR 濾波器設計](../curriculum/02_advanced/12_fir_filter_design.ipynb) |
+| 10 | [10_solutions.md](10_solutions.md) | `10_solutions_demo.py` | [13 自適應濾波 LMS](../curriculum/02_advanced/13_adaptive_filtering_lms.ipynb) |
+| 11 | [11_solutions.md](11_solutions.md) | `11_solutions_demo.py` | [14 AR 參數化譜估計](../curriculum/02_advanced/14_parametric_spectral_ar.ipynb) |
+| 12 | [12_solutions.md](12_solutions.md) | `12_solutions_demo.py` | [15 多速率訊號處理](../curriculum/02_advanced/15_multirate_dsp.ipynb) |
+
+## 重新執行所有驗證腳本
 
 ```bash
-# 單篇 Single file
-python3.10 solutions/01_solutions_demo.py
-
-# 全部 All
-for f in solutions/[01]*.py; do python3.10 "$f"; done
+make solutions
+# 或單獨執行
+python3 solutions/01_solutions_demo.py
 ```
-
-每支腳本會印出解答文件裡引用的**每一個數字**，並產生 `assets/solutions/solNN_*.png`。
-
-Each script prints every number its markdown quotes, and writes its figures to
-`assets/solutions/`.
-
-## 解答索引 Solution Index
-
-| # | 解答 Solutions | 對應正文 Article |
-|---|--------------|----------------|
-| 01 | [01_solutions.md](01_solutions.md) | [訊號處理入門 Intro to Signal Processing](../docs/archive_articles/01-intro.md) |
-| 02 | [02_solutions.md](02_solutions.md) | [頻域分析與傅立葉變換 FFT & Frequency Domain](../docs/archive_articles/02-fft.md) |
-| 03 | [03_solutions.md](03_solutions.md) | [濾波與卷積 Filtering & Convolution](../docs/archive_articles/03-convolution.md) |
-| 04 | [04_solutions.md](04_solutions.md) | [時頻分析與 STFT Time-Frequency Analysis](../docs/archive_articles/04-stft.md) |
-| 05 | [05_solutions.md](05_solutions.md) | [深入小波技術 Advanced Wavelets](../docs/archive_articles/05-wavelets.md) |
-| 06 | [06_solutions.md](06_solutions.md) | [實務案例與可再現性 End-to-End Case Study](../docs/archive_articles/06-end-to-end.md) |
-| 07 | [07_solutions.md](07_solutions.md) | [Z 轉換與數位系統分析 Z-Transform & Digital Systems](../docs/archive_articles/07-z-transform.md) |
-| 08 | [08_solutions.md](08_solutions.md) | [統計訊號處理與 PSD Statistical Signal & PSD](../docs/archive_articles/08-statistical-psd.md) |
-| 09 | [09_solutions.md](09_solutions.md) | [FIR 濾波器設計 FIR Filter Design](../docs/archive_articles/09-fir-design.md) |
-| 10 | [10_solutions.md](10_solutions.md) | [自適應濾波 Adaptive Filtering](../docs/archive_articles/10-adaptive-filtering.md) |
-| 11 | [11_solutions.md](11_solutions.md) | [參數化譜估計 Parametric Spectral Estimation](../docs/archive_articles/11-parametric-spectral.md) |
-| 12 | [12_solutions.md](12_solutions.md) | [多速率訊號處理 Multirate Signal Processing](../docs/archive_articles/12-multirate.md) |
-
-## 這份解答改變了什麼
-
-Writing the solutions turned out to be an audit in its own right. Eleven of the
-36 exercises contained a stated prediction that measurement contradicts. In every
-case the solution reports the measured value and says so explicitly rather than
-quietly reproducing the article's number. The list is in the repository's
-`IMPROVEMENT_PLAN.md`.
-
-The most instructive cases:
-
-| Article | The exercise said | Measurement |
-|---------|-------------------|-------------|
-| 01 ex. 3 | $e^{j0.9n}u[n]$ has an ROC "containing" the unit circle | $\lvert z\rvert < 1$ **excludes** it, so that sequence has no DTFT either |
-| 04 ex. 3 | amplitude ripple appears at *high* overlap | for a Hann window it appears at *low* overlap; the safe set is not monotone in the overlap ratio |
-| 10 ex. 2 | $\mathrm{trace}(\lvert P - P^{\mathsf{T}}\rvert)$ measures symmetry loss | it is identically zero, because `trace` takes the diagonal of a skew-symmetric matrix |
-| 11 ex. 1 | AR resolves "exactly" per the Rayleigh criterion | it resolves 3.7x finer; what Rayleigh predicts is the $1/N$ scaling, not the constant |
-| 12 ex. 1 | any 50 Hz amplitude between 1.3 and 1.7 | 1.7 is impossible; the triangle inequality caps the sum at 1.5 |
-
-## 慣例 Conventions
-
-The solutions follow the same conventions as the articles: Chinese first, then
-English; LaTeX in `$$…$$` on its own lines; bilingual figure captions; and every
-number traceable to a printed measurement rather than recalled from memory.
