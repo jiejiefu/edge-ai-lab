@@ -17,13 +17,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 2 solutions →](02_solutions.md)**
 
 
-本篇是[第一篇正文](../curriculum/02_advanced/01-intro.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第一篇正文](../docs/archive_articles/01-intro.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/01_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/01_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 01](../curriculum/02_advanced/01-intro.md). Every number quoted below is printed by
+> [article 01](../docs/archive_articles/01-intro.md). Every number quoted below is printed by
 > the companion script.
 
 ---
@@ -431,5 +431,5 @@ $x[n] = e^{j1.5n}$, with nothing changed but the record length:
 
 ## Next
 
-- Back to [article 01](../curriculum/02_advanced/01-intro.md)
+- Back to [article 01](../docs/archive_articles/01-intro.md)
 - Continue to [article 02 solutions](02_solutions.md)

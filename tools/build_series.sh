@@ -18,8 +18,8 @@
 set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
-ARTICLES_DIR="$ROOT_DIR/curriculum/02_advanced"
-OUTPUT_HTML="$ROOT_DIR/build/curriculum/02_advanced"
+ARTICLES_DIR="$ROOT_DIR/docs/archive_articles"
+OUTPUT_HTML="$ROOT_DIR/build/docs/archive_articles"
 OUTPUT_SOLUTIONS="$ROOT_DIR/build/solutions"
 OUTPUT_PDF="$ROOT_DIR/build/pdf"
 CSS_FILE="$ROOT_DIR/tools/series.css"

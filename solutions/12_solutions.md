@@ -19,7 +19,7 @@ tags:
 > **← [Series index](README.md)**
 
 
-本篇是[第十二篇正文](../curriculum/02_advanced/12-multirate.md)三道練習的完整解答。每一道都附上可直接
+本篇是[第十二篇正文](../docs/archive_articles/12-multirate.md)三道練習的完整解答。每一道都附上可直接
 執行的程式碼（`solutions/12_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 `COMPONENTS`、`alias_fold()` 與 `pr_filter_bank()` 全部照抄正文（`pr_filter_bank` 是複製
 過來而非跨目錄 import），因此數字與正文表格可直接對照。
@@ -27,7 +27,7 @@ tags:
 Runnable code: `python3.10 solutions/12_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 12](../curriculum/02_advanced/12-multirate.md). Every number quoted below is printed by
+> [article 12](../docs/archive_articles/12-multirate.md). Every number quoted below is printed by
 > the companion script.
 >
 > **Two of the exercise's predictions did not survive measurement; both are corrected below.**
@@ -691,5 +691,5 @@ comparison becomes impossible — **that is a real cost, not a technicality**.
 
 ## Next
 
-- Back to [article 12](../curriculum/02_advanced/12-multirate.md) (the final article in the series)
+- Back to [article 12](../docs/archive_articles/12-multirate.md) (the final article in the series)
 - Back to the [series index](README.md)

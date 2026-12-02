@@ -69,7 +69,7 @@ def main(argv: list[str]) -> int:
         return 2
 
     build_dir = argv[1]
-    roots = [os.path.join(build_dir, "curriculum", "02_advanced"),
+    roots = [os.path.join(build_dir, "docs", "archive_articles"),
              os.path.join(build_dir, "solutions")]
 
     total = 0

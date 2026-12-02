@@ -2,43 +2,41 @@
 
 本專案提供**雙軌制**的訊號處理學習資源，所有範例皆以 Python（NumPy、SciPy、Matplotlib）實作與視覺化：
 
-1. **初學者互動主線（推薦入門）**：位於 [curriculum/01_beginner/](curriculum/01_beginner/README.md)，以 8 份循序漸進的 Jupyter Notebook（`.ipynb`）從生活直覺與動手改參數開始，零公式壓力入門。
-2. **進階理論參考軌（論文風格）**：位於 [curriculum/02_advanced/](curriculum/02_advanced/)，共 12 篇雙語文章與 [solutions/](solutions/) 36 題完整解答，涵蓋嚴謹數學推導與數值驗證。
+1. **初學者互動主線（推薦入門）**：位於 [curriculum/01_beginner/](curriculum/01_beginner/README.md)，8 份 Jupyter Notebook（`00`～`07`），從生活直覺與動手改參數開始。
+2. **進階實戰與工程專題**：位於 [curriculum/02_advanced/](curriculum/02_advanced/README.md)，8 份 Jupyter Notebook（`08`～`15`），延續同樣的白話直覺與實例，深入 DAC 重建、相位延遲、Z 轉換、Welch PSD、FIR 設計、LMS 自適應濾波、AR 譜估計與多速率處理。
+3. **原始論文版參考封存**：原 12 篇雙語論文風格文章與 [solutions/](solutions/) 36 題實測解答保留於 [docs/archive_articles/](docs/archive_articles/)，供查閱嚴謹數學推導與數值驗證表。
 
-This repository provides a **dual-track** signal processing curriculum with reproducible Python implementations:
+This repository provides a **progressive interactive** signal processing curriculum in Jupyter Notebooks (`00`–`15`), plus archived paper-style references:
 
-1. **Beginner Interactive Track (Recommended starting point)**: 8 progressive Jupyter Notebooks in [curriculum/01_beginner/](curriculum/01_beginner/README.md) focused on intuition and hands-on experimentation.
-2. **Advanced Reference Track (Paper-style)**: 12 bilingual articles in [curriculum/02_advanced/](curriculum/02_advanced/) with 36 worked solutions in [solutions/](solutions/).
+1. **Beginner Track (`00`–`07`)**: [curriculum/01_beginner/](curriculum/01_beginner/README.md) — intuition-first interactive notebooks.
+2. **Advanced Track (`08`–`15`)**: [curriculum/02_advanced/](curriculum/02_advanced/README.md) — practical engineering topics in the same approachable style.
+3. **Archived Paper Series**: [docs/archive_articles/](docs/archive_articles/) & [solutions/](solutions/) — original 12 bilingual deep-dive articles and 36 worked exercises.
 
 ## 初學者學習路線 Beginner Track ([curriculum/01_beginner/](curriculum/01_beginner/README.md))
 
-| 單元 | Notebook | 主題 Topic | 對應進階文章 |
+| 單元 | Notebook | 主題 Topic | 原始論文參考 |
 |---|---|---|---|
-| 00 | [00_hello_signal.ipynb](curriculum/01_beginner/00_hello_signal.ipynb) | 訊號是什麼？振幅、頻率、相位與疊加 | [01-intro.md](curriculum/02_advanced/01-intro.md) |
-| 01 | [01_sampling_and_aliasing.ipynb](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) | 取樣與混疊：為什麼車輪會倒轉？ | [01-intro.md](curriculum/02_advanced/01-intro.md) |
-| 02 | [02_fft_intuition.ipynb](curriculum/01_beginner/02_fft_intuition.ipynb) | 頻域直覺：用 `rfft` 拆解混合波 | [02-fft.md](curriculum/02_advanced/02-fft.md) |
-| 03 | [03_windowing_and_leakage.ipynb](curriculum/01_beginner/03_windowing_and_leakage.ipynb) | 頻譜洩漏、Hann 窗與解析度迷思 | [02-fft.md](curriculum/02_advanced/02-fft.md) |
-| 04 | [04_filtering_basics.ipynb](curriculum/01_beginner/04_filtering_basics.ipynb) | 移動平均與 Butterworth 低通濾波器 | [03-convolution.md](curriculum/02_advanced/03-convolution.md) |
-| 05 | [05_stft_spectrogram.ipynb](curriculum/01_beginner/05_stft_spectrogram.ipynb) | STFT 與頻譜圖：看見時間的變化 | [04-stft.md](curriculum/02_advanced/04-stft.md) |
-| 06 | [06_wavelet_denoising.ipynb](curriculum/01_beginner/06_wavelet_denoising.ipynb) | 多尺度放大鏡：Haar 小波去噪 | [05-wavelets.md](curriculum/02_advanced/05-wavelets.md) |
-| 07 | [07_ecg_capstone.ipynb](curriculum/01_beginner/07_ecg_capstone.ipynb) | 實戰小專題：ECG 去噪與心率偵測 | [06-end-to-end.md](curriculum/02_advanced/06-end-to-end.md) |
+| 00 | [00_hello_signal.ipynb](curriculum/01_beginner/00_hello_signal.ipynb) | 訊號是什麼？振幅、頻率、相位與疊加 | [01-intro.md](docs/archive_articles/01-intro.md) |
+| 01 | [01_sampling_and_aliasing.ipynb](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) | 取樣與混疊：為什麼車輪會倒轉？ | [01-intro.md](docs/archive_articles/01-intro.md) |
+| 02 | [02_fft_intuition.ipynb](curriculum/01_beginner/02_fft_intuition.ipynb) | 頻域直覺：用 `rfft` 拆解混合波 | [02-fft.md](docs/archive_articles/02-fft.md) |
+| 03 | [03_windowing_and_leakage.ipynb](curriculum/01_beginner/03_windowing_and_leakage.ipynb) | 頻譜洩漏、Hann 窗與解析度迷思 | [02-fft.md](docs/archive_articles/02-fft.md) |
+| 04 | [04_filtering_basics.ipynb](curriculum/01_beginner/04_filtering_basics.ipynb) | 移動平均與 Butterworth 低通濾波器 | [03-convolution.md](docs/archive_articles/03-convolution.md) |
+| 05 | [05_stft_spectrogram.ipynb](curriculum/01_beginner/05_stft_spectrogram.ipynb) | STFT 與頻譜圖：看見時間的變化 | [04-stft.md](docs/archive_articles/04-stft.md) |
+| 06 | [06_wavelet_denoising.ipynb](curriculum/01_beginner/06_wavelet_denoising.ipynb) | 多尺度放大鏡：Haar 小波去噪 | [05-wavelets.md](docs/archive_articles/05-wavelets.md) |
+| 07 | [07_ecg_capstone.ipynb](curriculum/01_beginner/07_ecg_capstone.ipynb) | 實戰小專題：ECG 去噪與心率偵測 | [06-end-to-end.md](docs/archive_articles/06-end-to-end.md) |
 
-## 進階理論文章目錄 Advanced Reference Index
+## 進階工程專題 Advanced Track ([curriculum/02_advanced/](curriculum/02_advanced/README.md))
 
-| # | 檔案 File | 主題 Topic | 圖表 Figures |
-|---|-----------|-----------|--------------|
-| 01 | [01-intro.md](curriculum/02_advanced/01-intro.md) | 訊號處理入門 Intro to Signal Processing | fig01_sampling_aliasing, fig01_reconstruction, fig01_windowing |
-| 02 | [02-fft.md](curriculum/02_advanced/02-fft.md) | 頻域分析與傅立葉變換 FFT & Frequency Domain | fig02_window_comparison, fig02_zero_padding, fig02_resolution |
-| 03 | [03-convolution.md](curriculum/02_advanced/03-convolution.md) | 濾波與卷積 Filtering & Convolution | fig03_convolution |
-| 04 | [04-stft.md](curriculum/02_advanced/04-stft.md) | 時頻分析與 STFT Time-Frequency Analysis | fig04_spectrogram, fig04_window_compare |
-| 05 | [05-wavelets.md](curriculum/02_advanced/05-wavelets.md) | 深入小波技術 Advanced Wavelets | fig05_denoising, fig05_wp |
-| 06 | [06-end-to-end.md](curriculum/02_advanced/06-end-to-end.md) | 實務案例與可再現性 End-to-End Case Study | fig06_pipeline |
-| 07 | [07-z-transform.md](curriculum/02_advanced/07-z-transform.md) | Z 轉換與數位系統分析 Z-Transform & Digital Systems | fig07_polezero, fig07_freqz, fig07_impulse |
-| 08 | [08-statistical-psd.md](curriculum/02_advanced/08-statistical-psd.md) | 統計訊號處理與 PSD Statistical Signal & PSD | fig08_psd_comparison, fig08_colored_noise, fig08_sinewave_psd |
-| 09 | [09-fir-design.md](curriculum/02_advanced/09-fir-design.md) | FIR 濾波器設計 FIR Filter Design | fig09_window_method, fig09_pm_vs_window, fig09_impulse |
-| 10 | [10-adaptive-filtering.md](curriculum/02_advanced/10-adaptive-filtering.md) | 自適應濾波 Adaptive Filtering | fig10_convergence, fig10_coefficients, fig10_stepsize |
-| 11 | [11-parametric-spectral.md](curriculum/02_advanced/11-parametric-spectral.md) | 參數化譜估計 Parametric Spectral Estimation | fig11_short_data, fig11_ar_process, fig11_order_selection |
-| 12 | [12-multirate.md](curriculum/02_advanced/12-multirate.md) | 多速率訊號處理 Multirate Signal Processing | fig12_decimation, fig12_rate_conversion, fig12_filterbank |
+| 單元 | Notebook | 主題 Topic | 原始論文參考 |
+|---|---|---|---|
+| 08 | [08_reconstruction_and_quantization.ipynb](curriculum/02_advanced/08_reconstruction_and_quantization.ipynb) | DAC 重建（ZOH vs 線性 vs Sinc）與量化極限 | [01-intro.md](docs/archive_articles/01-intro.md) |
+| 09 | [09_phase_delay_and_circular_conv.ipynb](curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲／群延遲與 FFT 循環卷積補零陷阱 | [03-convolution.md](docs/archive_articles/03-convolution.md) |
+| 10 | [10_z_transform_and_stability.ipynb](curriculum/02_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與極零點：為什麼系統會發散爆炸？ | [07-z-transform.md](docs/archive_articles/07-z-transform.md) |
+| 11 | [11_psd_and_welch.ipynb](curriculum/02_advanced/11_psd_and_welch.ipynb) | 功率譜密度（PSD）：Welch 法實戰 | [08-statistical-psd.md](docs/archive_articles/08-statistical-psd.md) |
+| 12 | [12_fir_filter_design.ipynb](curriculum/02_advanced/12_fir_filter_design.ipynb) | FIR 濾波器設計：窗函數法 vs Parks–McClellan | [09-fir-design.md](docs/archive_articles/09-fir-design.md) |
+| 13 | [13_adaptive_filtering_lms.ipynb](curriculum/02_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波（LMS / NLMS）：主動抗噪耳機原理 | [10-adaptive-filtering.md](docs/archive_articles/10-adaptive-filtering.md) |
+| 14 | [14_parametric_spectral_ar.ipynb](curriculum/02_advanced/14_parametric_spectral_ar.ipynb) | 短資料的救星：AR 參數化譜估計 | [11-parametric-spectral.md](docs/archive_articles/11-parametric-spectral.md) |
+| 15 | [15_multirate_dsp.ipynb](curriculum/02_advanced/15_multirate_dsp.ipynb) | 多速率處理：降取樣、升取樣與分數倍變速 | [12-multirate.md](docs/archive_articles/12-multirate.md) |
 
 ## 雙語 HTML 與語言切換 Bilingual HTML and Language Toggle
 

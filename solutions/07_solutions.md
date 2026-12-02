@@ -19,13 +19,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 8 solutions →](08_solutions.md)**
 
 
-本篇是[第七篇正文](../curriculum/02_advanced/07-z-transform.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第七篇正文](../docs/archive_articles/07-z-transform.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/07_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/07_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 07](../curriculum/02_advanced/07-z-transform.md). Every number quoted below is printed by
+> [article 07](../docs/archive_articles/07-z-transform.md). Every number quoted below is printed by
 > the companion script.
 >
 > **Three of the exercise's own answers did not survive measurement**, and they are
@@ -743,5 +743,5 @@ phase only **after** being integrated.
 
 ## Next
 
-- Back to [article 07](../curriculum/02_advanced/07-z-transform.md)
+- Back to [article 07](../docs/archive_articles/07-z-transform.md)
 - Continue to [article 08 solutions](08_solutions.md)

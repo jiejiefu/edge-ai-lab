@@ -17,13 +17,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 3 solutions →](03_solutions.md)**
 
 
-本篇是[第二篇正文](../curriculum/02_advanced/02-fft.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第二篇正文](../docs/archive_articles/02-fft.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/02_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/02_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 02](../curriculum/02_advanced/02-fft.md). Every number quoted below is printed by
+> [article 02](../docs/archive_articles/02-fft.md). Every number quoted below is printed by
 > the companion script.
 
 ---
@@ -512,5 +512,5 @@ The gap converges as the record grows. The mean of $K$ independent exponential v
 
 ## Next
 
-- Back to [article 02](../curriculum/02_advanced/02-fft.md)
+- Back to [article 02](../docs/archive_articles/02-fft.md)
 - Continue to [article 03 solutions](03_solutions.md)

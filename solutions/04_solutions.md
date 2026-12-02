@@ -17,13 +17,13 @@ tags:
 > **← [Series index](README.md) | [Next: Part 5 solutions →](05_solutions.md)**
 
 
-本篇是[第四篇正文](../curriculum/02_advanced/04-stft.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
+本篇是[第四篇正文](../docs/archive_articles/04-stft.md)三道練習的完整解答。每一道都附上可直接執行的程式碼
 （`solutions/04_solutions_demo.py`），程式會印出本文件引用的每一個數字。
 
 Runnable code: `python3.10 solutions/04_solutions_demo.py`
 
 > This is the full worked solution to the three exercises in
-> [article 04](../curriculum/02_advanced/04-stft.md). Every number quoted below is printed by
+> [article 04](../docs/archive_articles/04-stft.md). Every number quoted below is printed by
 > the companion script.
 
 三道練習都圍繞同一個記錄：兩條等幅餘弦在 40 Hz 與 60 Hz（間隔 20 Hz），$f_s = 1000$ Hz，
@@ -523,5 +523,5 @@ $R = 0$ is the degenerate case: with $H = L$ the gain is $w[n]$ itself, swinging
 
 ## Next
 
-- Back to [article 04](../curriculum/02_advanced/04-stft.md)
+- Back to [article 04](../docs/archive_articles/04-stft.md)
 - Continue to [article 05 solutions](05_solutions.md)
