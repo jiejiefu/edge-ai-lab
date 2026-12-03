@@ -1,0 +1,6 @@
+- 作者：Claude（使用者的主要 session）
+- 分支：claude/beginner-friction
+- 單元：DL02, EDGE02, EDGE03
+- 會改的既有檔案：上述三本 notebook、GLOSSARY.md（表尾新增）
+- 備註：疊在 claude/edge-notebook-fixes 之上（含其 Makefile 修正）
+- 開始日期：2026-12-03
