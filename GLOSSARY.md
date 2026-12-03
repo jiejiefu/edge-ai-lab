@@ -25,3 +25,12 @@
 | 校準 | Calibration | 餵樣本量出中間值的範圍 | EDGE02 |
 | SQNR | Signal-to-quantization-noise ratio | 原輸出相對誤差的大小，越高越好 | EDGE03 |
 | 混合精度 | Mixed precision | 部分層用整數、部分保留小數 | EDGE03 |
+| 容許誤差 | Tolerance | 差多少以內算一樣 | DEP01 |
+| 黃金測資 | Golden data | 事先存好的輸入與標準答案 | DEP01 |
+| 回歸測試 | Regression test | 改版後重跑，確認沒變差 | DEP01 |
+| 前處理 | Preprocessing | 餵給模型前的整理手續 | DEP02 |
+| 正規化 | Normalization | 把數值調到固定範圍 | DEP02 |
+| 基準測試 | Benchmark | 用固定方法量效能 | DEP03 |
+| A/A 測試 | A/A test | 自己和自己比，量出雜訊 | DEP03 |
+| 吞吐量 | Throughput | 每秒處理多少 | DEP03 |
+| 執行緒 | Thread | 同時做事的工人 | DEP03 |

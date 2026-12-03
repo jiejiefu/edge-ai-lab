@@ -25,6 +25,14 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 
 每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）
 
+## 部署 Deployment
+
+| Notebook | 主題 |
+|---|---|
+| [DEP01_deployment_flow_and_verification](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) | 部署流程與數值驗證 |
+| [DEP02_preprocessing_consistency](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) | 前處理一致性 |
+| [DEP03_trustworthy_benchmark](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) | 可信的 benchmark |
+
 **規劃中**：激活函數、優化器、正規化、輕量架構、LiteRT、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
 
 ## 訊號處理 DSP
