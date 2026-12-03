@@ -3,12 +3,12 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 24。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 27。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
 
-- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → DEP01 → DEP02 → DEP03 → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → SYS01 → SYS04 → PRJ02
+- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → SYS01 → SYS04 → PRJ02
 - **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
 - **從訊號到 AI**：[DSP00](curriculum/01_beginner/00_hello_signal.ipynb) → [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) → [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) → [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
 
@@ -100,13 +100,13 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | EDGE11 | 知識蒸餾 |
 | ⬜ | EDGE12 | 輕量卷積 |
 
-## DEP｜推論 Runtime 與部署（P1，0/11）
+## DEP｜推論 Runtime 與部署（P1，3/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | DEP01 | 部署流程總覽與數值驗證 |
-| ⬜ | DEP02 | 前處理一致性 |
-| ⬜ | DEP03 | 可信的 benchmark |
+| ✅ | [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) | 部署流程總覽與數值驗證 |
+| ✅ | [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) | 前處理一致性 |
+| ✅ | [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) | 可信的 benchmark |
 | ⬜ | DEP04 | ONNX Runtime 執行設定 |
 | ⬜ | DEP05 | 計算圖檢查 |
 | ⬜ | DEP06 | LiteRT 轉換 |
