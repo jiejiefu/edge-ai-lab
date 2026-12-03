@@ -32,7 +32,7 @@ python tools/collab.py     # 抓遠端，列出未合併分支、認領、撞檔
 |---|---|
 | `ROADMAP.md` | 自動產生。衝突時不要手解，跑 `python tools/curriculum.py` |
 | `curriculum/curriculum.yaml` | 只改自己認領的單元 |
-| `README.md`、`GLOSSARY.md` | 放在分支最後一個 commit；名詞表只在表尾新增列 |
+| `README.md`、`GLOSSARY.md` | 放在分支最後一個 commit；名詞表把新列插在同單元旁邊（大家都加在表尾必定衝突） |
 | `*.ipynb` | 同一本同時只能一人改（JSON 很難手動合併） |
 
 ## 檢查（CI 會在 PR 上自動跑）
