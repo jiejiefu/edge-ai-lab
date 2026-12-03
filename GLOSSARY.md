@@ -24,3 +24,4 @@
 | 校準 | Calibration | 餵樣本量出中間值的範圍 | EDGE02 |
 | SQNR | Signal-to-quantization-noise ratio | 原輸出相對誤差的大小，越高越好 | EDGE03 |
 | 混合精度 | Mixed precision | 部分層用整數、部分保留小數 | EDGE03 |
+| 連鎖律 | Chain rule | 每一步的影響倍數乘起來 | DL02 |
