@@ -1,0 +1,5 @@
+- 作者：Claude
+- 分支：claude/sys-track
+- 單元：SYS01, SYS02, SYS03
+- 會改的既有檔案：curriculum/curriculum.yaml（僅這三個單元）、ROADMAP.md（自動產生）、README.md、GLOSSARY.md
+- 開始日期：2026-12-03
