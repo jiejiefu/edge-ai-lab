@@ -1,5 +1,7 @@
 # 擴充規則
 
+多人協作流程見 [COLLABORATION.md](COLLABORATION.md)，**動手前先看**。
+
 ## 編號：ID 是身分，不是順序
 - 格式：主題代碼 + 流水號（`DL05`、`EDGE13`）。**發出後不改號、不重用。**
 - 閱讀順序只由 `curriculum/curriculum.yaml` 的排列決定。
