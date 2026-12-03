@@ -3,13 +3,13 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、124 個單元，已完成 23。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 24。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
 
-- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → DEP01 → DEP02 → DEP03 → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → SYS01 → SYS04 → PRJ02
-- **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
+- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → DEP01 → DEP02 → DEP03 → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → SYS01 → SYS04 → PRJ02
+- **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
 - **從訊號到 AI**：[DSP00](curriculum/01_beginner/00_hello_signal.ipynb) → [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) → [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) → [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
 
 ## FND｜基礎工具：Python、NumPy、數學（P2，0/10）
@@ -63,13 +63,14 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | ML09 | 特徵工程 |
 | ⬜ | ML10 | 類別不平衡與門檻 |
 
-## DL｜Deep Learning（P1，4/14）
+## DL｜Deep Learning（P1，5/15）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
 | ✅ | [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) | 神經元與梯度下降 |
 | ✅ | [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) | 反向傳播解 XOR |
 | ✅ | [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) | 訓練迴圈與過擬合 |
+| ✅ | [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) | PyTorch 與 TensorFlow 對照 |
 | ✅ | [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) | CNN 與可學習濾波器 |
 | ⬜ | DL05 | 激活函數 |
 | ⬜ | DL06 | 損失函數與 softmax |

@@ -51,6 +51,11 @@ edge-ai-lab/
 | 11 | 11-parametric-spectral.md | 參數化譜估計 | 3 |
 | 12 | 12-multirate.md | 多速率訊號處理 | 3 |
 
+## Notebook code style
+
+One statement per line in every `.ipynb`: never join statements with `;`, and put
+the body of `for`/`if`/`def`/`with` on its own line. Run `python tools/check_style.py`.
+
 ## Style Guidelines
 
 - **Language**: Chinese body text first, English paragraph immediately after
