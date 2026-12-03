@@ -1,4 +1,4 @@
-VENV_PY := python3
+VENV_PY ?= $(CURDIR)/.venv/bin/python
 PYTHON ?= $(shell if [ -x "$(VENV_PY)" ]; then echo "$(VENV_PY)"; else echo "python3"; fi)
 
 .PHONY: help verify-notebooks save-notebooks figures solutions build clean
