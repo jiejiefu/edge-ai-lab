@@ -1,4 +1,30 @@
-# DSP Intuition｜用直覺學訊號處理（Python 互動式教材）
+# Edge AI Lab｜從訊號處理到邊緣 AI 的動手教材
+
+可執行的 Jupyter Notebook 教材：訊號處理直覺 → Deep Learning → Edge AI 部署。
+Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (Traditional Chinese).
+
+## Deep Learning（新）
+
+| Notebook | 主題 |
+|---|---|
+| [DL01_neuron_and_gradient_descent](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) | 神經元與梯度下降 |
+| [DL02_backprop_xor](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) | 反向傳播解 XOR |
+| [DL03_pytorch_training_overfitting](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) | PyTorch 訓練與過擬合 |
+| [DL04_cnn_as_learned_filters](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) | CNN：會學習的濾波器 |
+
+## Edge AI（新）
+
+| Notebook | 主題 |
+|---|---|
+| [EDGE01_onnx_export_and_latency](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) | ONNX 匯出與延遲量測 |
+| [EDGE02_quantization](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
+| [EDGE03_per_layer_sensitivity](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層量化敏感度分析 |
+
+每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`
+
+**規劃中**：激活函數、優化器、正規化、輕量架構、LiteRT、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
+
+## 訊號處理 DSP
 
 本專案提供**從直覺入門到工程實戰**的數位訊號處理（DSP）學習資源，所有範例皆以 Python（NumPy、SciPy、Matplotlib）實作與視覺化，**所有 Notebook 皆已預先執行並保留圖表輸出，在 GitHub 上免安裝即可直接瀏覽圖文結果**：
 
@@ -49,7 +75,7 @@ make solutions
 ## 目錄結構 Directory Structure
 
 ```
-dsp-intuition/
+edge-ai-lab/
 ├── Makefile                    # Standard task runner (verify-notebooks, save-notebooks, figures, solutions)
 ├── pyproject.toml              # Modern Python project metadata & dependency groups
 ├── requirements.txt            # Pip-compatible dependency floors

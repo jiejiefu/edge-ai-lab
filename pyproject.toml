@@ -1,12 +1,12 @@
 [project]
-name = "dsp-intuition"
+name = "edge-ai-lab"
 version = "2.0.0"
 description = "DSP Intuition: Interactive, intuition-first Digital Signal Processing curriculum in Python (16 Jupyter Notebooks)."
 readme = "README.md"
 requires-python = ">=3.10"
 
 [project.urls]
-Repository = "https://github.com/jiejiefu/dsp-intuition"
+Repository = "https://github.com/jiejiefu/edge-ai-lab"
 dependencies = [
     "numpy>=1.21",
     "scipy>=1.9",
