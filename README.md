@@ -13,6 +13,7 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DL02_backprop_xor](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) | 反向傳播解 XOR |
 | [DL03_pytorch_training_overfitting](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) | PyTorch 訓練與過擬合 |
 | [DL04_cnn_as_learned_filters](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) | CNN：會學習的濾波器 |
+| [DL15_pytorch_vs_tensorflow_loop](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) | PyTorch 與 TensorFlow 訓練迴圈對照 |
 
 ## Edge AI（新）
 
@@ -22,7 +23,7 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [EDGE02_quantization](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
 | [EDGE03_per_layer_sensitivity](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層量化敏感度分析 |
 
-每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`
+每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）
 
 **規劃中**：激活函數、優化器、正規化、輕量架構、LiteRT、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
 

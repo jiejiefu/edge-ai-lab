@@ -13,6 +13,7 @@ help:
 	@echo "  make clean              Remove generated build/ artifacts"
 
 verify-notebooks:
+	"$(PYTHON)" tools/check_style.py
 	"$(PYTHON)" tools/verify_notebooks.py
 
 save-notebooks:

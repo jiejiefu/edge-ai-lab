@@ -112,6 +112,9 @@ tracks:
   - id: DL03
     title: 訓練迴圈與過擬合
     path: curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb
+  - id: DL15
+    title: PyTorch 與 TensorFlow 對照
+    path: curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb
   - id: DL04
     title: CNN 與可學習濾波器
     path: curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb
@@ -336,6 +339,7 @@ paths:
   - DL01
   - DL02
   - DL03
+  - DL15
   - DL04
   - EDGE01
   - DEP01
@@ -359,6 +363,7 @@ paths:
   - DL06
   - DL07
   - DL03
+  - DL15
   - DL04
   - DL10
   - DL11

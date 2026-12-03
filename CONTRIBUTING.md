@@ -26,9 +26,14 @@
 ## 淘汰與合併
 不刪 ID。舊 notebook 保留，開頭註明改看哪一個 ID。
 
+## 程式碼風格
+- **一行只寫一個敘述**：不用 `;` 串接，`for`、`if`、`def`、`with` 的內容換行寫。
+- 建議用 `black` 排版；`python tools/check_style.py` 會檢查。
+
 ## 提交前
 ```bash
 make verify-notebooks           # 全部可執行
+python tools/check_style.py     # 一行一個敘述
 python tools/curriculum.py      # 更新 ROADMAP.md 並檢查
 ```
 - 文中引用的數字必須是該本實際印出的結果；延遲要註明機器。
