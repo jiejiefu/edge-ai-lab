@@ -179,12 +179,15 @@ tracks:
   units:
   - id: DEP01
     title: 部署流程總覽與數值驗證
+    path: curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb
     source: 'edge_deploy_mini: export_onnx.py'
   - id: DEP02
     title: 前處理一致性
+    path: curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb
     source: 'edge_deploy_mini: common.py'
   - id: DEP03
     title: 可信的 benchmark
+    path: curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb
     source: 'edge_deploy_mini: benchmark.py'
   - id: DEP04
     title: ONNX Runtime 執行設定
