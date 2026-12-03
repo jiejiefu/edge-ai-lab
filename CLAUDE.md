@@ -56,6 +56,11 @@ edge-ai-lab/
 One statement per line in every `.ipynb`: never join statements with `;`, and put
 the body of `for`/`if`/`def`/`with` on its own line. Run `python tools/check_style.py`.
 
+## Teaching notebooks
+
+Follow `NOTEBOOK_GUIDE.md` for anything under `curriculum/`. The style guidelines
+below are for the long-form articles.
+
 ## Style Guidelines
 
 - **Language**: Chinese body text first, English paragraph immediately after
