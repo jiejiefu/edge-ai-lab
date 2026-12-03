@@ -207,7 +207,7 @@ def build_notebooks() -> None:
 
             out_name = f"{nb_path.stem}.html"
             (out_dir / out_name).write_text(
-                page_wrap(f"{nb_path.stem} — DSP Intuition", nav_root, "\n".join(cells_html)),
+                page_wrap(f"{nb_path.stem} — Edge AI Lab", nav_root, "\n".join(cells_html)),
                 encoding="utf-8",
             )
             thumb_html = (
@@ -228,7 +228,7 @@ def build_notebooks() -> None:
         + "".join(index_sections)
     )
     (out_dir / "index.html").write_text(
-        page_wrap("課程總覽 — DSP Intuition", '<a href="../index.html">← 回首頁</a> <a href="../interactive/index.html">互動實驗室</a> <a href="../solutions/index.html">練習解答</a>', index_body),
+        page_wrap("課程總覽 — Edge AI Lab", '<a href="../index.html">← 回首頁</a> <a href="../interactive/index.html">互動實驗室</a> <a href="../solutions/index.html">練習解答</a>', index_body),
         encoding="utf-8",
     )
 
@@ -283,7 +283,7 @@ def build_solutions() -> None:
             '</script>'
         )
         (out_dir / out_name).write_text(
-            page_wrap(f"單元 {prefix} 解答 — DSP Intuition", nav_root, body),
+            page_wrap(f"單元 {prefix} 解答 — Edge AI Lab", nav_root, body),
             encoding="utf-8",
         )
         cards.append(
@@ -298,7 +298,7 @@ def build_solutions() -> None:
         f"<div class='cards'>{''.join(cards)}</div>"
     )
     (out_dir / "index.html").write_text(
-        page_wrap("練習解答 — DSP Intuition", '<a href="../index.html">← 回首頁</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a>', index_body),
+        page_wrap("練習解答 — Edge AI Lab", '<a href="../index.html">← 回首頁</a> <a href="../curriculum/index.html">課程 Notebooks</a> <a href="../interactive/index.html">互動實驗室</a>', index_body),
         encoding="utf-8",
     )
 

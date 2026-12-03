@@ -1,4 +1,4 @@
-# DSP Intuition — CLAUDE Context
+# Edge AI Lab — CLAUDE Context
 
 ## Project Overview
 
@@ -14,7 +14,7 @@ quotes and writes to `assets/solutions/`.
 ## Directory Structure
 
 ```
-dsp-intuition/
+edge-ai-lab/
 ├── Makefile           # Task runner (verify-notebooks, save-notebooks, figures, solutions, build, clean)
 ├── pyproject.toml     # Python metadata & optional dependency groups
 ├── curriculum/
