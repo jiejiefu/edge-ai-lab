@@ -1,5 +1,10 @@
 # Edge AI Lab — CLAUDE Context
 
+## Before any change
+
+Other contributors work on this repo in parallel. Run `python tools/collab.py` and
+follow `COLLABORATION.md` (claim, branch, PR) before editing anything.
+
 ## Project Overview
 
 A twelve-article signal-processing series in paper format, bilingual (Chinese
