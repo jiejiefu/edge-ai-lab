@@ -1,0 +1,376 @@
+tracks:
+- code: FND
+  title: 基礎工具：Python、NumPy、數學
+  priority: P2
+  units:
+  - id: FND01
+    title: Colab 與 Notebook 上手
+  - id: FND02
+    title: NumPy 陣列與廣播
+  - id: FND03
+    title: 向量化與效能
+  - id: FND04
+    title: Matplotlib 看懂資料
+  - id: FND05
+    title: 向量、矩陣與內積
+  - id: FND06
+    title: 微分與梯度
+  - id: FND07
+    title: 機率與常見分布
+  - id: FND08
+    title: 最大似然與損失
+  - id: FND09
+    title: 浮點數與數值誤差
+  - id: FND10
+    title: 可重現實驗與亂數種子
+- code: DSP
+  title: 訊號處理直覺
+  priority: P3
+  units:
+  - id: DSP00
+    title: 訊號是什麼
+    path: curriculum/01_beginner/00_hello_signal.ipynb
+  - id: DSP01
+    title: 取樣與混疊
+    path: curriculum/01_beginner/01_sampling_and_aliasing.ipynb
+  - id: DSP02
+    title: FFT 直覺
+    path: curriculum/01_beginner/02_fft_intuition.ipynb
+  - id: DSP03
+    title: 頻譜洩漏與窗函數
+    path: curriculum/01_beginner/03_windowing_and_leakage.ipynb
+  - id: DSP04
+    title: 濾波入門
+    path: curriculum/01_beginner/04_filtering_basics.ipynb
+  - id: DSP05
+    title: STFT 頻譜圖
+    path: curriculum/01_beginner/05_stft_spectrogram.ipynb
+  - id: DSP06
+    title: 小波去噪
+    path: curriculum/01_beginner/06_wavelet_denoising.ipynb
+  - id: DSP07
+    title: ECG 專題
+    path: curriculum/01_beginner/07_ecg_capstone.ipynb
+  - id: DSP08
+    title: 重建與量化
+    path: curriculum/02_advanced/08_reconstruction_and_quantization.ipynb
+  - id: DSP09
+    title: 相位延遲與循環卷積
+    path: curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb
+  - id: DSP10
+    title: Z 轉換與穩定性
+    path: curriculum/02_advanced/10_z_transform_and_stability.ipynb
+  - id: DSP11
+    title: PSD 與 Welch
+    path: curriculum/02_advanced/11_psd_and_welch.ipynb
+  - id: DSP12
+    title: FIR 設計
+    path: curriculum/02_advanced/12_fir_filter_design.ipynb
+  - id: DSP13
+    title: 自適應濾波
+    path: curriculum/02_advanced/13_adaptive_filtering_lms.ipynb
+  - id: DSP14
+    title: AR 參數化譜估計
+    path: curriculum/02_advanced/14_parametric_spectral_ar.ipynb
+  - id: DSP15
+    title: 多速率處理
+    path: curriculum/02_advanced/15_multirate_dsp.ipynb
+- code: ML
+  title: 機器學習基礎
+  priority: P2
+  units:
+  - id: ML01
+    title: 線性迴歸
+  - id: ML02
+    title: 邏輯迴歸
+  - id: ML03
+    title: 資料切分與洩漏
+  - id: ML04
+    title: 偏差與變異
+  - id: ML05
+    title: 評估指標與 PR/ROC
+  - id: ML06
+    title: 決策樹與隨機森林
+  - id: ML07
+    title: 梯度提升
+  - id: ML08
+    title: K-means 與 PCA
+  - id: ML09
+    title: 特徵工程
+  - id: ML10
+    title: 類別不平衡與門檻
+- code: DL
+  title: Deep Learning
+  priority: P1
+  units:
+  - id: DL01
+    title: 神經元與梯度下降
+    path: curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb
+  - id: DL02
+    title: 反向傳播解 XOR
+    path: curriculum/03_deep_learning/DL02_backprop_xor.ipynb
+  - id: DL03
+    title: 訓練迴圈與過擬合
+    path: curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb
+  - id: DL04
+    title: CNN 與可學習濾波器
+    path: curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb
+  - id: DL05
+    title: 激活函數
+  - id: DL06
+    title: 損失函數與 softmax
+  - id: DL07
+    title: 優化器
+  - id: DL08
+    title: 學習率排程
+  - id: DL09
+    title: 權重初始化
+  - id: DL10
+    title: 正規化層
+  - id: DL11
+    title: 殘差連接
+  - id: DL12
+    title: 遷移學習
+  - id: DL13
+    title: Autoencoder
+  - id: DL14
+    title: Attention 直覺
+- code: EDGE
+  title: 模型最佳化：量化與壓縮
+  priority: P1
+  units:
+  - id: EDGE01
+    title: ONNX 匯出與延遲
+    path: curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb
+  - id: EDGE02
+    title: int8 量化
+    path: curriculum/04_edge_ai/EDGE02_quantization.ipynb
+  - id: EDGE03
+    title: 逐層敏感度
+    path: curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb
+  - id: EDGE04
+    title: 圖最佳化與運算融合
+    source: 'edge_deploy_mini: inspect_graph.py'
+  - id: EDGE05
+    title: 靜態與動態量化
+    source: 'edge_deploy_mini: quantize.py'
+  - id: EDGE06
+    title: 校準方法
+  - id: EDGE07
+    title: per-tensor 與 per-channel
+    source: 'edge_deploy_mini: quantize.py'
+  - id: EDGE08
+    title: 混合精度掃描
+    source: 'edge_deploy_mini: sensitivity.py'
+  - id: EDGE09
+    title: 量化感知訓練
+  - id: EDGE10
+    title: 剪枝
+  - id: EDGE11
+    title: 知識蒸餾
+  - id: EDGE12
+    title: 輕量卷積
+- code: DEP
+  title: 推論 Runtime 與部署
+  priority: P1
+  units:
+  - id: DEP01
+    title: 部署流程總覽與數值驗證
+    source: 'edge_deploy_mini: export_onnx.py'
+  - id: DEP02
+    title: 前處理一致性
+    source: 'edge_deploy_mini: common.py'
+  - id: DEP03
+    title: 可信的 benchmark
+    source: 'edge_deploy_mini: benchmark.py'
+  - id: DEP04
+    title: ONNX Runtime 執行設定
+  - id: DEP05
+    title: 計算圖檢查
+    source: 'edge_deploy_mini: inspect_graph.py'
+  - id: DEP06
+    title: LiteRT 轉換
+    source: 'edge_deploy_mini: convert_litert.py'
+  - id: DEP07
+    title: LiteRT 全整數量化
+    source: 'edge_deploy_mini: convert_litert.py'
+  - id: DEP08
+    title: ONNX Runtime 與 LiteRT 比較
+    source: 'edge_deploy_mini: benchmark.py'
+  - id: DEP09
+    title: 執行緒、batch 與吞吐
+  - id: DEP10
+    title: 模型版本與回歸測試
+  - id: DEP11
+    title: 不支援的運算子與 fallback
+- code: SYS
+  title: 系統：C++、記憶體、硬體
+  priority: P2
+  units:
+  - id: SYS01
+    title: 參數量與 MACs
+  - id: SYS02
+    title: 記憶體峰值與 activation
+  - id: SYS03
+    title: roofline 與記憶體頻寬
+  - id: SYS04
+    title: C++ 手寫 int8 卷積
+    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
+  - id: SYS05
+    title: 記憶體所有權與 RAII
+    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
+  - id: SYS06
+    title: Sanitizer 抓記憶體錯誤
+    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
+  - id: SYS07
+    title: ONNX Runtime C++ API
+    source: 'edge_deploy_mini: cpp/infer_ort.cpp'
+  - id: SYS08
+    title: Linux 效能分析
+  - id: SYS09
+    title: ARM 與 SIMD
+  - id: SYS10
+    title: NPU 與 delegate
+  - id: SYS11
+    title: Android 部署
+- code: CV
+  title: 電腦視覺
+  priority: P2
+  units:
+  - id: CV01
+    title: 影像與色彩
+  - id: CV02
+    title: 傳統濾波與邊緣
+  - id: CV03
+    title: 資料增強
+  - id: CV04
+    title: 影像分類
+  - id: CV05
+    title: MobileNet
+  - id: CV06
+    title: 物件偵測與 IoU
+  - id: CV07
+    title: NMS 與 mAP
+  - id: CV08
+    title: 語意分割
+  - id: CV09
+    title: 視覺模型量化
+  - id: CV10
+    title: Vision Transformer
+- code: SEQ
+  title: 時間序列與異常偵測
+  priority: P3
+  units:
+  - id: SEQ01
+    title: 時間序列切窗
+  - id: SEQ02
+    title: 基準模型與滑動預測
+  - id: SEQ03
+    title: 統計式異常偵測
+  - id: SEQ04
+    title: Isolation Forest
+  - id: SEQ05
+    title: Autoencoder 異常偵測
+  - id: SEQ06
+    title: 1D CNN 分類
+  - id: SEQ07
+    title: LSTM 與 GRU
+  - id: SEQ08
+    title: 概念漂移
+  - id: SEQ09
+    title: 告警門檻與誤報
+  - id: SEQ10
+    title: 串流推論
+- code: LLM
+  title: LLM 與端側生成
+  priority: P3
+  units:
+  - id: LLM01
+    title: Tokenization
+  - id: LLM02
+    title: Embedding
+  - id: LLM03
+    title: Self-attention
+  - id: LLM04
+    title: 手寫小型 Transformer
+  - id: LLM05
+    title: 取樣與解碼
+  - id: LLM06
+    title: KV cache
+  - id: LLM07
+    title: LoRA
+  - id: LLM08
+    title: LLM 量化
+  - id: LLM09
+    title: 檢索增強 RAG
+  - id: LLM10
+    title: 端側 LLM 記憶體估算
+- code: PRJ
+  title: 實戰專題
+  priority: P2
+  units:
+  - id: PRJ01
+    title: 手寫數字上邊緣
+  - id: PRJ02
+    title: 振動異常分類端到端
+    source: 'edge_deploy_mini: train.py, run_all.sh'
+  - id: PRJ03
+    title: ECG 分類
+  - id: PRJ04
+    title: 關鍵字喚醒
+  - id: PRJ05
+    title: 影像瑕疵偵測
+  - id: PRJ06
+    title: 相機即時偵測
+  - id: PRJ07
+    title: 感測器異常監控
+  - id: PRJ08
+    title: Raspberry Pi benchmark
+  - id: PRJ09
+    title: Android 分類 App
+  - id: PRJ10
+    title: 模型回歸 CI
+paths:
+- name: Edge AI 部署（建議主線）
+  units:
+  - DL01
+  - DL02
+  - DL03
+  - DL04
+  - EDGE01
+  - DEP01
+  - DEP02
+  - DEP03
+  - EDGE02
+  - EDGE05
+  - EDGE03
+  - EDGE08
+  - DEP06
+  - SYS01
+  - SYS04
+  - PRJ02
+- name: Deep Learning 入門
+  units:
+  - FND02
+  - FND06
+  - DL01
+  - DL02
+  - DL05
+  - DL06
+  - DL07
+  - DL03
+  - DL04
+  - DL10
+  - DL11
+  - DL12
+- name: 從訊號到 AI
+  units:
+  - DSP00
+  - DSP01
+  - DSP02
+  - DSP04
+  - DSP05
+  - DL01
+  - DL04
+  - SEQ06
+  - PRJ04

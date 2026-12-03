@@ -1,0 +1,192 @@
+# 學習地圖 Roadmap
+
+> 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
+> 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+共 11 個主題、124 個單元，已完成 23。✅ 可閱讀　⬜ 規劃中
+P1 優先製作，P2 其次，P3 之後。
+
+## 建議閱讀路徑
+
+- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → DEP01 → DEP02 → DEP03 → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → SYS01 → SYS04 → PRJ02
+- **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
+- **從訊號到 AI**：[DSP00](curriculum/01_beginner/00_hello_signal.ipynb) → [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) → [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) → [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
+
+## FND｜基礎工具：Python、NumPy、數學（P2，0/10）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | FND01 | Colab 與 Notebook 上手 |
+| ⬜ | FND02 | NumPy 陣列與廣播 |
+| ⬜ | FND03 | 向量化與效能 |
+| ⬜ | FND04 | Matplotlib 看懂資料 |
+| ⬜ | FND05 | 向量、矩陣與內積 |
+| ⬜ | FND06 | 微分與梯度 |
+| ⬜ | FND07 | 機率與常見分布 |
+| ⬜ | FND08 | 最大似然與損失 |
+| ⬜ | FND09 | 浮點數與數值誤差 |
+| ⬜ | FND10 | 可重現實驗與亂數種子 |
+
+## DSP｜訊號處理直覺（P3，16/16）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ✅ | [DSP00](curriculum/01_beginner/00_hello_signal.ipynb) | 訊號是什麼 |
+| ✅ | [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) | 取樣與混疊 |
+| ✅ | [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) | FFT 直覺 |
+| ✅ | [DSP03](curriculum/01_beginner/03_windowing_and_leakage.ipynb) | 頻譜洩漏與窗函數 |
+| ✅ | [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) | 濾波入門 |
+| ✅ | [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) | STFT 頻譜圖 |
+| ✅ | [DSP06](curriculum/01_beginner/06_wavelet_denoising.ipynb) | 小波去噪 |
+| ✅ | [DSP07](curriculum/01_beginner/07_ecg_capstone.ipynb) | ECG 專題 |
+| ✅ | [DSP08](curriculum/02_advanced/08_reconstruction_and_quantization.ipynb) | 重建與量化 |
+| ✅ | [DSP09](curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲與循環卷積 |
+| ✅ | [DSP10](curriculum/02_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與穩定性 |
+| ✅ | [DSP11](curriculum/02_advanced/11_psd_and_welch.ipynb) | PSD 與 Welch |
+| ✅ | [DSP12](curriculum/02_advanced/12_fir_filter_design.ipynb) | FIR 設計 |
+| ✅ | [DSP13](curriculum/02_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波 |
+| ✅ | [DSP14](curriculum/02_advanced/14_parametric_spectral_ar.ipynb) | AR 參數化譜估計 |
+| ✅ | [DSP15](curriculum/02_advanced/15_multirate_dsp.ipynb) | 多速率處理 |
+
+## ML｜機器學習基礎（P2，0/10）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | ML01 | 線性迴歸 |
+| ⬜ | ML02 | 邏輯迴歸 |
+| ⬜ | ML03 | 資料切分與洩漏 |
+| ⬜ | ML04 | 偏差與變異 |
+| ⬜ | ML05 | 評估指標與 PR/ROC |
+| ⬜ | ML06 | 決策樹與隨機森林 |
+| ⬜ | ML07 | 梯度提升 |
+| ⬜ | ML08 | K-means 與 PCA |
+| ⬜ | ML09 | 特徵工程 |
+| ⬜ | ML10 | 類別不平衡與門檻 |
+
+## DL｜Deep Learning（P1，4/14）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ✅ | [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) | 神經元與梯度下降 |
+| ✅ | [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) | 反向傳播解 XOR |
+| ✅ | [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) | 訓練迴圈與過擬合 |
+| ✅ | [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) | CNN 與可學習濾波器 |
+| ⬜ | DL05 | 激活函數 |
+| ⬜ | DL06 | 損失函數與 softmax |
+| ⬜ | DL07 | 優化器 |
+| ⬜ | DL08 | 學習率排程 |
+| ⬜ | DL09 | 權重初始化 |
+| ⬜ | DL10 | 正規化層 |
+| ⬜ | DL11 | 殘差連接 |
+| ⬜ | DL12 | 遷移學習 |
+| ⬜ | DL13 | Autoencoder |
+| ⬜ | DL14 | Attention 直覺 |
+
+## EDGE｜模型最佳化：量化與壓縮（P1，3/12）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ✅ | [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) | ONNX 匯出與延遲 |
+| ✅ | [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
+| ✅ | [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層敏感度 |
+| ⬜ | EDGE04 | 圖最佳化與運算融合 |
+| ⬜ | EDGE05 | 靜態與動態量化 |
+| ⬜ | EDGE06 | 校準方法 |
+| ⬜ | EDGE07 | per-tensor 與 per-channel |
+| ⬜ | EDGE08 | 混合精度掃描 |
+| ⬜ | EDGE09 | 量化感知訓練 |
+| ⬜ | EDGE10 | 剪枝 |
+| ⬜ | EDGE11 | 知識蒸餾 |
+| ⬜ | EDGE12 | 輕量卷積 |
+
+## DEP｜推論 Runtime 與部署（P1，0/11）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | DEP01 | 部署流程總覽與數值驗證 |
+| ⬜ | DEP02 | 前處理一致性 |
+| ⬜ | DEP03 | 可信的 benchmark |
+| ⬜ | DEP04 | ONNX Runtime 執行設定 |
+| ⬜ | DEP05 | 計算圖檢查 |
+| ⬜ | DEP06 | LiteRT 轉換 |
+| ⬜ | DEP07 | LiteRT 全整數量化 |
+| ⬜ | DEP08 | ONNX Runtime 與 LiteRT 比較 |
+| ⬜ | DEP09 | 執行緒、batch 與吞吐 |
+| ⬜ | DEP10 | 模型版本與回歸測試 |
+| ⬜ | DEP11 | 不支援的運算子與 fallback |
+
+## SYS｜系統：C++、記憶體、硬體（P2，0/11）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | SYS01 | 參數量與 MACs |
+| ⬜ | SYS02 | 記憶體峰值與 activation |
+| ⬜ | SYS03 | roofline 與記憶體頻寬 |
+| ⬜ | SYS04 | C++ 手寫 int8 卷積 |
+| ⬜ | SYS05 | 記憶體所有權與 RAII |
+| ⬜ | SYS06 | Sanitizer 抓記憶體錯誤 |
+| ⬜ | SYS07 | ONNX Runtime C++ API |
+| ⬜ | SYS08 | Linux 效能分析 |
+| ⬜ | SYS09 | ARM 與 SIMD |
+| ⬜ | SYS10 | NPU 與 delegate |
+| ⬜ | SYS11 | Android 部署 |
+
+## CV｜電腦視覺（P2，0/10）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | CV01 | 影像與色彩 |
+| ⬜ | CV02 | 傳統濾波與邊緣 |
+| ⬜ | CV03 | 資料增強 |
+| ⬜ | CV04 | 影像分類 |
+| ⬜ | CV05 | MobileNet |
+| ⬜ | CV06 | 物件偵測與 IoU |
+| ⬜ | CV07 | NMS 與 mAP |
+| ⬜ | CV08 | 語意分割 |
+| ⬜ | CV09 | 視覺模型量化 |
+| ⬜ | CV10 | Vision Transformer |
+
+## SEQ｜時間序列與異常偵測（P3，0/10）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | SEQ01 | 時間序列切窗 |
+| ⬜ | SEQ02 | 基準模型與滑動預測 |
+| ⬜ | SEQ03 | 統計式異常偵測 |
+| ⬜ | SEQ04 | Isolation Forest |
+| ⬜ | SEQ05 | Autoencoder 異常偵測 |
+| ⬜ | SEQ06 | 1D CNN 分類 |
+| ⬜ | SEQ07 | LSTM 與 GRU |
+| ⬜ | SEQ08 | 概念漂移 |
+| ⬜ | SEQ09 | 告警門檻與誤報 |
+| ⬜ | SEQ10 | 串流推論 |
+
+## LLM｜LLM 與端側生成（P3，0/10）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | LLM01 | Tokenization |
+| ⬜ | LLM02 | Embedding |
+| ⬜ | LLM03 | Self-attention |
+| ⬜ | LLM04 | 手寫小型 Transformer |
+| ⬜ | LLM05 | 取樣與解碼 |
+| ⬜ | LLM06 | KV cache |
+| ⬜ | LLM07 | LoRA |
+| ⬜ | LLM08 | LLM 量化 |
+| ⬜ | LLM09 | 檢索增強 RAG |
+| ⬜ | LLM10 | 端側 LLM 記憶體估算 |
+
+## PRJ｜實戰專題（P2，0/10）
+
+| 狀態 | ID | 主題 |
+|---|---|---|
+| ⬜ | PRJ01 | 手寫數字上邊緣 |
+| ⬜ | PRJ02 | 振動異常分類端到端 |
+| ⬜ | PRJ03 | ECG 分類 |
+| ⬜ | PRJ04 | 關鍵字喚醒 |
+| ⬜ | PRJ05 | 影像瑕疵偵測 |
+| ⬜ | PRJ06 | 相機即時偵測 |
+| ⬜ | PRJ07 | 感測器異常監控 |
+| ⬜ | PRJ08 | Raspberry Pi benchmark |
+| ⬜ | PRJ09 | Android 分類 App |
+| ⬜ | PRJ10 | 模型回歸 CI |
