@@ -29,52 +29,52 @@ tracks:
   units:
   - id: DSP00
     title: 訊號是什麼
-    path: curriculum/01_beginner/00_hello_signal.ipynb
+    path: curriculum/01_dsp_basics/00_hello_signal.ipynb
   - id: DSP01
     title: 取樣與混疊
-    path: curriculum/01_beginner/01_sampling_and_aliasing.ipynb
+    path: curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb
   - id: DSP02
     title: FFT 直覺
-    path: curriculum/01_beginner/02_fft_intuition.ipynb
+    path: curriculum/01_dsp_basics/02_fft_intuition.ipynb
   - id: DSP03
     title: 頻譜洩漏與窗函數
-    path: curriculum/01_beginner/03_windowing_and_leakage.ipynb
+    path: curriculum/01_dsp_basics/03_windowing_and_leakage.ipynb
   - id: DSP04
     title: 濾波入門
-    path: curriculum/01_beginner/04_filtering_basics.ipynb
+    path: curriculum/01_dsp_basics/04_filtering_basics.ipynb
   - id: DSP05
     title: STFT 頻譜圖
-    path: curriculum/01_beginner/05_stft_spectrogram.ipynb
+    path: curriculum/01_dsp_basics/05_stft_spectrogram.ipynb
   - id: DSP06
     title: 小波去噪
-    path: curriculum/01_beginner/06_wavelet_denoising.ipynb
+    path: curriculum/01_dsp_basics/06_wavelet_denoising.ipynb
   - id: DSP07
     title: ECG 專題
-    path: curriculum/01_beginner/07_ecg_capstone.ipynb
+    path: curriculum/01_dsp_basics/07_ecg_capstone.ipynb
   - id: DSP08
     title: 重建與量化
-    path: curriculum/02_advanced/08_reconstruction_and_quantization.ipynb
+    path: curriculum/02_dsp_advanced/08_reconstruction_and_quantization.ipynb
   - id: DSP09
     title: 相位延遲與循環卷積
-    path: curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb
+    path: curriculum/02_dsp_advanced/09_phase_delay_and_circular_conv.ipynb
   - id: DSP10
     title: Z 轉換與穩定性
-    path: curriculum/02_advanced/10_z_transform_and_stability.ipynb
+    path: curriculum/02_dsp_advanced/10_z_transform_and_stability.ipynb
   - id: DSP11
     title: PSD 與 Welch
-    path: curriculum/02_advanced/11_psd_and_welch.ipynb
+    path: curriculum/02_dsp_advanced/11_psd_and_welch.ipynb
   - id: DSP12
     title: FIR 設計
-    path: curriculum/02_advanced/12_fir_filter_design.ipynb
+    path: curriculum/02_dsp_advanced/12_fir_filter_design.ipynb
   - id: DSP13
     title: 自適應濾波
-    path: curriculum/02_advanced/13_adaptive_filtering_lms.ipynb
+    path: curriculum/02_dsp_advanced/13_adaptive_filtering_lms.ipynb
   - id: DSP14
     title: AR 參數化譜估計
-    path: curriculum/02_advanced/14_parametric_spectral_ar.ipynb
+    path: curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb
   - id: DSP15
     title: 多速率處理
-    path: curriculum/02_advanced/15_multirate_dsp.ipynb
+    path: curriculum/02_dsp_advanced/15_multirate_dsp.ipynb
 - code: ML
   title: 機器學習基礎
   priority: P2

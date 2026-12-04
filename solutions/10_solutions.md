@@ -1,6 +1,6 @@
 # 10｜自適應濾波（LMS / NLMS / RLS）：實戰題解
 
-> **對應單元**：[13 自適應濾波 LMS](../curriculum/02_advanced/13_adaptive_filtering_lms.ipynb)  
+> **對應單元**：[13 自適應濾波 LMS](../curriculum/02_dsp_advanced/13_adaptive_filtering_lms.ipynb)  
 > **原理筆記**：[10-adaptive-filtering.md](../docs/math_notes/10-adaptive-filtering.md) ｜ **驗證腳本**：`python solutions/10_solutions_demo.py`
 
 ---

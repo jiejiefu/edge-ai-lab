@@ -27,8 +27,8 @@ edge-ai-lab/
 ├── Makefile           # Task runner (verify-notebooks, save-notebooks, figures, solutions, build, clean)
 ├── pyproject.toml     # Python metadata & optional dependency groups
 ├── curriculum/
-│   ├── 01_beginner/   # Beginner interactive track: 8 Jupyter notebooks (00–07) + README.md
-│   └── 02_advanced/   # Advanced interactive track: 8 Jupyter notebooks (08–15) + README.md
+│   ├── 01_dsp_basics/   # Beginner interactive track: 8 Jupyter notebooks (00–07) + README.md
+│   └── 02_dsp_advanced/   # Advanced interactive track: 8 Jupyter notebooks (08–15) + README.md
 ├── assets/            # 30 article PNG figures + 37 exercise-solution PNGs
 ├── solutions/         # 12 solution documents + their scripts, README.md
 ├── scripts/

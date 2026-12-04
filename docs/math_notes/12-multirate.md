@@ -1,6 +1,6 @@
 # 12｜多速率訊號處理與濾波器組筆記
 
-> **建議先看互動式 Notebook**：[15 多速率訊號處理](../../curriculum/02_advanced/15_multirate_dsp.ipynb)  
+> **建議先看互動式 Notebook**：[15 多速率訊號處理](../../curriculum/02_dsp_advanced/15_multirate_dsp.ipynb)  
 > **實戰題解**：[12_solutions.md](../../solutions/12_solutions.md) ｜ **圖表腳本**：`python scripts/12_multirate_demo.py`
 
 ---

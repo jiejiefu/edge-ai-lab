@@ -1,6 +1,6 @@
 # 11｜參數化譜估計（AR / MA / ARMA）：實戰題解
 
-> **對應單元**：[14 AR 參數化譜估計](../curriculum/02_advanced/14_parametric_spectral_ar.ipynb)  
+> **對應單元**：[14 AR 參數化譜估計](../curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb)  
 > **原理筆記**：[11-parametric-spectral.md](../docs/math_notes/11-parametric-spectral.md) ｜ **驗證腳本**：`python solutions/11_solutions_demo.py`
 
 ---

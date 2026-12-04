@@ -1,6 +1,6 @@
 # 02｜頻域分析與窗函數：實戰題解
 
-> **對應單元**：[02 FFT 直覺](../curriculum/01_beginner/02_fft_intuition.ipynb)、[03 窗函數與洩漏](../curriculum/01_beginner/03_windowing_and_leakage.ipynb)  
+> **對應單元**：[02 FFT 直覺](../curriculum/01_dsp_basics/02_fft_intuition.ipynb)、[03 窗函數與洩漏](../curriculum/01_dsp_basics/03_windowing_and_leakage.ipynb)  
 > **原理筆記**：[02-fft.md](../docs/math_notes/02-fft.md) ｜ **驗證腳本**：`python solutions/02_solutions_demo.py`
 
 ---

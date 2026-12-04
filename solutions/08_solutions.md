@@ -1,6 +1,6 @@
 # 08｜統計訊號處理與 PSD 估計：實戰題解
 
-> **對應單元**：[11 功率譜密度與 Welch](../curriculum/02_advanced/11_psd_and_welch.ipynb)  
+> **對應單元**：[11 功率譜密度與 Welch](../curriculum/02_dsp_advanced/11_psd_and_welch.ipynb)  
 > **原理筆記**：[08-statistical-psd.md](../docs/math_notes/08-statistical-psd.md) ｜ **驗證腳本**：`python solutions/08_solutions_demo.py`
 
 ---
