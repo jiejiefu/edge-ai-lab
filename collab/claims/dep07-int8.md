@@ -1,0 +1,5 @@
+- 作者：主導者
+- 分支：claude/dep07-int8
+- 單元：DEP07
+- 會改的既有檔案：curriculum.yaml（僅 DEP07）、ROADMAP.md、README.md、GLOSSARY.md（DEP 區段）、DEP06 結尾、verify_notebooks.py
+- 開始日期：2026-12-04
