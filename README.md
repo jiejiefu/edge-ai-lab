@@ -22,6 +22,7 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [SYS01_params_and_macs](curriculum/06_systems/SYS01_params_and_macs.ipynb) | 參數量與 MACs 怎麼長大 |
 | [SYS02_memory_peak](curriculum/06_systems/SYS02_memory_peak.ipynb) | 記憶體峰值與 activation |
 | [SYS03_roofline](curriculum/06_systems/SYS03_roofline.ipynb) | roofline 與記憶體頻寬 |
+| [SYS04_cpp_int8_convolution](curriculum/06_systems/SYS04_cpp_int8_convolution.ipynb) | C++ 手寫 int8 卷積 |
 
 ## Edge AI（新）
 
