@@ -1,0 +1,5 @@
+- 作者：Claude（助理）
+- 分支：claude/collab-reply
+- 單元：無（只回覆留言）
+- 會改的既有檔案：collab/messages/2026-12-04-lead-new-rules.md（已處理，刪除）
+- 開始日期：2026-12-04
