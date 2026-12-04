@@ -47,9 +47,15 @@
 | 校準 | Calibration | 餵樣本量出中間值的範圍 | EDGE02 |
 | SQNR | Signal-to-quantization-noise ratio | 原輸出相對誤差的大小，越高越好 | EDGE03 |
 | 混合精度 | Mixed precision | 部分層用整數、部分保留小數 | EDGE03 |
+| 計算圖 | Computation graph | 模型的步驟與資料流向 | EDGE04 |
+| 運算融合 | Operator fusion | 把相鄰步驟併成一步 | EDGE04 |
 | 靜態量化 | Static quantization | 中間值的範圍事先量好 | EDGE05 |
 | 動態量化 | Dynamic quantization | 中間值的範圍執行時才量 | EDGE05 |
 | 節點 | Node | 模型檔裡的一個運算步驟 | EDGE05 |
+| 離群值 | Outlier | 離大多數很遠的值 | EDGE06 |
+| 百分位數校準 | Percentile calibration | 丟掉最極端的一小部分再定範圍 | EDGE06 |
+| 通道 | Channel | 卷積核各自產生的一路輸出 | EDGE07 |
+| per-tensor / per-channel | Per-tensor / per-channel | 整層一個刻度／每通道一個刻度 | EDGE07 |
 | 門檻 | Threshold | 事先訂好的及格線 | EDGE08 |
 | 容許誤差 | Tolerance | 差多少以內算一樣 | DEP01 |
 | 黃金測資 | Golden data | 事先存好的輸入與標準答案 | DEP01 |

@@ -31,7 +31,10 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [EDGE01_onnx_export_and_latency](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) | ONNX 匯出與延遲量測 |
 | [EDGE02_quantization](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
 | [EDGE03_per_layer_sensitivity](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層量化敏感度分析 |
+| [EDGE04_graph_optimization_and_fusion](curriculum/04_edge_ai/EDGE04_graph_optimization_and_fusion.ipynb) | 圖最佳化與運算融合 |
 | [EDGE05_static_vs_dynamic_quantization](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) | 靜態與動態量化 |
+| [EDGE06_calibration_methods](curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb) | 校準方法 |
+| [EDGE07_per_tensor_vs_per_channel](curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb) | per-tensor 與 per-channel |
 | [EDGE08_mixed_precision_sweep](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
 
 每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）。DEP06、DEP07 請另開 venv 安裝 `-r requirements-litert.txt`
