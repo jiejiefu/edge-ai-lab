@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 42。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 43。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
@@ -116,7 +116,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | DEP10 | 模型版本與回歸測試 |
 | ⬜ | DEP11 | 不支援的運算子與 fallback |
 
-## SYS｜系統：C++、記憶體、硬體（P2，5/11）
+## SYS｜系統：C++、記憶體、硬體（P2，6/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
@@ -125,7 +125,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ✅ | [SYS03](curriculum/06_systems/SYS03_roofline.ipynb) | roofline 與記憶體頻寬 |
 | ✅ | [SYS04](curriculum/06_systems/SYS04_cpp_int8_convolution.ipynb) | C++ 手寫 int8 卷積 |
 | ✅ | [SYS05](curriculum/06_systems/SYS05_memory_ownership_and_raii.ipynb) | 記憶體所有權與 RAII |
-| ⬜ | SYS06 | Sanitizer 抓記憶體錯誤 |
+| ✅ | [SYS06](curriculum/06_systems/SYS06_sanitizers.ipynb) | Sanitizer 抓記憶體錯誤 |
 | ⬜ | SYS07 | ONNX Runtime C++ API |
 | ⬜ | SYS08 | Linux 效能分析 |
 | ⬜ | SYS09 | ARM 與 SIMD |
