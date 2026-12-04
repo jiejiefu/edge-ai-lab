@@ -1,0 +1,5 @@
+- 作者：助理
+- 分支：claude/sys05-raii
+- 單元：SYS05
+- 會改的既有檔案：curriculum/curriculum.yaml, ROADMAP.md, GLOSSARY.md, SYS04 結尾的下一步連結
+- 開始日期：2026-12-04
