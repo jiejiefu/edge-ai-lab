@@ -1,0 +1,5 @@
+- 作者：主導者
+- 分支：claude/friendlier-early
+- 單元：DL01–04, DL15, EDGE01–03, DEP01–03（補說明、修 DL02 圖與 DEP03 連結）
+- 會改的既有檔案：上述 notebook、collab/messages
+- 開始日期：2026-12-04
