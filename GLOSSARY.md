@@ -35,6 +35,12 @@
 | 溢位 | Overflow | 數字太大，盒子裝不下 | SYS04 |
 | 累加器 | Accumulator | 一路加總用的大盒子 | SYS04 |
 | 重新量化 | Requantization | 把 int32 的總和縮回 int8 | SYS04 |
+| 記憶體洩漏 | Memory leak | 借了沒還 | SYS05 |
+| 指標 | Pointer | 記著東西放在哪裡的地址 | SYS05 |
+| RAII | Resource Acquisition Is Initialization | 把借來的東西綁在變數上，變數消失就歸還 | SYS05 |
+| 所有權 | Ownership | 誰負責歸還 | SYS05 |
+| 參考 | Reference | 原本那一份的別名，借來用、不接手 | SYS05 |
+| 記憶體池 | Memory arena | 先借一大塊，重複分配使用 | SYS05 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |

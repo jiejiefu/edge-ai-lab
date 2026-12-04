@@ -231,6 +231,7 @@ tracks:
     source: 'edge_deploy_mini: cpp/quant_demo.cpp'
   - id: SYS05
     title: 記憶體所有權與 RAII
+    path: curriculum/06_systems/SYS05_memory_ownership_and_raii.ipynb
     source: 'edge_deploy_mini: cpp/quant_demo.cpp'
   - id: SYS06
     title: Sanitizer 抓記憶體錯誤
