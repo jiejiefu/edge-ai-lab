@@ -19,6 +19,17 @@
 | 正則化 | Regularization | 限制模型亂背的方法 | DL03 |
 | 卷積／卷積核 | Convolution / Kernel | 小表格在圖上滑動相乘相加 | DL04 |
 | 參數量／MACs | Parameters / MACs | 存幾個數字／做幾次乘加 | DL04 |
+| 通道 | Channel | 圖片或中間結果的一層數字表格 | SYS01 |
+| 張量 | Tensor | 裝數字的多維表格 | SYS01 |
+| 掛鉤 | Hook | 資料流過時順便呼叫的函式 | SYS01 |
+| 位元組 | Byte | 容量單位，float32 占 4 個 | SYS01 |
+| 記憶體 | Memory / RAM | 程式執行時放資料的地方 | SYS02 |
+| 峰值記憶體 | Peak memory | 過程中用量最高的那一刻 | SYS02 |
+| 行程 | Process | 作業系統裡一個正在跑的程式 | SYS02 |
+| 記憶體頻寬 | Memory bandwidth | 每秒能搬多少資料 | SYS03 |
+| 運算密度 | Arithmetic intensity | 每搬 1 byte 做幾次乘加 | SYS03 |
+| roofline | Roofline model | 用兩個上限畫出的速度屋頂 | SYS03 |
+| 快取 | Cache | 靠近處理器的小而快的記憶體 | SYS03 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |

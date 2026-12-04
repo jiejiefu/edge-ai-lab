@@ -15,6 +15,14 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DL04_cnn_as_learned_filters](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) | CNN：會學習的濾波器 |
 | [DL15_pytorch_vs_tensorflow_loop](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) | PyTorch 與 TensorFlow 訓練迴圈對照 |
 
+## 系統 Systems
+
+| Notebook | 主題 |
+|---|---|
+| [SYS01_params_and_macs](curriculum/06_systems/SYS01_params_and_macs.ipynb) | 參數量與 MACs 怎麼長大 |
+| [SYS02_memory_peak](curriculum/06_systems/SYS02_memory_peak.ipynb) | 記憶體峰值與 activation |
+| [SYS03_roofline](curriculum/06_systems/SYS03_roofline.ipynb) | roofline 與記憶體頻寬 |
+
 ## Edge AI（新）
 
 | Notebook | 主題 |
