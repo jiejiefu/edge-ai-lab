@@ -36,6 +36,10 @@
 | 校準 | Calibration | 餵樣本量出中間值的範圍 | EDGE02 |
 | SQNR | Signal-to-quantization-noise ratio | 原輸出相對誤差的大小，越高越好 | EDGE03 |
 | 混合精度 | Mixed precision | 部分層用整數、部分保留小數 | EDGE03 |
+| 靜態量化 | Static quantization | 中間值的範圍事先量好 | EDGE05 |
+| 動態量化 | Dynamic quantization | 中間值的範圍執行時才量 | EDGE05 |
+| 節點 | Node | 模型檔裡的一個運算步驟 | EDGE05 |
+| 門檻 | Threshold | 事先訂好的及格線 | EDGE08 |
 | 容許誤差 | Tolerance | 差多少以內算一樣 | DEP01 |
 | 黃金測資 | Golden data | 事先存好的輸入與標準答案 | DEP01 |
 | 回歸測試 | Regression test | 改版後重跑，確認沒變差 | DEP01 |
@@ -45,3 +49,6 @@
 | A/A 測試 | A/A test | 自己和自己比，量出雜訊 | DEP03 |
 | 吞吐量 | Throughput | 每秒處理多少 | DEP03 |
 | 執行緒 | Thread | 同時做事的工人 | DEP03 |
+| 執行環境 | Runtime | 在裝置上讀模型並執行的程式 | DEP06 |
+| LiteRT | LiteRT | Google 的裝置端執行環境，用 .tflite 檔 | DEP06 |
+| 張量 | Tensor | 模型裡傳遞的多維陣列 | DEP06 |

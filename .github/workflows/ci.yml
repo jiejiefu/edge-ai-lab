@@ -41,3 +41,17 @@ jobs:
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt -r requirements-dl.txt -r requirements-tf.txt nbclient nbformat ipykernel
       - run: python tools/verify_notebooks.py
+
+  litert:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: "requirements-litert.txt"
+      - run: pip install -r requirements-litert.txt
+      - run: python tools/verify_notebooks.py --litert
