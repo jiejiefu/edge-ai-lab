@@ -1,6 +1,6 @@
 # 12｜多速率訊號處理與濾波器組：實戰題解
 
-> **對應單元**：[15 多速率訊號處理](../curriculum/02_advanced/15_multirate_dsp.ipynb)  
+> **對應單元**：[15 多速率訊號處理](../curriculum/02_dsp_advanced/15_multirate_dsp.ipynb)  
 > **原理筆記**：[12-multirate.md](../docs/math_notes/12-multirate.md) ｜ **驗證腳本**：`python solutions/12_solutions_demo.py`
 
 ---
