@@ -1,0 +1,5 @@
+- 作者：主導者
+- 分支：claude/friendlier-seven
+- 單元：EDGE04–08, DEP06, DEP07（補說明與註解）
+- 會改的既有檔案：上述七本 notebook
+- 開始日期：2026-12-04
