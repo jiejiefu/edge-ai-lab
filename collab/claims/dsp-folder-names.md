@@ -1,5 +1,0 @@
-- 作者：主導者
-- 分支：claude/dsp-folder-names
-- 單元：DSP00–15（資料夾改名、DSP05 用詞）
-- 會改的既有檔案：01_beginner/、02_advanced/、curriculum.yaml（僅 DSP 路徑）、ROADMAP.md、README.md、CLAUDE.md、docs/math_notes、solutions、tools/build_*
-- 開始日期：2026-12-04

@@ -10,7 +10,7 @@ P1 優先製作，P2 其次，P3 之後。
 
 - **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → [EDGE05](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) → [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) → [SYS01](curriculum/06_systems/SYS01_params_and_macs.ipynb) → [SYS04](curriculum/06_systems/SYS04_cpp_int8_convolution.ipynb) → PRJ02
 - **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
-- **從訊號到 AI**：[DSP00](curriculum/01_beginner/00_hello_signal.ipynb) → [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) → [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) → [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
+- **從訊號到 AI**：[DSP00](curriculum/01_dsp_basics/00_hello_signal.ipynb) → [DSP01](curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_dsp_basics/02_fft_intuition.ipynb) → [DSP04](curriculum/01_dsp_basics/04_filtering_basics.ipynb) → [DSP05](curriculum/01_dsp_basics/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
 
 ## FND｜基礎工具：Python、NumPy、數學（P2，0/10）
 
@@ -31,22 +31,22 @@ P1 優先製作，P2 其次，P3 之後。
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ✅ | [DSP00](curriculum/01_beginner/00_hello_signal.ipynb) | 訊號是什麼 |
-| ✅ | [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) | 取樣與混疊 |
-| ✅ | [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) | FFT 直覺 |
-| ✅ | [DSP03](curriculum/01_beginner/03_windowing_and_leakage.ipynb) | 頻譜洩漏與窗函數 |
-| ✅ | [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) | 濾波入門 |
-| ✅ | [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) | STFT 頻譜圖 |
-| ✅ | [DSP06](curriculum/01_beginner/06_wavelet_denoising.ipynb) | 小波去噪 |
-| ✅ | [DSP07](curriculum/01_beginner/07_ecg_capstone.ipynb) | ECG 專題 |
-| ✅ | [DSP08](curriculum/02_advanced/08_reconstruction_and_quantization.ipynb) | 重建與量化 |
-| ✅ | [DSP09](curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲與循環卷積 |
-| ✅ | [DSP10](curriculum/02_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與穩定性 |
-| ✅ | [DSP11](curriculum/02_advanced/11_psd_and_welch.ipynb) | PSD 與 Welch |
-| ✅ | [DSP12](curriculum/02_advanced/12_fir_filter_design.ipynb) | FIR 設計 |
-| ✅ | [DSP13](curriculum/02_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波 |
-| ✅ | [DSP14](curriculum/02_advanced/14_parametric_spectral_ar.ipynb) | AR 參數化譜估計 |
-| ✅ | [DSP15](curriculum/02_advanced/15_multirate_dsp.ipynb) | 多速率處理 |
+| ✅ | [DSP00](curriculum/01_dsp_basics/00_hello_signal.ipynb) | 訊號是什麼 |
+| ✅ | [DSP01](curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb) | 取樣與混疊 |
+| ✅ | [DSP02](curriculum/01_dsp_basics/02_fft_intuition.ipynb) | FFT 直覺 |
+| ✅ | [DSP03](curriculum/01_dsp_basics/03_windowing_and_leakage.ipynb) | 頻譜洩漏與窗函數 |
+| ✅ | [DSP04](curriculum/01_dsp_basics/04_filtering_basics.ipynb) | 濾波入門 |
+| ✅ | [DSP05](curriculum/01_dsp_basics/05_stft_spectrogram.ipynb) | STFT 頻譜圖 |
+| ✅ | [DSP06](curriculum/01_dsp_basics/06_wavelet_denoising.ipynb) | 小波去噪 |
+| ✅ | [DSP07](curriculum/01_dsp_basics/07_ecg_capstone.ipynb) | ECG 專題 |
+| ✅ | [DSP08](curriculum/02_dsp_advanced/08_reconstruction_and_quantization.ipynb) | 重建與量化 |
+| ✅ | [DSP09](curriculum/02_dsp_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲與循環卷積 |
+| ✅ | [DSP10](curriculum/02_dsp_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與穩定性 |
+| ✅ | [DSP11](curriculum/02_dsp_advanced/11_psd_and_welch.ipynb) | PSD 與 Welch |
+| ✅ | [DSP12](curriculum/02_dsp_advanced/12_fir_filter_design.ipynb) | FIR 設計 |
+| ✅ | [DSP13](curriculum/02_dsp_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波 |
+| ✅ | [DSP14](curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb) | AR 參數化譜估計 |
+| ✅ | [DSP15](curriculum/02_dsp_advanced/15_multirate_dsp.ipynb) | 多速率處理 |
 
 ## ML｜機器學習基礎（P2，0/10）
 

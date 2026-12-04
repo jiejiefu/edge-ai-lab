@@ -167,7 +167,7 @@ def build_notebooks() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     nav_root = '<a href="../index.html">← 回首頁</a> <a href="index.html">課程總覽</a> <a href="../interactive/index.html">互動實驗室</a> <a href="../solutions/index.html">練習解答</a>'
 
-    groups = [("01_beginner", "基礎篇 (Beginner)"), ("02_advanced", "進階篇 (Advanced)")]
+    groups = [("01_dsp_basics", "基礎篇 (Beginner)"), ("02_dsp_advanced", "進階篇 (Advanced)")]
     index_sections: list[str] = []
 
     for folder, label in groups:
@@ -236,7 +236,7 @@ def build_notebooks() -> None:
 def rewrite_solution_links(md_text: str) -> str:
     """Rewrite repo-relative links in solutions/*.md to work inside docs/solutions/."""
     md_text = re.sub(
-        r"\(\.\./curriculum/(?:01_beginner|02_advanced)/([^)]+)\.ipynb\)",
+        r"\(\.\./curriculum/(?:01_dsp_basics|02_dsp_advanced)/([^)]+)\.ipynb\)",
         r"(../curriculum/\1.html)",
         md_text,
     )

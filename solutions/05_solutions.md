@@ -1,6 +1,6 @@
 # 05｜小波去噪與小波封包：實戰題解
 
-> **對應單元**：[06 小波去噪](../curriculum/01_beginner/06_wavelet_denoising.ipynb)  
+> **對應單元**：[06 小波去噪](../curriculum/01_dsp_basics/06_wavelet_denoising.ipynb)  
 > **原理筆記**：[05-wavelets.md](../docs/math_notes/05-wavelets.md) ｜ **驗證腳本**：`python solutions/05_solutions_demo.py`（需 `PyWavelets`）
 
 ---

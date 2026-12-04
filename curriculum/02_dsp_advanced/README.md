@@ -1,6 +1,6 @@
 # 進階實戰與工程專題（Jupyter Notebooks）
 
-這套進階單元延續 [01_beginner](../01_beginner/README.md) 的「**生活直覺 → 視覺化圖表 → 動手改參數 → 常見工程陷阱**」風格，帶你深入數位訊號處理在真實工程中最常遇到、也最實用的 8 個主題。
+這套進階單元延續 [01_dsp_basics](../01_dsp_basics/README.md) 的「**生活直覺 → 視覺化圖表 → 動手改參數 → 常見工程陷阱**」風格，帶你深入數位訊號處理在真實工程中最常遇到、也最實用的 8 個主題。
 
 > 若需要查閱原始論文風格的嚴謹數學推導與數值驗證表，可前往 [docs/archive_articles/](../../docs/archive_articles/) 與 [solutions/](../../solutions/)。
 

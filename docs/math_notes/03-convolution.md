@@ -1,6 +1,6 @@
 # 03｜卷積定理、群延遲與線性相位的數學筆記
 
-> **建議先看互動式 Notebook**：[04 濾波入門](../../curriculum/01_beginner/04_filtering_basics.ipynb)、[09 相位延遲與循環卷積](../../curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb)  
+> **建議先看互動式 Notebook**：[04 濾波入門](../../curriculum/01_dsp_basics/04_filtering_basics.ipynb)、[09 相位延遲與循環卷積](../../curriculum/02_dsp_advanced/09_phase_delay_and_circular_conv.ipynb)  
 > **實戰題解**：[03_solutions.md](../../solutions/03_solutions.md) ｜ **圖表腳本**：`python scripts/03_convolution_demo.py`
 
 ---
