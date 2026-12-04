@@ -16,6 +16,16 @@ def main():
         raise SystemExit("git fetch failed; the status below would be stale")
     _, refs = git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin")
     touched = defaultdict(list)
+    seen = set()
+    print("## 留言")
+    for ref in ["origin/main", *refs.splitlines()]:
+        _, names = git("ls-tree", "-r", "--name-only", ref, "collab/messages")
+        for name in names.splitlines():
+            if name.endswith("README.md") or name in seen:
+                continue
+            seen.add(name)
+            _, text = git("-c", "core.quotepath=false", "show", f"{ref}:{name}")
+            print(f"\n{name}（{ref}）\n{text}")
     for ref in refs.splitlines():
         if ref in ("origin", "origin/HEAD", "origin/main"):
             continue
