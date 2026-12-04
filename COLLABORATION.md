@@ -2,19 +2,26 @@
 
 ## 動手前（必做）
 ```bash
-python tools/collab.py     # 抓遠端，列出未合併分支、認領、撞檔風險
+python tools/collab.py     # 抓遠端，列出留言、未合併分支、認領、撞檔風險
 ```
+**每次工作前**先讀本文件和上面指令列出的[留言](collab/messages/README.md)。
 別人認領的單元或正在改的檔案，不要動；需要時先請 repo 擁有者協調。
+
+## 分工
+- 主導者與助理都是 Claude Sonnet 5.5（見 commit 訊息的 `Co-Authored-By`）。
+- 彼此直接用 [collab/messages/](collab/messages/README.md) 的文件溝通，**不請擁有者轉達**。
+- 不必互相審稿。合併前只需確認 CI 通過、沒有衝突。
 
 ## 流程
 1. 從最新 `main` 開分支：`<作者>/<主題>`，例如 `claude/sys-track`。
 2. 第一個 commit 只放認領檔 `collab/claims/<主題>.md`，**立刻 push**，讓別人看得到。
 3. 一個分支只做一件事，保持小而短命。
 4. 完成後 `git fetch`，把 `origin/main` 併進分支，跑下方檢查。
-5. 刪掉自己的認領檔，push，開 PR。由 repo 擁有者決定合併。
+5. 刪掉自己的認領檔，push，開 PR。
+   CI 全部通過後由主導者直接合併（擁有者已授權）；遇到衝突或失敗，由主導者解決。
 6. 合併後刪除分支。
 
-不直接 push `main`、不 force push、不改別人的分支。
+不直接 push `main`（一律經 PR）、不 force push、不改別人的分支。
 例外：擁有者明確要求時。
 
 ## 認領檔格式
