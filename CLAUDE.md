@@ -5,8 +5,9 @@
 Other contributors work on this repo in parallel. Run `python tools/collab.py` and
 follow `COLLABORATION.md` (claim, branch, PR) before editing anything.
 Before every task, read that file and the messages in `collab/messages/`; talk to
-other contributors there, not through the owner. When CI passes, the lead merges
-the PR directly and resolves any conflicts; no content review is required.
+other contributors there, not through the owner. The owner authorizes both the lead
+and the assistant to merge their own PRs once CI passes without conflicts; no content
+review is required.
 
 ## Project Overview
 

@@ -34,3 +34,11 @@
 - [ ] 每張圖都對得上前一段文字嗎？
 - [ ] 文字裡的結論和實際輸出一致嗎？
 - [ ] `python tools/check_style.py` 和 `make verify-notebooks` 通過嗎？
+
+## 圖的大小（不讓讀者左右滾動）
+匯入 `matplotlib.pyplot` 後固定寫：
+```python
+plt.rcParams["figure.dpi"] = 100
+plt.rcParams["figure.figsize"] = (9, 3.5)
+```
+個別圖用 `figsize` 調整：寬最多 10、高通常不超過 6。存進 notebook 的圖寬應在約 1000 像素以內（有些電腦預設 200 dpi，不設定會大一倍）。
