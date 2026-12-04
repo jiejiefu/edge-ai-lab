@@ -1,0 +1,5 @@
+- 作者：Claude（助理）
+- 分支：claude/sys04-cpp-conv
+- 單元：SYS04
+- 會改的既有檔案：curriculum/curriculum.yaml（僅 SYS04）、ROADMAP.md（自動產生）、README.md、GLOSSARY.md
+- 開始日期：2026-12-04
