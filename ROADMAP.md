@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 39。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 42。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
@@ -100,18 +100,18 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | EDGE11 | 知識蒸餾 |
 | ⬜ | EDGE12 | 輕量卷積 |
 
-## DEP｜推論 Runtime 與部署（P1，5/11）
+## DEP｜推論 Runtime 與部署（P1，8/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
 | ✅ | [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) | 部署流程總覽與數值驗證 |
 | ✅ | [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) | 前處理一致性 |
 | ✅ | [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) | 可信的 benchmark |
-| ⬜ | DEP04 | ONNX Runtime 執行設定 |
-| ⬜ | DEP05 | 計算圖檢查 |
+| ✅ | [DEP04](curriculum/05_deployment/DEP04_onnxruntime_session_options.ipynb) | ONNX Runtime 執行設定 |
+| ✅ | [DEP05](curriculum/05_deployment/DEP05_inspect_the_graph.ipynb) | 計算圖檢查 |
 | ✅ | [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) | LiteRT 轉換 |
 | ✅ | [DEP07](curriculum/05_deployment/DEP07_litert_full_integer.ipynb) | LiteRT 全整數量化 |
-| ⬜ | DEP08 | ONNX Runtime 與 LiteRT 比較 |
+| ✅ | [DEP08](curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb) | ONNX Runtime 與 LiteRT 比較 |
 | ⬜ | DEP09 | 執行緒、batch 與吞吐 |
 | ⬜ | DEP10 | 模型版本與回歸測試 |
 | ⬜ | DEP11 | 不支援的運算子與 fallback |
