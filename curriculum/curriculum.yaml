@@ -227,6 +227,7 @@ tracks:
     path: curriculum/06_systems/SYS03_roofline.ipynb
   - id: SYS04
     title: C++ 手寫 int8 卷積
+    path: curriculum/06_systems/SYS04_cpp_int8_convolution.ipynb
     source: 'edge_deploy_mini: cpp/quant_demo.cpp'
   - id: SYS05
     title: 記憶體所有權與 RAII
