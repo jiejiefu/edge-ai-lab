@@ -9,6 +9,10 @@ import nbformat
 from nbclient import NotebookClient
 
 
+# 轉換工具綁定特定版本的 PyTorch，用獨立環境與獨立 CI 工作執行
+LITERT_UNITS = ("DEP06_",)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify beginner notebooks execute without errors.")
     parser.add_argument(
@@ -16,10 +20,20 @@ def main() -> int:
         action="store_true",
         help="Write executed cell outputs back to the .ipynb files.",
     )
+    parser.add_argument(
+        "--litert",
+        action="store_true",
+        help="Run only the notebooks that need requirements-litert.txt.",
+    )
     args = parser.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     notebooks = sorted(glob.glob(os.path.join(root, "curriculum", "*", "*.ipynb")))
+    notebooks = [
+        path
+        for path in notebooks
+        if os.path.basename(path).startswith(LITERT_UNITS) == args.litert
+    ]
     if not notebooks:
         print("No notebooks found in curriculum/*/", file=sys.stderr)
         return 1

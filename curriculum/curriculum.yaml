@@ -156,6 +156,7 @@ tracks:
     source: 'edge_deploy_mini: inspect_graph.py'
   - id: EDGE05
     title: 靜態與動態量化
+    path: curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb
     source: 'edge_deploy_mini: quantize.py'
   - id: EDGE06
     title: 校準方法
@@ -164,6 +165,7 @@ tracks:
     source: 'edge_deploy_mini: quantize.py'
   - id: EDGE08
     title: 混合精度掃描
+    path: curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb
     source: 'edge_deploy_mini: sensitivity.py'
   - id: EDGE09
     title: 量化感知訓練
@@ -196,6 +198,7 @@ tracks:
     source: 'edge_deploy_mini: inspect_graph.py'
   - id: DEP06
     title: LiteRT 轉換
+    path: curriculum/05_deployment/DEP06_litert_conversion.ipynb
     source: 'edge_deploy_mini: convert_litert.py'
   - id: DEP07
     title: LiteRT 全整數量化
