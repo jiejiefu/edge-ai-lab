@@ -215,10 +215,13 @@ tracks:
   units:
   - id: SYS01
     title: 參數量與 MACs
+    path: curriculum/06_systems/SYS01_params_and_macs.ipynb
   - id: SYS02
     title: 記憶體峰值與 activation
+    path: curriculum/06_systems/SYS02_memory_peak.ipynb
   - id: SYS03
     title: roofline 與記憶體頻寬
+    path: curriculum/06_systems/SYS03_roofline.ipynb
   - id: SYS04
     title: C++ 手寫 int8 卷積
     source: 'edge_deploy_mini: cpp/quant_demo.cpp'
