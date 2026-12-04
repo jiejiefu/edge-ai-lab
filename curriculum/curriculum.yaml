@@ -196,8 +196,10 @@ tracks:
     source: 'edge_deploy_mini: benchmark.py'
   - id: DEP04
     title: ONNX Runtime 執行設定
+    path: curriculum/05_deployment/DEP04_onnxruntime_session_options.ipynb
   - id: DEP05
     title: 計算圖檢查
+    path: curriculum/05_deployment/DEP05_inspect_the_graph.ipynb
     source: 'edge_deploy_mini: inspect_graph.py'
   - id: DEP06
     title: LiteRT 轉換
@@ -209,6 +211,7 @@ tracks:
     source: 'edge_deploy_mini: convert_litert.py'
   - id: DEP08
     title: ONNX Runtime 與 LiteRT 比較
+    path: curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb
     source: 'edge_deploy_mini: benchmark.py'
   - id: DEP09
     title: 執行緒、batch 與吞吐
