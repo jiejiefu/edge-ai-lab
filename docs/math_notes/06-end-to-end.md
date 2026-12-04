@@ -1,6 +1,6 @@
 # 06｜端到端 ECG 管線設計筆記
 
-> **建議先看互動式 Notebook**：[07 ECG 實戰專題](../../curriculum/01_beginner/07_ecg_capstone.ipynb)  
+> **建議先看互動式 Notebook**：[07 ECG 實戰專題](../../curriculum/01_dsp_basics/07_ecg_capstone.ipynb)  
 > **實戰題解**：[06_solutions.md](../../solutions/06_solutions.md) ｜ **圖表腳本**：`python scripts/06_end_to_end_demo.py`
 
 ---

@@ -1,6 +1,6 @@
 # 09｜FIR 濾波器設計的數學筆記
 
-> **建議先看互動式 Notebook**：[12 FIR 濾波器設計](../../curriculum/02_advanced/12_fir_filter_design.ipynb)  
+> **建議先看互動式 Notebook**：[12 FIR 濾波器設計](../../curriculum/02_dsp_advanced/12_fir_filter_design.ipynb)  
 > **實戰題解**：[09_solutions.md](../../solutions/09_solutions.md) ｜ **圖表腳本**：`python scripts/09_fir_design_demo.py`
 
 ---

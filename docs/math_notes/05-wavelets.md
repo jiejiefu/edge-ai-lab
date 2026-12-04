@@ -1,6 +1,6 @@
 # 05｜小波變換與多解析度分析的數學筆記
 
-> **建議先看互動式 Notebook**：[06 小波去噪](../../curriculum/01_beginner/06_wavelet_denoising.ipynb)  
+> **建議先看互動式 Notebook**：[06 小波去噪](../../curriculum/01_dsp_basics/06_wavelet_denoising.ipynb)  
 > **實戰題解**：[05_solutions.md](../../solutions/05_solutions.md) ｜ **圖表腳本**：`python scripts/05_wavelets_demo.py`（需 `PyWavelets`）
 
 ---

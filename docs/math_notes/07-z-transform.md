@@ -1,6 +1,6 @@
 # 07｜Z 轉換、極零點與雙線性轉換的數學筆記
 
-> **建議先看互動式 Notebook**：[10 Z 轉換與穩定性](../../curriculum/02_advanced/10_z_transform_and_stability.ipynb)  
+> **建議先看互動式 Notebook**：[10 Z 轉換與穩定性](../../curriculum/02_dsp_advanced/10_z_transform_and_stability.ipynb)  
 > **實戰題解**：[07_solutions.md](../../solutions/07_solutions.md) ｜ **圖表腳本**：`python scripts/07_ztransform_demo.py`
 
 ---

@@ -122,7 +122,7 @@ for md_file in "${MD_FILES[@]}"; do
   printf ' html'
   built_html=$((built_html + 1))
 
-  # The figures are referenced as assets/... from within curriculum/02_advanced/, so the
+  # The figures are referenced as assets/... from within curriculum/02_dsp_advanced/, so the
   # resource path has to include the repository root as well.
   if [ "$have_xelatex" -eq 0 ]; then
     printf ' [no xelatex]'
