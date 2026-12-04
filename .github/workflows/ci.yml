@@ -4,20 +4,30 @@ on:
   pull_request:
   push:
     branches: ["main"]
+  schedule:
+    - cron: "17 19 * * 0" # 台北時間週一 03:17：全跑一次，抓套件改版造成的問題
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # PR 有新 commit 就取消舊的；main 每次都跑完，否則被取消的改動不會再被檢查
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    outputs:
+      main_run: ${{ steps.select.outputs.main_run }}
+      main_files: ${{ steps.select.outputs.main_files }}
+      litert_run: ${{ steps.select.outputs.litert_run }}
+      litert_files: ${{ steps.select.outputs.litert_files }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 選 notebook 時要和先前的 commit 比較
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -26,9 +36,16 @@ jobs:
       - run: pip install nbformat PyYAML
       - run: python tools/check_style.py
       - run: python tools/curriculum.py --check
+      - name: 選出要執行的 notebook
+        id: select
+        env:
+          # PR：HEAD 是合併預覽，HEAD^1 是目標分支。push：和推送前比。其他事件留空＝全跑
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: python tools/ci_select.py --base "$BASE"
 
   notebooks:
     needs: checks
+    if: needs.checks.outputs.main_run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -40,10 +57,13 @@ jobs:
           cache-dependency-path: "requirements*.txt"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt -r requirements-dl.txt -r requirements-tf.txt nbclient nbformat ipykernel
-      - run: python tools/verify_notebooks.py
+      - run: python tools/verify_notebooks.py $FILES
+        env:
+          FILES: ${{ needs.checks.outputs.main_files }} # 空字串＝全部
 
   litert:
     needs: checks
+    if: needs.checks.outputs.litert_run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -54,4 +74,6 @@ jobs:
           cache: pip
           cache-dependency-path: "requirements-litert.txt"
       - run: pip install -r requirements-litert.txt
-      - run: python tools/verify_notebooks.py --litert
+      - run: python tools/verify_notebooks.py --litert $FILES
+        env:
+          FILES: ${{ needs.checks.outputs.litert_files }}

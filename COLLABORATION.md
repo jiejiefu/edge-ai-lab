@@ -49,4 +49,7 @@ python tools/curriculum.py --check
 make verify-notebooks
 ```
 
+CI 在 PR 和 `main` 上**只執行改到的 notebook**；改到 `requirements*.txt`、CI 或驗證工具時才全跑，另外每週一自動全跑一次。
+需要立刻全跑時，在 GitHub 的 Actions 頁面手動執行 CI。選擇規則寫在 `tools/ci_select.py`。
+
 寫作規範：[NOTEBOOK_GUIDE.md](NOTEBOOK_GUIDE.md)　編號規則：[CONTRIBUTING.md](CONTRIBUTING.md)
