@@ -1,5 +1,0 @@
-- 作者：主導者
-- 分支：claude/figure-sizes
-- 單元：圖片尺寸修正（DL01–04、EDGE、DEP02/03、SYS01–04、DSP10；不碰 SYS05/06）
-- 會改的既有檔案：上述 notebook、COLLABORATION.md、CLAUDE.md、NOTEBOOK_GUIDE.md、collab/messages
-- 開始日期：2026-12-04
