@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 35。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 36。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
@@ -100,7 +100,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | EDGE11 | 知識蒸餾 |
 | ⬜ | EDGE12 | 輕量卷積 |
 
-## DEP｜推論 Runtime 與部署（P1，4/11）
+## DEP｜推論 Runtime 與部署（P1，5/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
@@ -110,7 +110,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | DEP04 | ONNX Runtime 執行設定 |
 | ⬜ | DEP05 | 計算圖檢查 |
 | ✅ | [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) | LiteRT 轉換 |
-| ⬜ | DEP07 | LiteRT 全整數量化 |
+| ✅ | [DEP07](curriculum/05_deployment/DEP07_litert_full_integer.ipynb) | LiteRT 全整數量化 |
 | ⬜ | DEP08 | ONNX Runtime 與 LiteRT 比較 |
 | ⬜ | DEP09 | 執行緒、batch 與吞吐 |
 | ⬜ | DEP10 | 模型版本與回歸測試 |

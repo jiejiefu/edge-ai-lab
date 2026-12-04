@@ -8,7 +8,7 @@ import sys
 
 
 # 轉換工具綁定特定版本的 PyTorch，用獨立環境與獨立 CI 工作執行
-LITERT_UNITS = ("DEP06_",)
+LITERT_UNITS = ("DEP06_", "DEP07_")
 
 
 def main() -> int:
