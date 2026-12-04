@@ -1,5 +1,0 @@
-- 作者：助理
-- 分支：claude/sys-friendlier
-- 單元：SYS01, SYS02, SYS03, SYS04
-- 會改的既有檔案：上述四本 notebook、SYS04 下一步連結
-- 開始日期：2026-12-04
