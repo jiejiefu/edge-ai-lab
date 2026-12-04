@@ -3,12 +3,12 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 27。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 30。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
 
-- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → SYS01 → SYS04 → PRJ02
+- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → [SYS01](curriculum/06_systems/SYS01_params_and_macs.ipynb) → SYS04 → PRJ02
 - **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
 - **從訊號到 AI**：[DSP00](curriculum/01_beginner/00_hello_signal.ipynb) → [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) → [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) → [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
 
@@ -116,13 +116,13 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | DEP10 | 模型版本與回歸測試 |
 | ⬜ | DEP11 | 不支援的運算子與 fallback |
 
-## SYS｜系統：C++、記憶體、硬體（P2，0/11）
+## SYS｜系統：C++、記憶體、硬體（P2，3/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | SYS01 | 參數量與 MACs |
-| ⬜ | SYS02 | 記憶體峰值與 activation |
-| ⬜ | SYS03 | roofline 與記憶體頻寬 |
+| ✅ | [SYS01](curriculum/06_systems/SYS01_params_and_macs.ipynb) | 參數量與 MACs |
+| ✅ | [SYS02](curriculum/06_systems/SYS02_memory_peak.ipynb) | 記憶體峰值與 activation |
+| ✅ | [SYS03](curriculum/06_systems/SYS03_roofline.ipynb) | roofline 與記憶體頻寬 |
 | ⬜ | SYS04 | C++ 手寫 int8 卷積 |
 | ⬜ | SYS05 | 記憶體所有權與 RAII |
 | ⬜ | SYS06 | Sanitizer 抓記憶體錯誤 |
