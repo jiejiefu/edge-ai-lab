@@ -242,6 +242,7 @@ tracks:
     source: 'edge_deploy_mini: cpp/quant_demo.cpp'
   - id: SYS06
     title: Sanitizer 抓記憶體錯誤
+    path: curriculum/06_systems/SYS06_sanitizers.ipynb
     source: 'edge_deploy_mini: cpp/quant_demo.cpp'
   - id: SYS07
     title: ONNX Runtime C++ API
