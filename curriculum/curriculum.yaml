@@ -202,6 +202,7 @@ tracks:
     source: 'edge_deploy_mini: convert_litert.py'
   - id: DEP07
     title: LiteRT 全整數量化
+    path: curriculum/05_deployment/DEP07_litert_full_integer.ipynb
     source: 'edge_deploy_mini: convert_litert.py'
   - id: DEP08
     title: ONNX Runtime 與 LiteRT 比較

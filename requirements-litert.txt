@@ -5,3 +5,4 @@ matplotlib
 nbclient
 nbformat
 ipykernel
+torchao==0.18.0
