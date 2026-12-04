@@ -63,3 +63,7 @@
 | 執行環境 | Runtime | 在裝置上讀模型並執行的程式 | DEP06 |
 | LiteRT | LiteRT | Google 的裝置端執行環境，用 .tflite 檔 | DEP06 |
 | 張量 | Tensor | 模型裡傳遞的多維陣列 | DEP06 |
+| 全整數量化 | Full-integer quantization | 權重和中間值都用整數算 | DEP07 |
+| 量化器 | Quantizer | 「要怎麼量化」的設定 | DEP07 |
+| 刻度 | Scale | 整數的一格代表多少 | DEP07 |
+| 零點 | Zero point | 代表 0 的那個整數 | DEP07 |
