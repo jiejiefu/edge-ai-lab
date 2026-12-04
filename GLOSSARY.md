@@ -66,6 +66,10 @@
 | A/A 測試 | A/A test | 自己和自己比，量出雜訊 | DEP03 |
 | 吞吐量 | Throughput | 每秒處理多少 | DEP03 |
 | 執行緒 | Thread | 同時做事的工人 | DEP03 |
+| 執行設定 | Session options | 建立 Session 時可調的旋鈕 | DEP04 |
+| 執行後端 | Execution provider | 實際負責運算的硬體介面 | DEP04 |
+| 運算子集版本 | Opset | 運算子定義的版本 | DEP05 |
+| 形狀 | Shape | 每個方向有幾格 | DEP05 |
 | 執行環境 | Runtime | 在裝置上讀模型並執行的程式 | DEP06 |
 | LiteRT | LiteRT | Google 的裝置端執行環境，用 .tflite 檔 | DEP06 |
 | 張量 | Tensor | 模型裡傳遞的多維陣列 | DEP06 |

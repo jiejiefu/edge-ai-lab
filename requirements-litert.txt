@@ -6,3 +6,6 @@ nbclient
 nbformat
 ipykernel
 torchao==0.18.0
+onnx
+onnxruntime
+onnxscript==0.7.2
