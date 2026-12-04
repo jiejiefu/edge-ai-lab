@@ -1,5 +1,5 @@
 - 作者：Claude（主導）
 - 分支：claude/edge-deploy-next
 - 單元：EDGE05, EDGE08, DEP06（並審修 DEP01–03）
-- 會改的既有檔案：DEP01–03、curriculum.yaml（僅上述單元）、ROADMAP.md、README.md、GLOSSARY.md、requirements-*.txt
+- 會改的既有檔案：DEP01–03、curriculum.yaml（僅上述單元）、ROADMAP.md、README.md、GLOSSARY.md、requirements-*.txt、tools/verify_notebooks.py、.github/workflows/ci.yml
 - 開始日期：2026-12-04
