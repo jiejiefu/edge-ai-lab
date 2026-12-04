@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 36。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 39。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
@@ -83,17 +83,17 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | DL13 | Autoencoder |
 | ⬜ | DL14 | Attention 直覺 |
 
-## EDGE｜模型最佳化：量化與壓縮（P1，5/12）
+## EDGE｜模型最佳化：量化與壓縮（P1，8/12）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
 | ✅ | [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) | ONNX 匯出與延遲 |
 | ✅ | [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
 | ✅ | [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層敏感度 |
-| ⬜ | EDGE04 | 圖最佳化與運算融合 |
+| ✅ | [EDGE04](curriculum/04_edge_ai/EDGE04_graph_optimization_and_fusion.ipynb) | 圖最佳化與運算融合 |
 | ✅ | [EDGE05](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) | 靜態與動態量化 |
-| ⬜ | EDGE06 | 校準方法 |
-| ⬜ | EDGE07 | per-tensor 與 per-channel |
+| ✅ | [EDGE06](curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb) | 校準方法 |
+| ✅ | [EDGE07](curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb) | per-tensor 與 per-channel |
 | ✅ | [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
 | ⬜ | EDGE09 | 量化感知訓練 |
 | ⬜ | EDGE10 | 剪枝 |
