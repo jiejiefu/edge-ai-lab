@@ -41,6 +41,12 @@
 | 所有權 | Ownership | 誰負責歸還 | SYS05 |
 | 參考 | Reference | 原本那一份的別名，借來用、不接手 | SYS05 |
 | 記憶體池 | Memory arena | 先借一大塊，重複分配使用 | SYS05 |
+| Sanitizer | Sanitizer | 編譯時加裝的執行期偵測器 | SYS06 |
+| 越界 | Out of bounds | 讀寫超出資料的範圍 | SYS06 |
+| 釋放後使用 | Use after free | 還了之後又拿來用 | SYS06 |
+| 重複釋放 | Double free | 同一塊還兩次 | SYS06 |
+| 未定義行為 | Undefined behavior | C++ 不保證結果的操作 | SYS06 |
+| 邊界情況 | Edge case | 容易出錯的特殊輸入 | SYS06 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |
