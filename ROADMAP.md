@@ -3,12 +3,12 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 30。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 33。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
 
-- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → EDGE05 → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → EDGE08 → DEP06 → [SYS01](curriculum/06_systems/SYS01_params_and_macs.ipynb) → SYS04 → PRJ02
+- **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → [EDGE05](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) → [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) → [SYS01](curriculum/06_systems/SYS01_params_and_macs.ipynb) → SYS04 → PRJ02
 - **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
 - **從訊號到 AI**：[DSP00](curriculum/01_beginner/00_hello_signal.ipynb) → [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) → [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) → [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
 
@@ -83,7 +83,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | DL13 | Autoencoder |
 | ⬜ | DL14 | Attention 直覺 |
 
-## EDGE｜模型最佳化：量化與壓縮（P1，3/12）
+## EDGE｜模型最佳化：量化與壓縮（P1，5/12）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
@@ -91,16 +91,16 @@ P1 優先製作，P2 其次，P3 之後。
 | ✅ | [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
 | ✅ | [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層敏感度 |
 | ⬜ | EDGE04 | 圖最佳化與運算融合 |
-| ⬜ | EDGE05 | 靜態與動態量化 |
+| ✅ | [EDGE05](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) | 靜態與動態量化 |
 | ⬜ | EDGE06 | 校準方法 |
 | ⬜ | EDGE07 | per-tensor 與 per-channel |
-| ⬜ | EDGE08 | 混合精度掃描 |
+| ✅ | [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
 | ⬜ | EDGE09 | 量化感知訓練 |
 | ⬜ | EDGE10 | 剪枝 |
 | ⬜ | EDGE11 | 知識蒸餾 |
 | ⬜ | EDGE12 | 輕量卷積 |
 
-## DEP｜推論 Runtime 與部署（P1，3/11）
+## DEP｜推論 Runtime 與部署（P1，4/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
@@ -109,7 +109,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ✅ | [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) | 可信的 benchmark |
 | ⬜ | DEP04 | ONNX Runtime 執行設定 |
 | ⬜ | DEP05 | 計算圖檢查 |
-| ⬜ | DEP06 | LiteRT 轉換 |
+| ✅ | [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) | LiteRT 轉換 |
 | ⬜ | DEP07 | LiteRT 全整數量化 |
 | ⬜ | DEP08 | ONNX Runtime 與 LiteRT 比較 |
 | ⬜ | DEP09 | 執行緒、batch 與吞吐 |

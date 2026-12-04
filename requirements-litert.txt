@@ -1,0 +1,7 @@
+litert-torch==0.10.0
+ai-edge-litert
+scikit-learn
+matplotlib
+nbclient
+nbformat
+ipykernel

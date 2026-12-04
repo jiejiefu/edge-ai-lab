@@ -30,8 +30,10 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [EDGE01_onnx_export_and_latency](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) | ONNX 匯出與延遲量測 |
 | [EDGE02_quantization](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
 | [EDGE03_per_layer_sensitivity](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層量化敏感度分析 |
+| [EDGE05_static_vs_dynamic_quantization](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) | 靜態與動態量化 |
+| [EDGE08_mixed_precision_sweep](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
 
-每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）
+每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）。DEP06 請另開 venv 安裝 `-r requirements-litert.txt`
 
 ## 部署 Deployment
 
@@ -40,8 +42,9 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DEP01_deployment_flow_and_verification](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) | 部署流程與數值驗證 |
 | [DEP02_preprocessing_consistency](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) | 前處理一致性 |
 | [DEP03_trustworthy_benchmark](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) | 可信的 benchmark |
+| [DEP06_litert_conversion](curriculum/05_deployment/DEP06_litert_conversion.ipynb) | LiteRT 轉換（需獨立環境） |
 
-**規劃中**：激活函數、優化器、正規化、輕量架構、LiteRT、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
+**規劃中**：激活函數、優化器、正規化、輕量架構、LiteRT 量化、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
 
 ## 訊號處理 DSP
 
