@@ -1,0 +1,5 @@
+- 作者：助理
+- 分支：claude/ci-faster
+- 單元：無（CI 加速，擁有者要求）
+- 會改的既有檔案：.github/workflows/ci.yml, tools/verify_notebooks.py, COLLABORATION.md
+- 開始日期：2026-12-04
