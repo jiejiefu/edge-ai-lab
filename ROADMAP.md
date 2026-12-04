@@ -3,14 +3,14 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 35。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 42。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
 
 - **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → [EDGE05](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) → [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) → [SYS01](curriculum/06_systems/SYS01_params_and_macs.ipynb) → [SYS04](curriculum/06_systems/SYS04_cpp_int8_convolution.ipynb) → PRJ02
 - **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → DL05 → DL06 → DL07 → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → DL10 → DL11 → DL12
-- **從訊號到 AI**：[DSP00](curriculum/01_beginner/00_hello_signal.ipynb) → [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) → [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) → [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
+- **從訊號到 AI**：[DSP00](curriculum/01_dsp_basics/00_hello_signal.ipynb) → [DSP01](curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_dsp_basics/02_fft_intuition.ipynb) → [DSP04](curriculum/01_dsp_basics/04_filtering_basics.ipynb) → [DSP05](curriculum/01_dsp_basics/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
 
 ## FND｜基礎工具：Python、NumPy、數學（P2，0/10）
 
@@ -31,22 +31,22 @@ P1 優先製作，P2 其次，P3 之後。
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ✅ | [DSP00](curriculum/01_beginner/00_hello_signal.ipynb) | 訊號是什麼 |
-| ✅ | [DSP01](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) | 取樣與混疊 |
-| ✅ | [DSP02](curriculum/01_beginner/02_fft_intuition.ipynb) | FFT 直覺 |
-| ✅ | [DSP03](curriculum/01_beginner/03_windowing_and_leakage.ipynb) | 頻譜洩漏與窗函數 |
-| ✅ | [DSP04](curriculum/01_beginner/04_filtering_basics.ipynb) | 濾波入門 |
-| ✅ | [DSP05](curriculum/01_beginner/05_stft_spectrogram.ipynb) | STFT 頻譜圖 |
-| ✅ | [DSP06](curriculum/01_beginner/06_wavelet_denoising.ipynb) | 小波去噪 |
-| ✅ | [DSP07](curriculum/01_beginner/07_ecg_capstone.ipynb) | ECG 專題 |
-| ✅ | [DSP08](curriculum/02_advanced/08_reconstruction_and_quantization.ipynb) | 重建與量化 |
-| ✅ | [DSP09](curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲與循環卷積 |
-| ✅ | [DSP10](curriculum/02_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與穩定性 |
-| ✅ | [DSP11](curriculum/02_advanced/11_psd_and_welch.ipynb) | PSD 與 Welch |
-| ✅ | [DSP12](curriculum/02_advanced/12_fir_filter_design.ipynb) | FIR 設計 |
-| ✅ | [DSP13](curriculum/02_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波 |
-| ✅ | [DSP14](curriculum/02_advanced/14_parametric_spectral_ar.ipynb) | AR 參數化譜估計 |
-| ✅ | [DSP15](curriculum/02_advanced/15_multirate_dsp.ipynb) | 多速率處理 |
+| ✅ | [DSP00](curriculum/01_dsp_basics/00_hello_signal.ipynb) | 訊號是什麼 |
+| ✅ | [DSP01](curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb) | 取樣與混疊 |
+| ✅ | [DSP02](curriculum/01_dsp_basics/02_fft_intuition.ipynb) | FFT 直覺 |
+| ✅ | [DSP03](curriculum/01_dsp_basics/03_windowing_and_leakage.ipynb) | 頻譜洩漏與窗函數 |
+| ✅ | [DSP04](curriculum/01_dsp_basics/04_filtering_basics.ipynb) | 濾波入門 |
+| ✅ | [DSP05](curriculum/01_dsp_basics/05_stft_spectrogram.ipynb) | STFT 頻譜圖 |
+| ✅ | [DSP06](curriculum/01_dsp_basics/06_wavelet_denoising.ipynb) | 小波去噪 |
+| ✅ | [DSP07](curriculum/01_dsp_basics/07_ecg_capstone.ipynb) | ECG 專題 |
+| ✅ | [DSP08](curriculum/02_dsp_advanced/08_reconstruction_and_quantization.ipynb) | 重建與量化 |
+| ✅ | [DSP09](curriculum/02_dsp_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲與循環卷積 |
+| ✅ | [DSP10](curriculum/02_dsp_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與穩定性 |
+| ✅ | [DSP11](curriculum/02_dsp_advanced/11_psd_and_welch.ipynb) | PSD 與 Welch |
+| ✅ | [DSP12](curriculum/02_dsp_advanced/12_fir_filter_design.ipynb) | FIR 設計 |
+| ✅ | [DSP13](curriculum/02_dsp_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波 |
+| ✅ | [DSP14](curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb) | AR 參數化譜估計 |
+| ✅ | [DSP15](curriculum/02_dsp_advanced/15_multirate_dsp.ipynb) | 多速率處理 |
 
 ## ML｜機器學習基礎（P2，0/10）
 
@@ -83,35 +83,35 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | DL13 | Autoencoder |
 | ⬜ | DL14 | Attention 直覺 |
 
-## EDGE｜模型最佳化：量化與壓縮（P1，5/12）
+## EDGE｜模型最佳化：量化與壓縮（P1，8/12）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
 | ✅ | [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) | ONNX 匯出與延遲 |
 | ✅ | [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
 | ✅ | [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層敏感度 |
-| ⬜ | EDGE04 | 圖最佳化與運算融合 |
+| ✅ | [EDGE04](curriculum/04_edge_ai/EDGE04_graph_optimization_and_fusion.ipynb) | 圖最佳化與運算融合 |
 | ✅ | [EDGE05](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) | 靜態與動態量化 |
-| ⬜ | EDGE06 | 校準方法 |
-| ⬜ | EDGE07 | per-tensor 與 per-channel |
+| ✅ | [EDGE06](curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb) | 校準方法 |
+| ✅ | [EDGE07](curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb) | per-tensor 與 per-channel |
 | ✅ | [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
 | ⬜ | EDGE09 | 量化感知訓練 |
 | ⬜ | EDGE10 | 剪枝 |
 | ⬜ | EDGE11 | 知識蒸餾 |
 | ⬜ | EDGE12 | 輕量卷積 |
 
-## DEP｜推論 Runtime 與部署（P1，4/11）
+## DEP｜推論 Runtime 與部署（P1，8/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
 | ✅ | [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) | 部署流程總覽與數值驗證 |
 | ✅ | [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) | 前處理一致性 |
 | ✅ | [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) | 可信的 benchmark |
-| ⬜ | DEP04 | ONNX Runtime 執行設定 |
-| ⬜ | DEP05 | 計算圖檢查 |
+| ✅ | [DEP04](curriculum/05_deployment/DEP04_onnxruntime_session_options.ipynb) | ONNX Runtime 執行設定 |
+| ✅ | [DEP05](curriculum/05_deployment/DEP05_inspect_the_graph.ipynb) | 計算圖檢查 |
 | ✅ | [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) | LiteRT 轉換 |
-| ⬜ | DEP07 | LiteRT 全整數量化 |
-| ⬜ | DEP08 | ONNX Runtime 與 LiteRT 比較 |
+| ✅ | [DEP07](curriculum/05_deployment/DEP07_litert_full_integer.ipynb) | LiteRT 全整數量化 |
+| ✅ | [DEP08](curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb) | ONNX Runtime 與 LiteRT 比較 |
 | ⬜ | DEP09 | 執行緒、batch 與吞吐 |
 | ⬜ | DEP10 | 模型版本與回歸測試 |
 | ⬜ | DEP11 | 不支援的運算子與 fallback |

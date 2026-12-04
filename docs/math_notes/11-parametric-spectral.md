@@ -1,6 +1,6 @@
 # 11｜參數化譜估計（AR / MA / ARMA）筆記
 
-> **建議先看互動式 Notebook**：[14 AR 參數化譜估計](../../curriculum/02_advanced/14_parametric_spectral_ar.ipynb)  
+> **建議先看互動式 Notebook**：[14 AR 參數化譜估計](../../curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb)  
 > **實戰題解**：[11_solutions.md](../../solutions/11_solutions.md) ｜ **圖表腳本**：`python scripts/11_parametric_spectral_demo.py`
 
 ---

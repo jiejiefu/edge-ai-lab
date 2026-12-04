@@ -47,9 +47,15 @@
 | 校準 | Calibration | 餵樣本量出中間值的範圍 | EDGE02 |
 | SQNR | Signal-to-quantization-noise ratio | 原輸出相對誤差的大小，越高越好 | EDGE03 |
 | 混合精度 | Mixed precision | 部分層用整數、部分保留小數 | EDGE03 |
+| 計算圖 | Computation graph | 模型的步驟與資料流向 | EDGE04 |
+| 運算融合 | Operator fusion | 把相鄰步驟併成一步 | EDGE04 |
 | 靜態量化 | Static quantization | 中間值的範圍事先量好 | EDGE05 |
 | 動態量化 | Dynamic quantization | 中間值的範圍執行時才量 | EDGE05 |
 | 節點 | Node | 模型檔裡的一個運算步驟 | EDGE05 |
+| 離群值 | Outlier | 離大多數很遠的值 | EDGE06 |
+| 百分位數校準 | Percentile calibration | 丟掉最極端的一小部分再定範圍 | EDGE06 |
+| 通道 | Channel | 卷積核各自產生的一路輸出 | EDGE07 |
+| per-tensor / per-channel | Per-tensor / per-channel | 整層一個刻度／每通道一個刻度 | EDGE07 |
 | 門檻 | Threshold | 事先訂好的及格線 | EDGE08 |
 | 容許誤差 | Tolerance | 差多少以內算一樣 | DEP01 |
 | 黃金測資 | Golden data | 事先存好的輸入與標準答案 | DEP01 |
@@ -60,6 +66,14 @@
 | A/A 測試 | A/A test | 自己和自己比，量出雜訊 | DEP03 |
 | 吞吐量 | Throughput | 每秒處理多少 | DEP03 |
 | 執行緒 | Thread | 同時做事的工人 | DEP03 |
+| 執行設定 | Session options | 建立 Session 時可調的旋鈕 | DEP04 |
+| 執行後端 | Execution provider | 實際負責運算的硬體介面 | DEP04 |
+| 運算子集版本 | Opset | 運算子定義的版本 | DEP05 |
+| 形狀 | Shape | 每個方向有幾格 | DEP05 |
 | 執行環境 | Runtime | 在裝置上讀模型並執行的程式 | DEP06 |
 | LiteRT | LiteRT | Google 的裝置端執行環境，用 .tflite 檔 | DEP06 |
 | 張量 | Tensor | 模型裡傳遞的多維陣列 | DEP06 |
+| 全整數量化 | Full-integer quantization | 權重和中間值都用整數算 | DEP07 |
+| 量化器 | Quantizer | 「要怎麼量化」的設定 | DEP07 |
+| 刻度 | Scale | 整數的一格代表多少 | DEP07 |
+| 零點 | Zero point | 代表 0 的那個整數 | DEP07 |

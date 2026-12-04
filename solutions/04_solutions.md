@@ -1,6 +1,6 @@
 # 04｜時頻分析與 STFT：實戰題解
 
-> **對應單元**：[05 STFT 與頻譜圖](../curriculum/01_beginner/05_stft_spectrogram.ipynb)  
+> **對應單元**：[05 STFT 與頻譜圖](../curriculum/01_dsp_basics/05_stft_spectrogram.ipynb)  
 > **原理筆記**：[04-stft.md](../docs/math_notes/04-stft.md) ｜ **驗證腳本**：`python solutions/04_solutions_demo.py`
 
 ---
@@ -30,7 +30,7 @@
 ### 實測結果
 - **最佳擺放（剛好對齊格點中心）**：約 **2.87～2.90 bins**（符合常見經驗法則 `3 bins`）。
 - **最壞情況保證（任意頻率落點）**：需要 **4.26～4.32 bins**（比經驗法則多出約 49% 的窗長！）。
-- **諧波訊號的結構極限**：相鄰諧波間隔是 $f_0 = f_s / N$，要分開它們需要 $2.9 \sim 4.3$ 倍於整段記錄長度的窗——這在 STFT 裡物理上做不到，遇到短紀錄諧波只能改用小波或參數化譜估計（[Notebook 14](../curriculum/02_advanced/14_parametric_spectral_ar.ipynb)）。
+- **諧波訊號的結構極限**：相鄰諧波間隔是 $f_0 = f_s / N$，要分開它們需要 $2.9 \sim 4.3$ 倍於整段記錄長度的窗——這在 STFT 裡物理上做不到，遇到短紀錄諧波只能改用小波或參數化譜估計（[Notebook 14](../curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb)）。
 
 ### 工程避坑
 不要直接拿 `3 bins` 當作設計規格——只要訊號頻率剛好落在兩個 bin 中間（半整數間隔），谷底深度會瞬間變淺 10 dB 以上。保守設計請抓 **4.3 bins**。

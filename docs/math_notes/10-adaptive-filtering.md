@@ -1,6 +1,6 @@
 # 10｜自適應濾波（LMS / NLMS / RLS）筆記
 
-> **建議先看互動式 Notebook**：[13 自適應濾波 LMS](../../curriculum/02_advanced/13_adaptive_filtering_lms.ipynb)  
+> **建議先看互動式 Notebook**：[13 自適應濾波 LMS](../../curriculum/02_dsp_advanced/13_adaptive_filtering_lms.ipynb)  
 > **實戰題解**：[10_solutions.md](../../solutions/10_solutions.md) ｜ **圖表腳本**：`python scripts/10_adaptive_filtering_demo.py`
 
 ---

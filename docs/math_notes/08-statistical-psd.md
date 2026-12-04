@@ -1,6 +1,6 @@
 # 08｜統計訊號處理與功率譜密度（PSD）筆記
 
-> **建議先看互動式 Notebook**：[11 功率譜密度與 Welch](../../curriculum/02_advanced/11_psd_and_welch.ipynb)  
+> **建議先看互動式 Notebook**：[11 功率譜密度與 Welch](../../curriculum/02_dsp_advanced/11_psd_and_welch.ipynb)  
 > **實戰題解**：[08_solutions.md](../../solutions/08_solutions.md) ｜ **圖表腳本**：`python scripts/08_statistical_psd_demo.py`
 
 ---

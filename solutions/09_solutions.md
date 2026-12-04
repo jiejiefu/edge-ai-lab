@@ -1,6 +1,6 @@
 # 09｜FIR 濾波器設計方法：實戰題解
 
-> **對應單元**：[12 FIR 濾波器設計](../curriculum/02_advanced/12_fir_filter_design.ipynb)  
+> **對應單元**：[12 FIR 濾波器設計](../curriculum/02_dsp_advanced/12_fir_filter_design.ipynb)  
 > **原理筆記**：[09-fir-design.md](../docs/math_notes/09-fir-design.md) ｜ **驗證腳本**：`python solutions/09_solutions_demo.py`
 
 ---

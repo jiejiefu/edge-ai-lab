@@ -1,6 +1,6 @@
 # 01｜取樣、重建與量化：實戰題解
 
-> **對應單元**：[01 取樣與混疊](../curriculum/01_beginner/01_sampling_and_aliasing.ipynb)、[08 DAC 重建與量化](../curriculum/02_advanced/08_reconstruction_and_quantization.ipynb)  
+> **對應單元**：[01 取樣與混疊](../curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb)、[08 DAC 重建與量化](../curriculum/02_dsp_advanced/08_reconstruction_and_quantization.ipynb)  
 > **原理筆記**：[01-intro.md](../docs/math_notes/01-intro.md) ｜ **驗證腳本**：`python solutions/01_solutions_demo.py`
 
 ---
