@@ -30,6 +30,11 @@
 | 運算密度 | Arithmetic intensity | 每搬 1 byte 做幾次乘加 | SYS03 |
 | roofline | Roofline model | 用兩個上限畫出的速度屋頂 | SYS03 |
 | 快取 | Cache | 靠近處理器的小而快的記憶體 | SYS03 |
+| 編譯器 | Compiler | 把程式文字翻成機器能直接執行的程式 | SYS04 |
+| 型別 | Type | 一個變數能裝什麼 | SYS04 |
+| 溢位 | Overflow | 數字太大，盒子裝不下 | SYS04 |
+| 累加器 | Accumulator | 一路加總用的大盒子 | SYS04 |
+| 重新量化 | Requantization | 把 int32 的總和縮回 int8 | SYS04 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |
