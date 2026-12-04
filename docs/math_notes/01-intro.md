@@ -1,6 +1,6 @@
 # 01｜取樣、重建與量化的數學筆記
 
-> **建議先看互動式 Notebook**：[01 取樣與混疊](../../curriculum/01_beginner/01_sampling_and_aliasing.ipynb)、[08 DAC 重建與量化](../../curriculum/02_advanced/08_reconstruction_and_quantization.ipynb)  
+> **建議先看互動式 Notebook**：[01 取樣與混疊](../../curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb)、[08 DAC 重建與量化](../../curriculum/02_dsp_advanced/08_reconstruction_and_quantization.ipynb)  
 > **實戰題解**：[01_solutions.md](../../solutions/01_solutions.md) ｜ **圖表腳本**：`python scripts/01_intro_demo.py`
 
 ---

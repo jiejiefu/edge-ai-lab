@@ -5,8 +5,9 @@
 Other contributors work on this repo in parallel. Run `python tools/collab.py` and
 follow `COLLABORATION.md` (claim, branch, PR) before editing anything.
 Before every task, read that file and the messages in `collab/messages/`; talk to
-other contributors there, not through the owner. When CI passes, the lead merges
-the PR directly and resolves any conflicts; no content review is required.
+other contributors there, not through the owner. The owner authorizes both the lead
+and the assistant to merge their own PRs once CI passes without conflicts; no content
+review is required.
 
 ## Project Overview
 
@@ -26,8 +27,8 @@ edge-ai-lab/
 ├── Makefile           # Task runner (verify-notebooks, save-notebooks, figures, solutions, build, clean)
 ├── pyproject.toml     # Python metadata & optional dependency groups
 ├── curriculum/
-│   ├── 01_beginner/   # Beginner interactive track: 8 Jupyter notebooks (00–07) + README.md
-│   └── 02_advanced/   # Advanced interactive track: 8 Jupyter notebooks (08–15) + README.md
+│   ├── 01_dsp_basics/   # Beginner interactive track: 8 Jupyter notebooks (00–07) + README.md
+│   └── 02_dsp_advanced/   # Advanced interactive track: 8 Jupyter notebooks (08–15) + README.md
 ├── assets/            # 30 article PNG figures + 37 exercise-solution PNGs
 ├── solutions/         # 12 solution documents + their scripts, README.md
 ├── scripts/

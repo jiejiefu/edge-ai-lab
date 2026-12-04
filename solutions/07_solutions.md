@@ -1,6 +1,6 @@
 # 07｜Z 轉換與數位系統分析：實戰題解
 
-> **對應單元**：[10 Z 轉換與穩定性](../curriculum/02_advanced/10_z_transform_and_stability.ipynb)  
+> **對應單元**：[10 Z 轉換與穩定性](../curriculum/02_dsp_advanced/10_z_transform_and_stability.ipynb)  
 > **原理筆記**：[07-z-transform.md](../docs/math_notes/07-z-transform.md) ｜ **驗證腳本**：`python solutions/07_solutions_demo.py`
 
 ---

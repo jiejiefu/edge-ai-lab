@@ -31,10 +31,13 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [EDGE01_onnx_export_and_latency](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) | ONNX 匯出與延遲量測 |
 | [EDGE02_quantization](curriculum/04_edge_ai/EDGE02_quantization.ipynb) | int8 量化 |
 | [EDGE03_per_layer_sensitivity](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) | 逐層量化敏感度分析 |
+| [EDGE04_graph_optimization_and_fusion](curriculum/04_edge_ai/EDGE04_graph_optimization_and_fusion.ipynb) | 圖最佳化與運算融合 |
 | [EDGE05_static_vs_dynamic_quantization](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) | 靜態與動態量化 |
+| [EDGE06_calibration_methods](curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb) | 校準方法 |
+| [EDGE07_per_tensor_vs_per_channel](curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb) | per-tensor 與 per-channel |
 | [EDGE08_mixed_precision_sweep](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
 
-每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）。DEP06 請另開 venv 安裝 `-r requirements-litert.txt`
+每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）。DEP06～DEP08 請另開 venv 安裝 `-r requirements-litert.txt`
 
 ## 部署 Deployment
 
@@ -43,49 +46,53 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DEP01_deployment_flow_and_verification](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) | 部署流程與數值驗證 |
 | [DEP02_preprocessing_consistency](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) | 前處理一致性 |
 | [DEP03_trustworthy_benchmark](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) | 可信的 benchmark |
+| [DEP04_onnxruntime_session_options](curriculum/05_deployment/DEP04_onnxruntime_session_options.ipynb) | ONNX Runtime 執行設定 |
+| [DEP05_inspect_the_graph](curriculum/05_deployment/DEP05_inspect_the_graph.ipynb) | 計算圖檢查 |
 | [DEP06_litert_conversion](curriculum/05_deployment/DEP06_litert_conversion.ipynb) | LiteRT 轉換（需獨立環境） |
+| [DEP07_litert_full_integer](curriculum/05_deployment/DEP07_litert_full_integer.ipynb) | LiteRT 全整數量化（需獨立環境） |
+| [DEP08_onnxruntime_vs_litert](curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb) | ONNX Runtime 與 LiteRT 比較（需獨立環境） |
 
-**規劃中**：激活函數、優化器、正規化、輕量架構、LiteRT 量化、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
+**規劃中**：激活函數、優化器、正規化、輕量架構、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
 
 ## 訊號處理 DSP
 
 本專案提供**從直覺入門到工程實戰**的數位訊號處理（DSP）學習資源，所有範例皆以 Python（NumPy、SciPy、Matplotlib）實作與視覺化，**所有 Notebook 皆已預先執行並保留圖表輸出，在 GitHub 上免安裝即可直接瀏覽圖文結果**：
 
-1. **初學者互動主線（推薦入門）**：位於 [curriculum/01_beginner/](curriculum/01_beginner/README.md)，8 份 Jupyter Notebook（`00`～`07`），從生活直覺與動手改參數開始。
-2. **進階實戰與工程專題**：位於 [curriculum/02_advanced/](curriculum/02_advanced/README.md)，8 份 Jupyter Notebook（`08`～`15`），延續同樣的白話直覺與實例，深入 DAC 重建、相位延遲、Z 轉換、Welch PSD、FIR 設計、LMS 自適應濾波、AR 譜估計與多速率處理。
-3. **原始論文版參考封存**：原 12 篇雙語論文風格文章與 [solutions/](solutions/) 36 題實測解答保留於 [docs/archive_articles/](docs/archive_articles/)，供查閱嚴謹數學推導與數值驗證表。
+1. **初學者互動主線（推薦入門）**：位於 [curriculum/01_dsp_basics/](curriculum/01_dsp_basics/README.md)，8 份 Jupyter Notebook（`00`～`07`），從生活直覺與動手改參數開始。
+2. **進階實戰與工程專題**：位於 [curriculum/02_dsp_advanced/](curriculum/02_dsp_advanced/README.md)，8 份 Jupyter Notebook（`08`～`15`），延續同樣的白話直覺與實例，深入 DAC 重建、相位延遲、Z 轉換、Welch PSD、FIR 設計、LMS 自適應濾波、AR 譜估計與多速率處理。
+3. **原始論文版參考封存**：原 12 篇雙語論文風格文章與 [solutions/](solutions/) 36 題實測解答保留於 [docs/math_notes/](docs/math_notes/)，供查閱嚴謹數學推導與數值驗證表。
 
 This repository provides a **progressive interactive** signal processing curriculum in Jupyter Notebooks (`00`–`15`), plus archived paper-style references:
 
-1. **Beginner Track (`00`–`07`)**: [curriculum/01_beginner/](curriculum/01_beginner/README.md) — intuition-first interactive notebooks.
-2. **Advanced Track (`08`–`15`)**: [curriculum/02_advanced/](curriculum/02_advanced/README.md) — practical engineering topics in the same approachable style.
-3. **Archived Paper Series**: [docs/archive_articles/](docs/archive_articles/) & [solutions/](solutions/) — original 12 bilingual deep-dive articles and 36 worked exercises.
+1. **Beginner Track (`00`–`07`)**: [curriculum/01_dsp_basics/](curriculum/01_dsp_basics/README.md) — intuition-first interactive notebooks.
+2. **Advanced Track (`08`–`15`)**: [curriculum/02_dsp_advanced/](curriculum/02_dsp_advanced/README.md) — practical engineering topics in the same approachable style.
+3. **Archived Paper Series**: [docs/math_notes/](docs/math_notes/) & [solutions/](solutions/) — original 12 bilingual deep-dive articles and 36 worked exercises.
 
-## 初學者學習路線 Beginner Track ([curriculum/01_beginner/](curriculum/01_beginner/README.md))
-
-| 單元 | Notebook | 主題 Topic | 原始論文參考 |
-|---|---|---|---|
-| 00 | [00_hello_signal.ipynb](curriculum/01_beginner/00_hello_signal.ipynb) | 訊號是什麼？振幅、頻率、相位與疊加 | [01-intro.md](docs/archive_articles/01-intro.md) |
-| 01 | [01_sampling_and_aliasing.ipynb](curriculum/01_beginner/01_sampling_and_aliasing.ipynb) | 取樣與混疊：為什麼車輪會倒轉？ | [01-intro.md](docs/archive_articles/01-intro.md) |
-| 02 | [02_fft_intuition.ipynb](curriculum/01_beginner/02_fft_intuition.ipynb) | 頻域直覺：用 `rfft` 拆解混合波 | [02-fft.md](docs/archive_articles/02-fft.md) |
-| 03 | [03_windowing_and_leakage.ipynb](curriculum/01_beginner/03_windowing_and_leakage.ipynb) | 頻譜洩漏、Hann 窗與解析度迷思 | [02-fft.md](docs/archive_articles/02-fft.md) |
-| 04 | [04_filtering_basics.ipynb](curriculum/01_beginner/04_filtering_basics.ipynb) | 移動平均與 Butterworth 低通濾波器 | [03-convolution.md](docs/archive_articles/03-convolution.md) |
-| 05 | [05_stft_spectrogram.ipynb](curriculum/01_beginner/05_stft_spectrogram.ipynb) | STFT 與頻譜圖：看見時間的變化 | [04-stft.md](docs/archive_articles/04-stft.md) |
-| 06 | [06_wavelet_denoising.ipynb](curriculum/01_beginner/06_wavelet_denoising.ipynb) | 多尺度放大鏡：Haar 小波去噪 | [05-wavelets.md](docs/archive_articles/05-wavelets.md) |
-| 07 | [07_ecg_capstone.ipynb](curriculum/01_beginner/07_ecg_capstone.ipynb) | 實戰小專題：ECG 去噪與心率偵測 | [06-end-to-end.md](docs/archive_articles/06-end-to-end.md) |
-
-## 進階工程專題 Advanced Track ([curriculum/02_advanced/](curriculum/02_advanced/README.md))
+## 初學者學習路線 Beginner Track ([curriculum/01_dsp_basics/](curriculum/01_dsp_basics/README.md))
 
 | 單元 | Notebook | 主題 Topic | 原始論文參考 |
 |---|---|---|---|
-| 08 | [08_reconstruction_and_quantization.ipynb](curriculum/02_advanced/08_reconstruction_and_quantization.ipynb) | DAC 重建（ZOH vs 線性 vs Sinc）與量化極限 | [01-intro.md](docs/archive_articles/01-intro.md) |
-| 09 | [09_phase_delay_and_circular_conv.ipynb](curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲／群延遲與 FFT 循環卷積補零陷阱 | [03-convolution.md](docs/archive_articles/03-convolution.md) |
-| 10 | [10_z_transform_and_stability.ipynb](curriculum/02_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與極零點：為什麼系統會發散爆炸？ | [07-z-transform.md](docs/archive_articles/07-z-transform.md) |
-| 11 | [11_psd_and_welch.ipynb](curriculum/02_advanced/11_psd_and_welch.ipynb) | 功率譜密度（PSD）：Welch 法實戰 | [08-statistical-psd.md](docs/archive_articles/08-statistical-psd.md) |
-| 12 | [12_fir_filter_design.ipynb](curriculum/02_advanced/12_fir_filter_design.ipynb) | FIR 濾波器設計：窗函數法 vs Parks–McClellan | [09-fir-design.md](docs/archive_articles/09-fir-design.md) |
-| 13 | [13_adaptive_filtering_lms.ipynb](curriculum/02_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波（LMS / NLMS）：主動抗噪耳機原理 | [10-adaptive-filtering.md](docs/archive_articles/10-adaptive-filtering.md) |
-| 14 | [14_parametric_spectral_ar.ipynb](curriculum/02_advanced/14_parametric_spectral_ar.ipynb) | 短資料的救星：AR 參數化譜估計 | [11-parametric-spectral.md](docs/archive_articles/11-parametric-spectral.md) |
-| 15 | [15_multirate_dsp.ipynb](curriculum/02_advanced/15_multirate_dsp.ipynb) | 多速率處理：降取樣、升取樣與分數倍變速 | [12-multirate.md](docs/archive_articles/12-multirate.md) |
+| 00 | [00_hello_signal.ipynb](curriculum/01_dsp_basics/00_hello_signal.ipynb) | 訊號是什麼？振幅、頻率、相位與疊加 | [01-intro.md](docs/math_notes/01-intro.md) |
+| 01 | [01_sampling_and_aliasing.ipynb](curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb) | 取樣與混疊：為什麼車輪會倒轉？ | [01-intro.md](docs/math_notes/01-intro.md) |
+| 02 | [02_fft_intuition.ipynb](curriculum/01_dsp_basics/02_fft_intuition.ipynb) | 頻域直覺：用 `rfft` 拆解混合波 | [02-fft.md](docs/math_notes/02-fft.md) |
+| 03 | [03_windowing_and_leakage.ipynb](curriculum/01_dsp_basics/03_windowing_and_leakage.ipynb) | 頻譜洩漏、Hann 窗與解析度迷思 | [02-fft.md](docs/math_notes/02-fft.md) |
+| 04 | [04_filtering_basics.ipynb](curriculum/01_dsp_basics/04_filtering_basics.ipynb) | 移動平均與 Butterworth 低通濾波器 | [03-convolution.md](docs/math_notes/03-convolution.md) |
+| 05 | [05_stft_spectrogram.ipynb](curriculum/01_dsp_basics/05_stft_spectrogram.ipynb) | STFT 與頻譜圖：看見時間的變化 | [04-stft.md](docs/math_notes/04-stft.md) |
+| 06 | [06_wavelet_denoising.ipynb](curriculum/01_dsp_basics/06_wavelet_denoising.ipynb) | 多尺度放大鏡：Haar 小波去噪 | [05-wavelets.md](docs/math_notes/05-wavelets.md) |
+| 07 | [07_ecg_capstone.ipynb](curriculum/01_dsp_basics/07_ecg_capstone.ipynb) | 實戰小專題：ECG 去噪與心率偵測 | [06-end-to-end.md](docs/math_notes/06-end-to-end.md) |
+
+## 進階工程專題 Advanced Track ([curriculum/02_dsp_advanced/](curriculum/02_dsp_advanced/README.md))
+
+| 單元 | Notebook | 主題 Topic | 原始論文參考 |
+|---|---|---|---|
+| 08 | [08_reconstruction_and_quantization.ipynb](curriculum/02_dsp_advanced/08_reconstruction_and_quantization.ipynb) | DAC 重建（ZOH vs 線性 vs Sinc）與量化極限 | [01-intro.md](docs/math_notes/01-intro.md) |
+| 09 | [09_phase_delay_and_circular_conv.ipynb](curriculum/02_dsp_advanced/09_phase_delay_and_circular_conv.ipynb) | 相位延遲／群延遲與 FFT 循環卷積補零陷阱 | [03-convolution.md](docs/math_notes/03-convolution.md) |
+| 10 | [10_z_transform_and_stability.ipynb](curriculum/02_dsp_advanced/10_z_transform_and_stability.ipynb) | Z 轉換與極零點：為什麼系統會發散爆炸？ | [07-z-transform.md](docs/math_notes/07-z-transform.md) |
+| 11 | [11_psd_and_welch.ipynb](curriculum/02_dsp_advanced/11_psd_and_welch.ipynb) | 功率譜密度（PSD）：Welch 法實戰 | [08-statistical-psd.md](docs/math_notes/08-statistical-psd.md) |
+| 12 | [12_fir_filter_design.ipynb](curriculum/02_dsp_advanced/12_fir_filter_design.ipynb) | FIR 濾波器設計：窗函數法 vs Parks–McClellan | [09-fir-design.md](docs/math_notes/09-fir-design.md) |
+| 13 | [13_adaptive_filtering_lms.ipynb](curriculum/02_dsp_advanced/13_adaptive_filtering_lms.ipynb) | 自適應濾波（LMS / NLMS）：主動抗噪耳機原理 | [10-adaptive-filtering.md](docs/math_notes/10-adaptive-filtering.md) |
+| 14 | [14_parametric_spectral_ar.ipynb](curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb) | 短資料的救星：AR 參數化譜估計 | [11-parametric-spectral.md](docs/math_notes/11-parametric-spectral.md) |
+| 15 | [15_multirate_dsp.ipynb](curriculum/02_dsp_advanced/15_multirate_dsp.ipynb) | 多速率處理：降取樣、升取樣與分數倍變速 | [12-multirate.md](docs/math_notes/12-multirate.md) |
 
 ## 實戰練習題解 Lab Solutions
 
@@ -105,8 +112,8 @@ edge-ai-lab/
 ├── README.md                   # Project overview & curriculum roadmap
 ├── CLAUDE.md                   # Project context & conventions
 ├── curriculum/                 # Learning tracks
-│   ├── 01_beginner/            # Beginner interactive track (8 Jupyter notebooks, 00–07)
-│   └── 02_advanced/            # Advanced engineering track (8 Jupyter notebooks, 08–15)
+│   ├── 01_dsp_basics/            # Beginner interactive track (8 Jupyter notebooks, 00–07)
+│   └── 02_dsp_advanced/            # Advanced engineering track (8 Jupyter notebooks, 08–15)
 ├── solutions/                  # 12 concise lab solution guides + verification scripts
 ├── scripts/
 │   ├── theme.py                # Shared visual theme + DSP helpers

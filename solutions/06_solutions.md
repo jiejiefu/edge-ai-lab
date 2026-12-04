@@ -1,6 +1,6 @@
 # 06｜端到端 ECG 實務案例：實戰題解
 
-> **對應單元**：[07 ECG 實戰專題](../curriculum/01_beginner/07_ecg_capstone.ipynb)  
+> **對應單元**：[07 ECG 實戰專題](../curriculum/01_dsp_basics/07_ecg_capstone.ipynb)  
 > **原理筆記**：[06-end-to-end.md](../docs/math_notes/06-end-to-end.md) ｜ **驗證腳本**：`python solutions/06_solutions_demo.py`
 
 ---

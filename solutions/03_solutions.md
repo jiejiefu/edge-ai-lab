@@ -1,6 +1,6 @@
 # 03｜濾波、線性相位與卷積：實戰題解
 
-> **對應單元**：[04 濾波入門](../curriculum/01_beginner/04_filtering_basics.ipynb)、[09 相位延遲與循環卷積](../curriculum/02_advanced/09_phase_delay_and_circular_conv.ipynb)  
+> **對應單元**：[04 濾波入門](../curriculum/01_dsp_basics/04_filtering_basics.ipynb)、[09 相位延遲與循環卷積](../curriculum/02_dsp_advanced/09_phase_delay_and_circular_conv.ipynb)  
 > **原理筆記**：[03-convolution.md](../docs/math_notes/03-convolution.md) ｜ **驗證腳本**：`python solutions/03_solutions_demo.py`
 
 ---
@@ -45,7 +45,7 @@
 
 ### 工程避坑
 - **別只看單一頻率點的衰減**：如果只量 200 Hz 這一點，65 taps 反而比 129 taps 衰減還深（`-83.8` vs `-68.0 dB`），因為那只是剛好踩到阻帶波紋的谷底或波峰，看「阻帶峰值／平均值」才準。
-- **窗函數法的地板天花板**：拉長抽頭數只能讓「牆壁變陡」，**無法壓低阻帶地板**（Hamming 窗極限就是旁瓣約 `-43 dB`～`-53 dB` 左右）；想要更深的阻帶，得換旁瓣更低的窗（如 Blackman／Kaiser）或用 Parks–McClellan（見 [Notebook 12](../curriculum/02_advanced/12_fir_filter_design.ipynb)）。
+- **窗函數法的地板天花板**：拉長抽頭數只能讓「牆壁變陡」，**無法壓低阻帶地板**（Hamming 窗極限就是旁瓣約 `-43 dB`～`-53 dB` 左右）；想要更深的阻帶，得換旁瓣更低的窗（如 Blackman／Kaiser）或用 Parks–McClellan（見 [Notebook 12](../curriculum/02_dsp_advanced/12_fir_filter_design.ipynb)）。
 
 ![練習 2：FIR 濾波器延遲、轉移帶寬度與阻帶衰減的交換關係](../assets/solutions/sol03_fir_tradeoff.png)
 

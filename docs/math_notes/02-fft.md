@@ -1,6 +1,6 @@
 # 02｜傅立葉變換與窗函數的數學筆記
 
-> **建議先看互動式 Notebook**：[02 FFT 直覺](../../curriculum/01_beginner/02_fft_intuition.ipynb)、[03 窗函數與洩漏](../../curriculum/01_beginner/03_windowing_and_leakage.ipynb)  
+> **建議先看互動式 Notebook**：[02 FFT 直覺](../../curriculum/01_dsp_basics/02_fft_intuition.ipynb)、[03 窗函數與洩漏](../../curriculum/01_dsp_basics/03_windowing_and_leakage.ipynb)  
 > **實戰題解**：[02_solutions.md](../../solutions/02_solutions.md) ｜ **圖表腳本**：`python scripts/02_fft_demo.py`
 
 ---

@@ -1,6 +1,6 @@
 # 04｜STFT 與時頻不確定性的數學筆記
 
-> **建議先看互動式 Notebook**：[05 STFT 與頻譜圖](../../curriculum/01_beginner/05_stft_spectrogram.ipynb)  
+> **建議先看互動式 Notebook**：[05 STFT 與頻譜圖](../../curriculum/01_dsp_basics/05_stft_spectrogram.ipynb)  
 > **實戰題解**：[04_solutions.md](../../solutions/04_solutions.md) ｜ **圖表腳本**：`python scripts/04_stft_demo.py`
 
 ---

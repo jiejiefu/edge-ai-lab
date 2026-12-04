@@ -81,7 +81,7 @@ details pre { background: var(--code-bg); border-radius: 8px; margin-top: 12px; 
 <p>如果把一首 3 分鐘的鋼琴曲整首丟進 FFT，你只會得到一張「這首歌用過哪些音符」的清單，但完全不知道<strong>哪個音先彈、哪個音後彈</strong>。</p>
 <p>真實世界的訊號（語音、音樂、地震波、引擎轉速）頻率都會隨時間改變！</p>
 <p><strong>STFT（Short-Time Fourier Transform）</strong> 的做法非常直覺：</p>
-<p>&gt; 用一個小視窗每次只框出 0.2 秒做一次 FFT，接著把視窗往右滑動一點再做一次，最後把所有結果排成一張熱圖——這張圖就是<strong>頻譜圖（Spectrogram）</strong>！</p></div>
+<p>&gt; 用一個小視窗每次只框出 0.2 秒做一次 FFT，接著把視窗往右滑動一點再做一次，最後把所有結果排成一張熱圖——這張圖就是<strong>頻譜圖（Spectrogram，學術上也常稱為「時頻圖」）</strong>！</p></div>
 <div class="cell cell-code"><div class="cell-label">In [2]</div><pre><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
 from scipy import signal
