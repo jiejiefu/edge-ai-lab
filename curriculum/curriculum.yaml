@@ -153,6 +153,7 @@ tracks:
     path: curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb
   - id: EDGE04
     title: 圖最佳化與運算融合
+    path: curriculum/04_edge_ai/EDGE04_graph_optimization_and_fusion.ipynb
     source: 'edge_deploy_mini: inspect_graph.py'
   - id: EDGE05
     title: 靜態與動態量化
@@ -160,8 +161,10 @@ tracks:
     source: 'edge_deploy_mini: quantize.py'
   - id: EDGE06
     title: 校準方法
+    path: curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb
   - id: EDGE07
     title: per-tensor 與 per-channel
+    path: curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb
     source: 'edge_deploy_mini: quantize.py'
   - id: EDGE08
     title: 混合精度掃描
