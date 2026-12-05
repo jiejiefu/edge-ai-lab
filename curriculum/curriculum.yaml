@@ -267,6 +267,7 @@ tracks:
     path: curriculum/06_systems/SYS08_linux_profiling.ipynb
   - id: SYS09
     title: ARM 與 SIMD
+    path: curriculum/06_systems/SYS09_arm_and_simd.ipynb
   - id: SYS10
     title: NPU 與 delegate
   - id: SYS11

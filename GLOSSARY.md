@@ -75,6 +75,13 @@
 | 熱點 | Hotspot | 最花時間的地方 | SYS08 |
 | Amdahl 定律 | Amdahl's law | 只加速一部分，整體提升有上限 | SYS08 |
 | 缺頁 | Page fault | 記憶體還沒準備好，系統得停下處理 | SYS08 |
+| SIMD | Single Instruction, Multiple Data | 一個指令同時處理一排數字 | SYS09 |
+| 暫存器 | Register | 處理器手邊放數字的格子 | SYS09 |
+| 通道（SIMD） | Lane | 寬暫存器裡的一份 | SYS09 |
+| 自動向量化 | Auto-vectorization | 編譯器自己改用 SIMD | SYS09 |
+| Intrinsics | Intrinsics | 直接指定特定指令的內建函式 | SYS09 |
+| 交叉編譯 | Cross-compile | 在甲機器做出給乙機器的程式 | SYS09 |
+| 模擬器 | Emulator | 假裝成另一種機器 | SYS09 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |
