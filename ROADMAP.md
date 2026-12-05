@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 89。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 95。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -172,7 +172,7 @@
 | ⬜ | SEQ12 | 關鍵字喚醒 |
 | ⬜ | SEQ13 | 感測器異常監控 |
 
-## 選修 B：電腦視覺（4/12）
+## 選修 B：電腦視覺（10/12）
 
 建議先讀完第 3 章
 
@@ -182,12 +182,12 @@
 | ✅ | [CV02](curriculum/09_vision/CV02_filters_and_edges.ipynb) | 傳統濾波與邊緣 |
 | ✅ | [CV03](curriculum/09_vision/CV03_data_augmentation.ipynb) | 資料增強 |
 | ✅ | [CV04](curriculum/09_vision/CV04_image_classification.ipynb) | 影像分類 |
-| ⬜ | CV05 | MobileNet |
-| ⬜ | CV06 | 物件偵測與 IoU |
-| ⬜ | CV07 | NMS 與 mAP |
-| ⬜ | CV08 | 語意分割 |
-| ⬜ | CV09 | 視覺模型量化 |
-| ⬜ | CV10 | Vision Transformer |
+| ✅ | [CV05](curriculum/09_vision/CV05_mobilenet.ipynb) | MobileNet |
+| ✅ | [CV06](curriculum/09_vision/CV06_detection_and_iou.ipynb) | 物件偵測與 IoU |
+| ✅ | [CV07](curriculum/09_vision/CV07_nms_and_map.ipynb) | NMS 與 mAP |
+| ✅ | [CV08](curriculum/09_vision/CV08_semantic_segmentation.ipynb) | 語意分割 |
+| ✅ | [CV09](curriculum/09_vision/CV09_quantizing_vision_models.ipynb) | 視覺模型量化 |
+| ✅ | [CV10](curriculum/09_vision/CV10_vision_transformer.ipynb) | Vision Transformer |
 | ⬜ | CV11 | 影像瑕疵偵測 |
 | ⬜ | CV12 | 相機即時偵測 |
 

@@ -162,3 +162,9 @@
 | 中值濾波 | Median filter | 取鄰居排序後中間值 | CV02 |
 | 資料增強 | Data augmentation | 製造合理的變化版本 | CV03 |
 | 混淆矩陣 | Confusion matrix | 真實對預測的表 | CV04 |
+| MobileNet | MobileNet | 用可分離卷積省計算的網路 | CV05 |
+| 交併比 | IoU | 兩框重疊程度 | CV06 |
+| 非極大值抑制 | NMS | 刪掉重複框 | CV07 |
+| 語意分割 | Semantic segmentation | 每個像素分類 | CV08 |
+| 逐通道量化 | Per-channel quantization | 每個通道各用一把尺 | CV09 |
+| 圖塊 | Patch | 圖的小方塊 | CV10 |

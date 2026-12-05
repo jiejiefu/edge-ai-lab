@@ -53,6 +53,12 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 | [CV02_filters_and_edges](curriculum/09_vision/CV02_filters_and_edges.ipynb) | 傳統濾波與邊緣 |
 | [CV03_data_augmentation](curriculum/09_vision/CV03_data_augmentation.ipynb) | 資料增強 |
 | [CV04_image_classification](curriculum/09_vision/CV04_image_classification.ipynb) | 影像分類 |
+| [CV05_mobilenet](curriculum/09_vision/CV05_mobilenet.ipynb) | MobileNet |
+| [CV06_detection_and_iou](curriculum/09_vision/CV06_detection_and_iou.ipynb) | 物件偵測與 IoU |
+| [CV07_nms_and_map](curriculum/09_vision/CV07_nms_and_map.ipynb) | NMS 與 mAP |
+| [CV08_semantic_segmentation](curriculum/09_vision/CV08_semantic_segmentation.ipynb) | 語意分割 |
+| [CV09_quantizing_vision_models](curriculum/09_vision/CV09_quantizing_vision_models.ipynb) | 視覺模型量化 |
+| [CV10_vision_transformer](curriculum/09_vision/CV10_vision_transformer.ipynb) | Vision Transformer |
 
 ## 訊號處理延伸資料
 
