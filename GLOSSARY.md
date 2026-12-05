@@ -183,3 +183,9 @@
 | 殘差 | Residual | 實際和預期的差 | SEQ03 |
 | 孤立森林 | Isolation forest | 越快被隨機切開越可疑 | SEQ04 |
 | 重建誤差 | Reconstruction error | 還原結果和原輸入的差 | SEQ05 |
+| 一維卷積 | 1D convolution | 沿時間掃描的小濾鏡 | SEQ06 |
+| 長短期記憶 | LSTM | 用閘門決定記住或忘掉 | SEQ07 |
+| 概念漂移 | Concept drift | 判斷規則隨時間改變 | SEQ08 |
+| 誤報 | False alarm | 沒事卻告警 | SEQ09 |
+| 環形緩衝區 | Ring buffer | 固定大小、新蓋舊 | SEQ10 |
+| 關鍵字喚醒 | Keyword spotting | 聽到特定詞才啟動 | SEQ12 |

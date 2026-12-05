@@ -54,6 +54,14 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 | [SEQ03_statistical_anomaly](curriculum/08_timeseries/SEQ03_statistical_anomaly.ipynb) | 統計式異常偵測 |
 | [SEQ04_isolation_forest](curriculum/08_timeseries/SEQ04_isolation_forest.ipynb) | Isolation Forest |
 | [SEQ05_autoencoder_anomaly](curriculum/08_timeseries/SEQ05_autoencoder_anomaly.ipynb) | Autoencoder 異常偵測 |
+| [SEQ06_cnn1d](curriculum/08_timeseries/SEQ06_cnn1d.ipynb) | 1D CNN 分類 |
+| [SEQ07_lstm_gru](curriculum/08_timeseries/SEQ07_lstm_gru.ipynb) | LSTM 與 GRU |
+| [SEQ08_concept_drift](curriculum/08_timeseries/SEQ08_concept_drift.ipynb) | 概念漂移 |
+| [SEQ09_alert_threshold](curriculum/08_timeseries/SEQ09_alert_threshold.ipynb) | 告警門檻與誤報 |
+| [SEQ10_streaming_inference](curriculum/08_timeseries/SEQ10_streaming_inference.ipynb) | 串流推論 |
+| [SEQ11_ecg_classification](curriculum/08_timeseries/SEQ11_ecg_classification.ipynb) | ECG 分類 |
+| [SEQ12_keyword_spotting](curriculum/08_timeseries/SEQ12_keyword_spotting.ipynb) | 關鍵字喚醒 |
+| [SEQ13_sensor_monitoring](curriculum/08_timeseries/SEQ13_sensor_monitoring.ipynb) | 感測器異常監控 |
 
 ## 選修 B：電腦視覺
 

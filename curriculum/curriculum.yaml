@@ -332,20 +332,28 @@ tracks:
     path: curriculum/08_timeseries/SEQ05_autoencoder_anomaly.ipynb
   - id: SEQ06
     title: 1D CNN 分類
+    path: curriculum/08_timeseries/SEQ06_cnn1d.ipynb
   - id: SEQ07
     title: LSTM 與 GRU
+    path: curriculum/08_timeseries/SEQ07_lstm_gru.ipynb
   - id: SEQ08
     title: 概念漂移
+    path: curriculum/08_timeseries/SEQ08_concept_drift.ipynb
   - id: SEQ09
     title: 告警門檻與誤報
+    path: curriculum/08_timeseries/SEQ09_alert_threshold.ipynb
   - id: SEQ10
     title: 串流推論
+    path: curriculum/08_timeseries/SEQ10_streaming_inference.ipynb
   - id: SEQ11
     title: ECG 分類
+    path: curriculum/08_timeseries/SEQ11_ecg_classification.ipynb
   - id: SEQ12
     title: 關鍵字喚醒
+    path: curriculum/08_timeseries/SEQ12_keyword_spotting.ipynb
   - id: SEQ13
     title: 感測器異常監控
+    path: curriculum/08_timeseries/SEQ13_sensor_monitoring.ipynb
 - key: B
   title: 選修 B：電腦視覺
   code: CV
