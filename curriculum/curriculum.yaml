@@ -264,6 +264,7 @@ tracks:
     source: 'edge_deploy_mini: cpp/infer_ort.cpp'
   - id: SYS08
     title: Linux 效能分析
+    path: curriculum/06_systems/SYS08_linux_profiling.ipynb
   - id: SYS09
     title: ARM 與 SIMD
   - id: SYS10

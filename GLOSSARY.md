@@ -70,6 +70,11 @@
 | 標頭檔 | Header | 功能的菜單，寫著有哪些函式 | SYS07 |
 | 函式庫 | Library | 真正做事的現成程式 | SYS07 |
 | 連結 | Link | 編譯時把程式接上函式庫 | SYS07 |
+| 效能分析 | Profiling | 先量時間和資源花在哪 | SYS08 |
+| CPU 時間 | CPU time | 處理器真正工作的時間 | SYS08 |
+| 熱點 | Hotspot | 最花時間的地方 | SYS08 |
+| Amdahl 定律 | Amdahl's law | 只加速一部分，整體提升有上限 | SYS08 |
+| 缺頁 | Page fault | 記憶體還沒準備好，系統得停下處理 | SYS08 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |
