@@ -45,6 +45,16 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 | [PRJ03_raspberry_pi_benchmark](curriculum/07_projects/PRJ03_raspberry_pi_benchmark.ipynb) | Raspberry Pi benchmark |
 | [PRJ05_model_regression_ci](curriculum/07_projects/PRJ05_model_regression_ci.ipynb) | 模型回歸 CI |
 
+## 選修 A：時間序列
+
+| Notebook | 主題 |
+|---|---|
+| [SEQ01_windowing](curriculum/08_timeseries/SEQ01_windowing.ipynb) | 時間序列切窗 |
+| [SEQ02_baselines](curriculum/08_timeseries/SEQ02_baselines.ipynb) | 基準模型與滑動預測 |
+| [SEQ03_statistical_anomaly](curriculum/08_timeseries/SEQ03_statistical_anomaly.ipynb) | 統計式異常偵測 |
+| [SEQ04_isolation_forest](curriculum/08_timeseries/SEQ04_isolation_forest.ipynb) | Isolation Forest |
+| [SEQ05_autoencoder_anomaly](curriculum/08_timeseries/SEQ05_autoencoder_anomaly.ipynb) | Autoencoder 異常偵測 |
+
 ## 選修 B：電腦視覺
 
 | Notebook | 主題 |
