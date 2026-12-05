@@ -21,6 +21,13 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | Notebook | 主題 |
 |---|---|
 | [FND05_vectors_matrices_dot_product](curriculum/00_foundations/FND05_vectors_matrices_dot_product.ipynb) | 向量、矩陣與內積 |
+| [FND06_trigonometry_and_waves](curriculum/00_foundations/FND06_trigonometry_and_waves.ipynb) | 三角函數與波 |
+| [FND07_derivatives_and_gradients](curriculum/00_foundations/FND07_derivatives_and_gradients.ipynb) | 微分與梯度 |
+| [FND08_integrals_and_area](curriculum/00_foundations/FND08_integrals_and_area.ipynb) | 積分：累積與面積 |
+| [FND09_probability_and_distributions](curriculum/00_foundations/FND09_probability_and_distributions.ipynb) | 機率與常見分布 |
+| [FND10_maximum_likelihood_and_loss](curriculum/00_foundations/FND10_maximum_likelihood_and_loss.ipynb) | 最大似然與損失 |
+| [FND11_fourier_intuition](curriculum/00_foundations/FND11_fourier_intuition.ipynb) | 傅立葉轉換的數學直覺 |
+| [FND12_floating_point](curriculum/00_foundations/FND12_floating_point.ipynb) | 浮點數與數值誤差 |
 
 ## 第 3 章 神經網路
 
