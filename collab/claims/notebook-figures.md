@@ -1,0 +1,5 @@
+- 作者：助理
+- 分支：claude/notebook-figures
+- 單元：FND01, FND02, DL09, DEP01, DEP06, DEP07, DEP11（各補一張圖）
+- 會改的既有檔案：上述 7 本 notebook
+- 開始日期：2026-12-05
