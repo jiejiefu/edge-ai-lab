@@ -155,3 +155,5 @@
 | 版本退回 | Rollback | 換回上一個可用的版本 | DEP10 |
 | 運算子 | Operator | 模型裡的一種計算步驟 | DEP11 |
 | 自訂運算子 | Custom operator | 自己定義、別人不認得的步驟 | DEP11 |
+| 驗收條件 | Acceptance criteria | 事先定好、用來判斷合格的清單 | PRJ01 |
+| 回歸測試 | Regression test | 檢查改版後有沒有退步 | PRJ05 |
