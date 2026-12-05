@@ -378,8 +378,10 @@ tracks:
     path: curriculum/09_vision/CV10_vision_transformer.ipynb
   - id: CV11
     title: 影像瑕疵偵測
+    path: curriculum/09_vision/CV11_defect_detection.ipynb
   - id: CV12
     title: 相機即時偵測
+    path: curriculum/09_vision/CV12_realtime_camera.ipynb
 - key: C
   title: 選修 C：端側生成式 AI
   code: LLM
@@ -390,14 +392,19 @@ tracks:
     path: curriculum/10_llm/LLM01_attention_intuition.ipynb
   - id: LLM02
     title: Tokenization
+    path: curriculum/10_llm/LLM02_tokenization.ipynb
   - id: LLM03
     title: Embedding
+    path: curriculum/10_llm/LLM03_embedding.ipynb
   - id: LLM04
     title: Self-attention
+    path: curriculum/10_llm/LLM04_self_attention.ipynb
   - id: LLM05
     title: 手寫小型 Transformer
+    path: curriculum/10_llm/LLM05_tiny_transformer.ipynb
   - id: LLM06
     title: 取樣與解碼
+    path: curriculum/10_llm/LLM06_sampling_and_decoding.ipynb
   - id: LLM07
     title: KV cache
   - id: LLM08

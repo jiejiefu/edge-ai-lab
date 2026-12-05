@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 95。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 102。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -172,7 +172,7 @@
 | ⬜ | SEQ12 | 關鍵字喚醒 |
 | ⬜ | SEQ13 | 感測器異常監控 |
 
-## 選修 B：電腦視覺（10/12）
+## 選修 B：電腦視覺（12/12）
 
 建議先讀完第 3 章
 
@@ -188,21 +188,21 @@
 | ✅ | [CV08](curriculum/09_vision/CV08_semantic_segmentation.ipynb) | 語意分割 |
 | ✅ | [CV09](curriculum/09_vision/CV09_quantizing_vision_models.ipynb) | 視覺模型量化 |
 | ✅ | [CV10](curriculum/09_vision/CV10_vision_transformer.ipynb) | Vision Transformer |
-| ⬜ | CV11 | 影像瑕疵偵測 |
-| ⬜ | CV12 | 相機即時偵測 |
+| ✅ | [CV11](curriculum/09_vision/CV11_defect_detection.ipynb) | 影像瑕疵偵測 |
+| ✅ | [CV12](curriculum/09_vision/CV12_realtime_camera.ipynb) | 相機即時偵測 |
 
-## 選修 C：端側生成式 AI（1/11）
+## 選修 C：端側生成式 AI（6/11）
 
 建議先讀完第 5 章
 
 | 狀態 | ID | 主題 |
 |---|---|---|
 | ✅ | [LLM01](curriculum/10_llm/LLM01_attention_intuition.ipynb) | Attention 直覺 |
-| ⬜ | LLM02 | Tokenization |
-| ⬜ | LLM03 | Embedding |
-| ⬜ | LLM04 | Self-attention |
-| ⬜ | LLM05 | 手寫小型 Transformer |
-| ⬜ | LLM06 | 取樣與解碼 |
+| ✅ | [LLM02](curriculum/10_llm/LLM02_tokenization.ipynb) | Tokenization |
+| ✅ | [LLM03](curriculum/10_llm/LLM03_embedding.ipynb) | Embedding |
+| ✅ | [LLM04](curriculum/10_llm/LLM04_self_attention.ipynb) | Self-attention |
+| ✅ | [LLM05](curriculum/10_llm/LLM05_tiny_transformer.ipynb) | 手寫小型 Transformer |
+| ✅ | [LLM06](curriculum/10_llm/LLM06_sampling_and_decoding.ipynb) | 取樣與解碼 |
 | ⬜ | LLM07 | KV cache |
 | ⬜ | LLM08 | LoRA |
 | ⬜ | LLM09 | LLM 量化 |

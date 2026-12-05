@@ -59,6 +59,19 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 | [CV08_semantic_segmentation](curriculum/09_vision/CV08_semantic_segmentation.ipynb) | 語意分割 |
 | [CV09_quantizing_vision_models](curriculum/09_vision/CV09_quantizing_vision_models.ipynb) | 視覺模型量化 |
 | [CV10_vision_transformer](curriculum/09_vision/CV10_vision_transformer.ipynb) | Vision Transformer |
+| [CV11_defect_detection](curriculum/09_vision/CV11_defect_detection.ipynb) | 影像瑕疵偵測 |
+| [CV12_realtime_camera](curriculum/09_vision/CV12_realtime_camera.ipynb) | 相機即時偵測 |
+
+## 選修 C：端側生成式 AI
+
+| Notebook | 主題 |
+|---|---|
+| [LLM01_attention_intuition](curriculum/10_llm/LLM01_attention_intuition.ipynb) | Attention 直覺 |
+| [LLM02_tokenization](curriculum/10_llm/LLM02_tokenization.ipynb) | Tokenization |
+| [LLM03_embedding](curriculum/10_llm/LLM03_embedding.ipynb) | Embedding |
+| [LLM04_self_attention](curriculum/10_llm/LLM04_self_attention.ipynb) | Self-attention |
+| [LLM05_tiny_transformer](curriculum/10_llm/LLM05_tiny_transformer.ipynb) | 手寫小型 Transformer |
+| [LLM06_sampling_and_decoding](curriculum/10_llm/LLM06_sampling_and_decoding.ipynb) | 取樣與解碼 |
 
 ## 訊號處理延伸資料
 
