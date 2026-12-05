@@ -5,14 +5,19 @@ tracks:
   units:
   - id: FND01
     title: Colab 與 Notebook 上手
+    path: curriculum/00_foundations/FND01_colab_and_notebooks.ipynb
   - id: FND02
     title: NumPy 陣列與廣播
+    path: curriculum/00_foundations/FND02_numpy_arrays_and_broadcasting.ipynb
   - id: FND03
     title: 向量化與效能
+    path: curriculum/00_foundations/FND03_vectorization_and_speed.ipynb
   - id: FND04
     title: Matplotlib 看懂資料
+    path: curriculum/00_foundations/FND04_matplotlib_basics.ipynb
   - id: FND05
     title: 向量、矩陣與內積
+    path: curriculum/00_foundations/FND05_vectors_matrices_dot_product.ipynb
   - id: FND06
     title: 微分與梯度
   - id: FND07

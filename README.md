@@ -5,6 +5,16 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 
 📍 **[完整學習地圖與閱讀路徑](ROADMAP.md)**　｜　[擴充規則](CONTRIBUTING.md)　｜　[名詞表](GLOSSARY.md)
 
+## 基礎工具 Foundations（新手從這裡開始）
+
+| Notebook | 主題 |
+|---|---|
+| [FND01_colab_and_notebooks](curriculum/00_foundations/FND01_colab_and_notebooks.ipynb) | Colab 與 Notebook 上手 |
+| [FND02_numpy_arrays_and_broadcasting](curriculum/00_foundations/FND02_numpy_arrays_and_broadcasting.ipynb) | NumPy 陣列與廣播 |
+| [FND03_vectorization_and_speed](curriculum/00_foundations/FND03_vectorization_and_speed.ipynb) | 向量化與效能 |
+| [FND04_matplotlib_basics](curriculum/00_foundations/FND04_matplotlib_basics.ipynb) | Matplotlib 看懂資料 |
+| [FND05_vectors_matrices_dot_product](curriculum/00_foundations/FND05_vectors_matrices_dot_product.ipynb) | 向量、矩陣與內積 |
+
 ## Deep Learning（新）
 
 | Notebook | 主題 |
@@ -66,7 +76,7 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DEP07_litert_full_integer](curriculum/05_deployment/DEP07_litert_full_integer.ipynb) | LiteRT 全整數量化（需獨立環境） |
 | [DEP08_onnxruntime_vs_litert](curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb) | ONNX Runtime 與 LiteRT 比較（需獨立環境） |
 
-**規劃中**：激活函數、優化器、正規化、輕量架構、QAT、剪枝與蒸餾、C++ 推論、Linux / Android 部署。
+**規劃中**：見 [ROADMAP](ROADMAP.md)。
 
 ## 訊號處理 DSP
 
@@ -126,6 +136,7 @@ edge-ai-lab/
 ├── README.md                   # Project overview & curriculum roadmap
 ├── CLAUDE.md                   # Project context & conventions
 ├── curriculum/                 # Learning tracks
+│   ├── 00_foundations/           # Python / NumPy / math basics
 │   ├── 01_dsp_basics/            # Beginner interactive track (8 Jupyter notebooks, 00–07)
 │   └── 02_dsp_advanced/            # Advanced engineering track (8 Jupyter notebooks, 08–15)
 ├── solutions/                  # 12 concise lab solution guides + verification scripts
