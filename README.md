@@ -46,6 +46,10 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [EDGE06_calibration_methods](curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb) | 校準方法 |
 | [EDGE07_per_tensor_vs_per_channel](curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb) | per-tensor 與 per-channel |
 | [EDGE08_mixed_precision_sweep](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
+| [EDGE09_quantization_aware_training](curriculum/04_edge_ai/EDGE09_quantization_aware_training.ipynb) | 量化感知訓練 |
+| [EDGE10_pruning](curriculum/04_edge_ai/EDGE10_pruning.ipynb) | 剪枝 |
+| [EDGE11_knowledge_distillation](curriculum/04_edge_ai/EDGE11_knowledge_distillation.ipynb) | 知識蒸餾 |
+| [EDGE12_efficient_convolutions](curriculum/04_edge_ai/EDGE12_efficient_convolutions.ipynb) | 輕量卷積 |
 
 每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）。DEP06～DEP08 請另開 venv 安裝 `-r requirements-litert.txt`
 
