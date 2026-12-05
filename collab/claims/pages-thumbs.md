@@ -1,0 +1,5 @@
+- 作者：助理
+- 分支：claude/pages-thumbs
+- 單元：無（網站縮圖與 README 整理，擁有者要求）
+- 會改的既有檔案：tools/build_pages.py, tools/site/, requirements-pages.txt, README.md
+- 開始日期：2026-12-05
