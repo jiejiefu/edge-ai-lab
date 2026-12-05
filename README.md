@@ -42,7 +42,17 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 |---|---|
 | [PRJ01_digits_to_edge](curriculum/07_projects/PRJ01_digits_to_edge.ipynb) | 手寫數字上邊緣 |
 | [PRJ02_vibration_end_to_end](curriculum/07_projects/PRJ02_vibration_end_to_end.ipynb) | 振動異常分類端到端 |
+| [PRJ03_raspberry_pi_benchmark](curriculum/07_projects/PRJ03_raspberry_pi_benchmark.ipynb) | Raspberry Pi benchmark |
 | [PRJ05_model_regression_ci](curriculum/07_projects/PRJ05_model_regression_ci.ipynb) | 模型回歸 CI |
+
+## 選修 B：電腦視覺
+
+| Notebook | 主題 |
+|---|---|
+| [CV01_images_and_color](curriculum/09_vision/CV01_images_and_color.ipynb) | 影像與色彩 |
+| [CV02_filters_and_edges](curriculum/09_vision/CV02_filters_and_edges.ipynb) | 傳統濾波與邊緣 |
+| [CV03_data_augmentation](curriculum/09_vision/CV03_data_augmentation.ipynb) | 資料增強 |
+| [CV04_image_classification](curriculum/09_vision/CV04_image_classification.ipynb) | 影像分類 |
 
 ## 訊號處理延伸資料
 

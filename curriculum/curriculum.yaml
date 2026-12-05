@@ -251,6 +251,7 @@ tracks:
     source: 'edge_deploy_mini: train.py, run_all.sh'
   - id: PRJ03
     title: Raspberry Pi benchmark
+    path: curriculum/07_projects/PRJ03_raspberry_pi_benchmark.ipynb
   - id: PRJ04
     title: Android 分類 App
   - id: PRJ05
@@ -347,12 +348,16 @@ tracks:
   units:
   - id: CV01
     title: 影像與色彩
+    path: curriculum/09_vision/CV01_images_and_color.ipynb
   - id: CV02
     title: 傳統濾波與邊緣
+    path: curriculum/09_vision/CV02_filters_and_edges.ipynb
   - id: CV03
     title: 資料增強
+    path: curriculum/09_vision/CV03_data_augmentation.ipynb
   - id: CV04
     title: 影像分類
+    path: curriculum/09_vision/CV04_image_classification.ipynb
   - id: CV05
     title: MobileNet
   - id: CV06
