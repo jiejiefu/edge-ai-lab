@@ -178,3 +178,8 @@
 | 低秩微調 | LoRA | 只訓練兩個瘦長小矩陣 | LLM08 |
 | 分組量化 | Group-wise quantization | 每小組權重各用一把尺 | LLM09 |
 | 檢索增強生成 | RAG | 先查資料再回答 | LLM10 |
+| 滑動視窗 | Sliding window | 每次看固定長度的一段 | SEQ01 |
+| 基準模型 | Baseline | 先要贏過的簡單方法 | SEQ02 |
+| 殘差 | Residual | 實際和預期的差 | SEQ03 |
+| 孤立森林 | Isolation forest | 越快被隨機切開越可疑 | SEQ04 |
+| 重建誤差 | Reconstruction error | 還原結果和原輸入的差 | SEQ05 |

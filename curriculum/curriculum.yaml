@@ -317,14 +317,19 @@ tracks:
   units:
   - id: SEQ01
     title: 時間序列切窗
+    path: curriculum/08_timeseries/SEQ01_windowing.ipynb
   - id: SEQ02
     title: 基準模型與滑動預測
+    path: curriculum/08_timeseries/SEQ02_baselines.ipynb
   - id: SEQ03
     title: 統計式異常偵測
+    path: curriculum/08_timeseries/SEQ03_statistical_anomaly.ipynb
   - id: SEQ04
     title: Isolation Forest
+    path: curriculum/08_timeseries/SEQ04_isolation_forest.ipynb
   - id: SEQ05
     title: Autoencoder 異常偵測
+    path: curriculum/08_timeseries/SEQ05_autoencoder_anomaly.ipynb
   - id: SEQ06
     title: 1D CNN 分類
   - id: SEQ07

@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 107。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 112。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -152,17 +152,17 @@
 | ✅ | [DSP14](curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb) | AR 參數化譜估計 |
 | ✅ | [DSP15](curriculum/02_dsp_advanced/15_multirate_dsp.ipynb) | 多速率處理 |
 
-## 選修 A：時間序列（0/13）
+## 選修 A：時間序列（5/13）
 
 建議先讀完第 3 章
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | SEQ01 | 時間序列切窗 |
-| ⬜ | SEQ02 | 基準模型與滑動預測 |
-| ⬜ | SEQ03 | 統計式異常偵測 |
-| ⬜ | SEQ04 | Isolation Forest |
-| ⬜ | SEQ05 | Autoencoder 異常偵測 |
+| ✅ | [SEQ01](curriculum/08_timeseries/SEQ01_windowing.ipynb) | 時間序列切窗 |
+| ✅ | [SEQ02](curriculum/08_timeseries/SEQ02_baselines.ipynb) | 基準模型與滑動預測 |
+| ✅ | [SEQ03](curriculum/08_timeseries/SEQ03_statistical_anomaly.ipynb) | 統計式異常偵測 |
+| ✅ | [SEQ04](curriculum/08_timeseries/SEQ04_isolation_forest.ipynb) | Isolation Forest |
+| ✅ | [SEQ05](curriculum/08_timeseries/SEQ05_autoencoder_anomaly.ipynb) | Autoencoder 異常偵測 |
 | ⬜ | SEQ06 | 1D CNN 分類 |
 | ⬜ | SEQ07 | LSTM 與 GRU |
 | ⬜ | SEQ08 | 概念漂移 |
