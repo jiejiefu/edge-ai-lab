@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 112。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 120。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -152,7 +152,7 @@
 | ✅ | [DSP14](curriculum/02_dsp_advanced/14_parametric_spectral_ar.ipynb) | AR 參數化譜估計 |
 | ✅ | [DSP15](curriculum/02_dsp_advanced/15_multirate_dsp.ipynb) | 多速率處理 |
 
-## 選修 A：時間序列（5/13）
+## 選修 A：時間序列（13/13）
 
 建議先讀完第 3 章
 
@@ -163,14 +163,14 @@
 | ✅ | [SEQ03](curriculum/08_timeseries/SEQ03_statistical_anomaly.ipynb) | 統計式異常偵測 |
 | ✅ | [SEQ04](curriculum/08_timeseries/SEQ04_isolation_forest.ipynb) | Isolation Forest |
 | ✅ | [SEQ05](curriculum/08_timeseries/SEQ05_autoencoder_anomaly.ipynb) | Autoencoder 異常偵測 |
-| ⬜ | SEQ06 | 1D CNN 分類 |
-| ⬜ | SEQ07 | LSTM 與 GRU |
-| ⬜ | SEQ08 | 概念漂移 |
-| ⬜ | SEQ09 | 告警門檻與誤報 |
-| ⬜ | SEQ10 | 串流推論 |
-| ⬜ | SEQ11 | ECG 分類 |
-| ⬜ | SEQ12 | 關鍵字喚醒 |
-| ⬜ | SEQ13 | 感測器異常監控 |
+| ✅ | [SEQ06](curriculum/08_timeseries/SEQ06_cnn1d.ipynb) | 1D CNN 分類 |
+| ✅ | [SEQ07](curriculum/08_timeseries/SEQ07_lstm_gru.ipynb) | LSTM 與 GRU |
+| ✅ | [SEQ08](curriculum/08_timeseries/SEQ08_concept_drift.ipynb) | 概念漂移 |
+| ✅ | [SEQ09](curriculum/08_timeseries/SEQ09_alert_threshold.ipynb) | 告警門檻與誤報 |
+| ✅ | [SEQ10](curriculum/08_timeseries/SEQ10_streaming_inference.ipynb) | 串流推論 |
+| ✅ | [SEQ11](curriculum/08_timeseries/SEQ11_ecg_classification.ipynb) | ECG 分類 |
+| ✅ | [SEQ12](curriculum/08_timeseries/SEQ12_keyword_spotting.ipynb) | 關鍵字喚醒 |
+| ✅ | [SEQ13](curriculum/08_timeseries/SEQ13_sensor_monitoring.ipynb) | 感測器異常監控 |
 
 ## 選修 B：電腦視覺（12/12）
 
