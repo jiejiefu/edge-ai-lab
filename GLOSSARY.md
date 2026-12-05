@@ -174,3 +174,7 @@
 | 因果遮罩 | Causal mask | 不准看未來 | LLM04 |
 | 自迴歸 | Autoregression | 用自己的輸出繼續猜 | LLM05 |
 | 溫度 | Sampling temperature | 控制抽樣機率尖或平 | LLM06 |
+| 鍵值快取 | KV cache | 抄下舊字算過的結果 | LLM07 |
+| 低秩微調 | LoRA | 只訓練兩個瘦長小矩陣 | LLM08 |
+| 分組量化 | Group-wise quantization | 每小組權重各用一把尺 | LLM09 |
+| 檢索增強生成 | RAG | 先查資料再回答 | LLM10 |

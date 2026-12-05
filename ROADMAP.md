@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 102。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 107。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -191,7 +191,7 @@
 | ✅ | [CV11](curriculum/09_vision/CV11_defect_detection.ipynb) | 影像瑕疵偵測 |
 | ✅ | [CV12](curriculum/09_vision/CV12_realtime_camera.ipynb) | 相機即時偵測 |
 
-## 選修 C：端側生成式 AI（6/11）
+## 選修 C：端側生成式 AI（11/11）
 
 建議先讀完第 5 章
 
@@ -203,11 +203,11 @@
 | ✅ | [LLM04](curriculum/10_llm/LLM04_self_attention.ipynb) | Self-attention |
 | ✅ | [LLM05](curriculum/10_llm/LLM05_tiny_transformer.ipynb) | 手寫小型 Transformer |
 | ✅ | [LLM06](curriculum/10_llm/LLM06_sampling_and_decoding.ipynb) | 取樣與解碼 |
-| ⬜ | LLM07 | KV cache |
-| ⬜ | LLM08 | LoRA |
-| ⬜ | LLM09 | LLM 量化 |
-| ⬜ | LLM10 | 檢索增強 RAG |
-| ⬜ | LLM11 | 端側 LLM 記憶體估算 |
+| ✅ | [LLM07](curriculum/10_llm/LLM07_kv_cache.ipynb) | KV cache |
+| ✅ | [LLM08](curriculum/10_llm/LLM08_lora.ipynb) | LoRA |
+| ✅ | [LLM09](curriculum/10_llm/LLM09_llm_quantization.ipynb) | LLM 量化 |
+| ✅ | [LLM10](curriculum/10_llm/LLM10_rag.ipynb) | 檢索增強 RAG |
+| ✅ | [LLM11](curriculum/10_llm/LLM11_memory_budget.ipynb) | 端側 LLM 記憶體估算 |
 
 ## 選修 D：延伸機器學習（2/8）
 

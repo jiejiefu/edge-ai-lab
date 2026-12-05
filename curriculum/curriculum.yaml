@@ -407,14 +407,19 @@ tracks:
     path: curriculum/10_llm/LLM06_sampling_and_decoding.ipynb
   - id: LLM07
     title: KV cache
+    path: curriculum/10_llm/LLM07_kv_cache.ipynb
   - id: LLM08
     title: LoRA
+    path: curriculum/10_llm/LLM08_lora.ipynb
   - id: LLM09
     title: LLM 量化
+    path: curriculum/10_llm/LLM09_llm_quantization.ipynb
   - id: LLM10
     title: 檢索增強 RAG
+    path: curriculum/10_llm/LLM10_rag.ipynb
   - id: LLM11
     title: 端側 LLM 記憶體估算
+    path: curriculum/10_llm/LLM11_memory_budget.ipynb
 - key: D
   title: 選修 D：延伸機器學習
   code: ADV
