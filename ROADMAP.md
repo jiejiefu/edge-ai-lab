@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 73。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 78。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -31,17 +31,17 @@
 | ✅ | [FND11](curriculum/00_foundations/FND11_fourier_intuition.ipynb) | 傅立葉轉換的數學直覺 |
 | ✅ | [FND12](curriculum/00_foundations/FND12_floating_point.ipynb) | 浮點數與數值誤差 |
 
-## 第 2 章 機器學習基本功（0/5）
+## 第 2 章 機器學習基本功（5/5）
 
 會切資料、訓練、評估，不被分數騙
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | ML01 | 線性迴歸 |
-| ⬜ | ML02 | 邏輯迴歸 |
-| ⬜ | ML03 | 資料切分與洩漏 |
-| ⬜ | ML04 | 評估指標與 PR/ROC |
-| ⬜ | ML05 | 可重現實驗與亂數種子 |
+| ✅ | [ML01](curriculum/02_ml/ML01_linear_regression.ipynb) | 線性迴歸 |
+| ✅ | [ML02](curriculum/02_ml/ML02_logistic_regression.ipynb) | 邏輯迴歸 |
+| ✅ | [ML03](curriculum/02_ml/ML03_data_splitting_and_leakage.ipynb) | 資料切分與洩漏 |
+| ✅ | [ML04](curriculum/02_ml/ML04_metrics_pr_roc.ipynb) | 評估指標與 PR/ROC |
+| ✅ | [ML05](curriculum/02_ml/ML05_reproducibility_and_seeds.ipynb) | 可重現實驗與亂數種子 |
 
 ## 第 3 章 神經網路（12/12）
 
