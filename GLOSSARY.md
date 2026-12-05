@@ -10,6 +10,14 @@
 | 向量化 | Vectorization | 整批一起下指令，少寫迴圈 | FND03 |
 | 直方圖 | Histogram | 看數值分布的圖 | FND04 |
 | 內積 | Dot product | 對應相乘再相加 | FND05 |
+| 弧度 | Radian | 用弧長量角度，一圈 2π | FND06 |
+| 相位 | Phase | 波從哪個角度出發 | FND06 |
+| 微分 | Derivative | 某一點的坡度 | FND07 |
+| 積分 | Integral | 把很多小段累加起來 | FND08 |
+| 標準差 | Standard deviation | 離平均大約多遠 | FND09 |
+| 似然 | Likelihood | 假設有多能解釋資料 | FND10 |
+| 傅立葉轉換 | Fourier transform | 把訊號拆成各頻率的波 | FND11 |
+| 浮點數 | Floating point | 近似表示小數的方式 | FND12 |
 | 神經元 | Neuron | 輸入乘權重、加偏差 | DL01 |
 | 權重／偏差 | Weight / Bias | 模型裡可調整的數字 | DL01 |
 | 損失 | Loss | 猜得多差的分數，越小越好 | DL01 |
