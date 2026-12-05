@@ -29,6 +29,16 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [FND11_fourier_intuition](curriculum/00_foundations/FND11_fourier_intuition.ipynb) | 傅立葉轉換的數學直覺 |
 | [FND12_floating_point](curriculum/00_foundations/FND12_floating_point.ipynb) | 浮點數與數值誤差 |
 
+## 第 2 章 機器學習基本功
+
+| Notebook | 主題 |
+|---|---|
+| [ML01_linear_regression](curriculum/02_ml/ML01_linear_regression.ipynb) | 線性迴歸 |
+| [ML02_logistic_regression](curriculum/02_ml/ML02_logistic_regression.ipynb) | 邏輯迴歸 |
+| [ML03_data_splitting_and_leakage](curriculum/02_ml/ML03_data_splitting_and_leakage.ipynb) | 資料切分與洩漏 |
+| [ML04_metrics_pr_roc](curriculum/02_ml/ML04_metrics_pr_roc.ipynb) | 評估指標與 PR/ROC |
+| [ML05_reproducibility_and_seeds](curriculum/02_ml/ML05_reproducibility_and_seeds.ipynb) | 可重現實驗與亂數種子 |
+
 ## 第 3 章 神經網路
 
 | Notebook | 主題 |

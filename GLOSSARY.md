@@ -18,6 +18,11 @@
 | 似然 | Likelihood | 假設有多能解釋資料 | FND10 |
 | 傅立葉轉換 | Fourier transform | 把訊號拆成各頻率的波 | FND11 |
 | 浮點數 | Floating point | 近似表示小數的方式 | FND12 |
+| 迴歸 | Regression | 預測一個數字 | ML01 |
+| 邏輯迴歸 | Logistic regression | 算出屬於某類的機率 | ML02 |
+| 資料洩漏 | Data leakage | 訓練偷看到測試資訊 | ML03 |
+| 精確率／召回率 | Precision / Recall | 喊中的準不準／該抓的抓到多少 | ML04 |
+| 亂數種子 | Random seed | 亂數的起點 | ML05 |
 | 神經元 | Neuron | 輸入乘權重、加偏差 | DL01 |
 | 權重／偏差 | Weight / Bias | 模型裡可調整的數字 | DL01 |
 | 損失 | Loss | 猜得多差的分數，越小越好 | DL01 |
