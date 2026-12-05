@@ -72,6 +72,11 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 | [LLM04_self_attention](curriculum/10_llm/LLM04_self_attention.ipynb) | Self-attention |
 | [LLM05_tiny_transformer](curriculum/10_llm/LLM05_tiny_transformer.ipynb) | 手寫小型 Transformer |
 | [LLM06_sampling_and_decoding](curriculum/10_llm/LLM06_sampling_and_decoding.ipynb) | 取樣與解碼 |
+| [LLM07_kv_cache](curriculum/10_llm/LLM07_kv_cache.ipynb) | KV cache |
+| [LLM08_lora](curriculum/10_llm/LLM08_lora.ipynb) | LoRA |
+| [LLM09_llm_quantization](curriculum/10_llm/LLM09_llm_quantization.ipynb) | LLM 量化 |
+| [LLM10_rag](curriculum/10_llm/LLM10_rag.ipynb) | 檢索增強 RAG |
+| [LLM11_memory_budget](curriculum/10_llm/LLM11_memory_budget.ipynb) | 端側 LLM 記憶體估算 |
 
 ## 訊號處理延伸資料
 
