@@ -20,100 +20,100 @@
 | 反向傳播 | Backpropagation | 由後往前一次算出所有坡度 | DL02 |
 | 交叉熵 | Cross-entropy | 分類用的損失 | DL02 |
 | 連鎖律 | Chain rule | 每一步的影響倍數乘起來 | DL02 |
-| 訓練集／驗證集 | Train / Validation set | 課本／模擬考 | DL03 |
-| 過擬合 | Overfitting | 背答案，換題就不會 | DL03 |
-| 正則化 | Regularization | 限制模型亂背的方法 | DL03 |
-| 卷積／卷積核 | Convolution / Kernel | 小表格在圖上滑動相乘相加 | DL04 |
-| 參數量／MACs | Parameters / MACs | 存幾個數字／做幾次乘加 | DL04 |
-| 梯度消失 | Vanishing gradient | 坡度連乘後小到學不動 | DL05 |
-| ReLU / Sigmoid / Tanh | — | 常見的三種激活函數 | DL05 |
-| 原始分數 | Logits | 還沒換成機率的分數 | DL06 |
-| softmax | Softmax | 分數變成加起來是 1 的機率 | DL06 |
-| 迴歸 | Regression | 預測一個數字 | DL06 |
-| 優化器 | Optimizer | 決定每一步怎麼走的規則 | DL07 |
-| 動量 | Momentum | 保留部分上一步的速度 | DL07 |
-| 學習率排程 | Learning rate schedule | 訓練途中照計畫調整步伐大小 | DL08 |
-| 暖身 | Warmup | 一開始步伐由小慢慢加大 | DL08 |
-| 權重初始化 | Weight initialization | 訓練前怎麼給權重起始值 | DL09 |
-| Xavier / He 初始化 | Xavier / He initialization | 依每層輸入數量決定起始值大小 | DL09 |
-| 批次正規化 | Batch Normalization | 依同一批資料調整每個特徵 | DL10 |
-| 層正規化 | Layer Normalization | 依每一筆資料自己調整 | DL10 |
-| 殘差連接 | Residual connection | 原本的輸入直接加到輸出上 | DL11 |
-| 遷移學習 | Transfer learning | 舊任務學到的東西拿來做新任務 | DL12 |
-| 微調 | Fine-tuning | 用舊權重當起點繼續訓練 | DL12 |
-| 自編碼器 | Autoencoder | 壓縮再還原的網路 | DL13 |
-| 異常偵測 | Anomaly detection | 找出和平常不一樣的資料 | DL13 |
-| 注意力 | Attention | 依相似度做加權平均 | DL14 |
-| 通道 | Channel | 圖片或中間結果的一層數字表格 | SYS01 |
-| 張量 | Tensor | 裝數字的多維表格 | SYS01 |
-| 掛鉤 | Hook | 資料流過時順便呼叫的函式 | SYS01 |
-| 位元組 | Byte | 容量單位，float32 占 4 個 | SYS01 |
-| 記憶體 | Memory / RAM | 程式執行時放資料的地方 | SYS02 |
-| 峰值記憶體 | Peak memory | 過程中用量最高的那一刻 | SYS02 |
-| 行程 | Process | 作業系統裡一個正在跑的程式 | SYS02 |
-| 記憶體頻寬 | Memory bandwidth | 每秒能搬多少資料 | SYS03 |
-| 運算密度 | Arithmetic intensity | 每搬 1 byte 做幾次乘加 | SYS03 |
-| roofline | Roofline model | 用兩個上限畫出的速度屋頂 | SYS03 |
-| 快取 | Cache | 靠近處理器的小而快的記憶體 | SYS03 |
-| 編譯器 | Compiler | 把程式文字翻成機器能直接執行的程式 | SYS04 |
-| 型別 | Type | 一個變數能裝什麼 | SYS04 |
-| 溢位 | Overflow | 數字太大，盒子裝不下 | SYS04 |
-| 累加器 | Accumulator | 一路加總用的大盒子 | SYS04 |
-| 重新量化 | Requantization | 把 int32 的總和縮回 int8 | SYS04 |
-| 記憶體洩漏 | Memory leak | 借了沒還 | SYS05 |
-| 指標 | Pointer | 記著東西放在哪裡的地址 | SYS05 |
-| RAII | Resource Acquisition Is Initialization | 把借來的東西綁在變數上，變數消失就歸還 | SYS05 |
-| 所有權 | Ownership | 誰負責歸還 | SYS05 |
-| 參考 | Reference | 原本那一份的別名，借來用、不接手 | SYS05 |
-| 記憶體池 | Memory arena | 先借一大塊，重複分配使用 | SYS05 |
-| Sanitizer | Sanitizer | 編譯時加裝的執行期偵測器 | SYS06 |
-| 越界 | Out of bounds | 讀寫超出資料的範圍 | SYS06 |
-| 釋放後使用 | Use after free | 還了之後又拿來用 | SYS06 |
-| 重複釋放 | Double free | 同一塊還兩次 | SYS06 |
-| 未定義行為 | Undefined behavior | C++ 不保證結果的操作 | SYS06 |
-| 邊界情況 | Edge case | 容易出錯的特殊輸入 | SYS06 |
-| API | Application Programming Interface | 開放給你呼叫的一組功能 | SYS07 |
-| 標頭檔 | Header | 功能的菜單，寫著有哪些函式 | SYS07 |
-| 函式庫 | Library | 真正做事的現成程式 | SYS07 |
-| 連結 | Link | 編譯時把程式接上函式庫 | SYS07 |
-| 效能分析 | Profiling | 先量時間和資源花在哪 | SYS08 |
-| CPU 時間 | CPU time | 處理器真正工作的時間 | SYS08 |
-| 熱點 | Hotspot | 最花時間的地方 | SYS08 |
-| Amdahl 定律 | Amdahl's law | 只加速一部分，整體提升有上限 | SYS08 |
-| 缺頁 | Page fault | 記憶體還沒準備好，系統得停下處理 | SYS08 |
-| SIMD | Single Instruction, Multiple Data | 一個指令同時處理一排數字 | SYS09 |
-| 暫存器 | Register | 處理器手邊放數字的格子 | SYS09 |
-| 通道（SIMD） | Lane | 寬暫存器裡的一份 | SYS09 |
-| 自動向量化 | Auto-vectorization | 編譯器自己改用 SIMD | SYS09 |
-| Intrinsics | Intrinsics | 直接指定特定指令的內建函式 | SYS09 |
-| 交叉編譯 | Cross-compile | 在甲機器做出給乙機器的程式 | SYS09 |
-| 模擬器 | Emulator | 假裝成另一種機器 | SYS09 |
-| NPU | Neural Processing Unit | 專做神經網路運算的晶片 | SYS10 |
-| Delegate | Delegate | 把部分工作交給加速器的外掛 | SYS10 |
-| 退回 | Fallback | 加速器不支援，改由 CPU 做 | SYS10 |
-| 圖切割 | Graph partitioning | 把模型分成交給不同裝置的幾塊 | SYS10 |
-| 損益平衡點 | Break-even point | 開始划算的那個大小 | SYS10 |
-| 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
-| 延遲 | Latency | 一次回答花的時間 | EDGE01 |
-| 量化 | Quantization | 用較少位元存數字 | EDGE02 |
-| 校準 | Calibration | 餵樣本量出中間值的範圍 | EDGE02 |
-| SQNR | Signal-to-quantization-noise ratio | 原輸出相對誤差的大小，越高越好 | EDGE03 |
-| 混合精度 | Mixed precision | 部分層用整數、部分保留小數 | EDGE03 |
-| 計算圖 | Computation graph | 模型的步驟與資料流向 | EDGE04 |
-| 運算融合 | Operator fusion | 把相鄰步驟併成一步 | EDGE04 |
-| 靜態量化 | Static quantization | 中間值的範圍事先量好 | EDGE05 |
-| 動態量化 | Dynamic quantization | 中間值的範圍執行時才量 | EDGE05 |
-| 節點 | Node | 模型檔裡的一個運算步驟 | EDGE05 |
-| 離群值 | Outlier | 離大多數很遠的值 | EDGE06 |
-| 百分位數校準 | Percentile calibration | 丟掉最極端的一小部分再定範圍 | EDGE06 |
-| 通道 | Channel | 卷積核各自產生的一路輸出 | EDGE07 |
-| per-tensor / per-channel | Per-tensor / per-channel | 整層一個刻度／每通道一個刻度 | EDGE07 |
-| 門檻 | Threshold | 事先訂好的及格線 | EDGE08 |
-| 量化感知訓練 | Quantization-aware training (QAT) | 訓練時就模擬量化 | EDGE09 |
-| 直通估計 | Straight-through estimator | 算坡度時假裝沒有四捨五入 | EDGE09 |
-| 剪枝 | Pruning | 把不重要的權重拿掉 | EDGE10 |
-| 知識蒸餾 | Knowledge distillation | 小模型模仿大模型的輸出 | EDGE11 |
-| 深度可分離卷積 | Depthwise separable convolution | 通道各自卷積再混合 | EDGE12 |
+| 訓練集／驗證集 | Train / Validation set | 課本／模擬考 | DL08 |
+| 過擬合 | Overfitting | 背答案，換題就不會 | DL08 |
+| 正則化 | Regularization | 限制模型亂背的方法 | DL08 |
+| 卷積／卷積核 | Convolution / Kernel | 小表格在圖上滑動相乘相加 | DL10 |
+| 參數量／MACs | Parameters / MACs | 存幾個數字／做幾次乘加 | DL10 |
+| 梯度消失 | Vanishing gradient | 坡度連乘後小到學不動 | DL03 |
+| ReLU / Sigmoid / Tanh | — | 常見的三種激活函數 | DL03 |
+| 原始分數 | Logits | 還沒換成機率的分數 | DL04 |
+| softmax | Softmax | 分數變成加起來是 1 的機率 | DL04 |
+| 迴歸 | Regression | 預測一個數字 | DL04 |
+| 優化器 | Optimizer | 決定每一步怎麼走的規則 | DL05 |
+| 動量 | Momentum | 保留部分上一步的速度 | DL05 |
+| 學習率排程 | Learning rate schedule | 訓練途中照計畫調整步伐大小 | DL06 |
+| 暖身 | Warmup | 一開始步伐由小慢慢加大 | DL06 |
+| 權重初始化 | Weight initialization | 訓練前怎麼給權重起始值 | DL07 |
+| Xavier / He 初始化 | Xavier / He initialization | 依每層輸入數量決定起始值大小 | DL07 |
+| 批次正規化 | Batch Normalization | 依同一批資料調整每個特徵 | DL11 |
+| 層正規化 | Layer Normalization | 依每一筆資料自己調整 | DL11 |
+| 殘差連接 | Residual connection | 原本的輸入直接加到輸出上 | DL12 |
+| 遷移學習 | Transfer learning | 舊任務學到的東西拿來做新任務 | ADV07 |
+| 微調 | Fine-tuning | 用舊權重當起點繼續訓練 | ADV07 |
+| 自編碼器 | Autoencoder | 壓縮再還原的網路 | ADV08 |
+| 異常偵測 | Anomaly detection | 找出和平常不一樣的資料 | ADV08 |
+| 注意力 | Attention | 依相似度做加權平均 | LLM01 |
+| 通道 | Channel | 圖片或中間結果的一層數字表格 | EDGE01 |
+| 張量 | Tensor | 裝數字的多維表格 | EDGE01 |
+| 掛鉤 | Hook | 資料流過時順便呼叫的函式 | EDGE01 |
+| 位元組 | Byte | 容量單位，float32 占 4 個 | EDGE01 |
+| 記憶體 | Memory / RAM | 程式執行時放資料的地方 | EDGE02 |
+| 峰值記憶體 | Peak memory | 過程中用量最高的那一刻 | EDGE02 |
+| 行程 | Process | 作業系統裡一個正在跑的程式 | EDGE02 |
+| 記憶體頻寬 | Memory bandwidth | 每秒能搬多少資料 | SYS01 |
+| 運算密度 | Arithmetic intensity | 每搬 1 byte 做幾次乘加 | SYS01 |
+| roofline | Roofline model | 用兩個上限畫出的速度屋頂 | SYS01 |
+| 快取 | Cache | 靠近處理器的小而快的記憶體 | SYS01 |
+| 編譯器 | Compiler | 把程式文字翻成機器能直接執行的程式 | SYS02 |
+| 型別 | Type | 一個變數能裝什麼 | SYS02 |
+| 溢位 | Overflow | 數字太大，盒子裝不下 | SYS02 |
+| 累加器 | Accumulator | 一路加總用的大盒子 | SYS02 |
+| 重新量化 | Requantization | 把 int32 的總和縮回 int8 | SYS02 |
+| 記憶體洩漏 | Memory leak | 借了沒還 | SYS03 |
+| 指標 | Pointer | 記著東西放在哪裡的地址 | SYS03 |
+| RAII | Resource Acquisition Is Initialization | 把借來的東西綁在變數上，變數消失就歸還 | SYS03 |
+| 所有權 | Ownership | 誰負責歸還 | SYS03 |
+| 參考 | Reference | 原本那一份的別名，借來用、不接手 | SYS03 |
+| 記憶體池 | Memory arena | 先借一大塊，重複分配使用 | SYS03 |
+| Sanitizer | Sanitizer | 編譯時加裝的執行期偵測器 | SYS04 |
+| 越界 | Out of bounds | 讀寫超出資料的範圍 | SYS04 |
+| 釋放後使用 | Use after free | 還了之後又拿來用 | SYS04 |
+| 重複釋放 | Double free | 同一塊還兩次 | SYS04 |
+| 未定義行為 | Undefined behavior | C++ 不保證結果的操作 | SYS04 |
+| 邊界情況 | Edge case | 容易出錯的特殊輸入 | SYS04 |
+| API | Application Programming Interface | 開放給你呼叫的一組功能 | SYS05 |
+| 標頭檔 | Header | 功能的菜單，寫著有哪些函式 | SYS05 |
+| 函式庫 | Library | 真正做事的現成程式 | SYS05 |
+| 連結 | Link | 編譯時把程式接上函式庫 | SYS05 |
+| 效能分析 | Profiling | 先量時間和資源花在哪 | SYS06 |
+| CPU 時間 | CPU time | 處理器真正工作的時間 | SYS06 |
+| 熱點 | Hotspot | 最花時間的地方 | SYS06 |
+| Amdahl 定律 | Amdahl's law | 只加速一部分，整體提升有上限 | SYS06 |
+| 缺頁 | Page fault | 記憶體還沒準備好，系統得停下處理 | SYS06 |
+| SIMD | Single Instruction, Multiple Data | 一個指令同時處理一排數字 | SYS07 |
+| 暫存器 | Register | 處理器手邊放數字的格子 | SYS07 |
+| 通道（SIMD） | Lane | 寬暫存器裡的一份 | SYS07 |
+| 自動向量化 | Auto-vectorization | 編譯器自己改用 SIMD | SYS07 |
+| Intrinsics | Intrinsics | 直接指定特定指令的內建函式 | SYS07 |
+| 交叉編譯 | Cross-compile | 在甲機器做出給乙機器的程式 | SYS07 |
+| 模擬器 | Emulator | 假裝成另一種機器 | SYS07 |
+| NPU | Neural Processing Unit | 專做神經網路運算的晶片 | SYS08 |
+| Delegate | Delegate | 把部分工作交給加速器的外掛 | SYS08 |
+| 退回 | Fallback | 加速器不支援，改由 CPU 做 | SYS08 |
+| 圖切割 | Graph partitioning | 把模型分成交給不同裝置的幾塊 | SYS08 |
+| 損益平衡點 | Break-even point | 開始划算的那個大小 | SYS08 |
+| 推論 | Inference | 用訓練好的模型回答問題 | EDGE03 |
+| 延遲 | Latency | 一次回答花的時間 | EDGE03 |
+| 量化 | Quantization | 用較少位元存數字 | EDGE04 |
+| 校準 | Calibration | 餵樣本量出中間值的範圍 | EDGE04 |
+| SQNR | Signal-to-quantization-noise ratio | 原輸出相對誤差的大小，越高越好 | EDGE05 |
+| 混合精度 | Mixed precision | 部分層用整數、部分保留小數 | EDGE05 |
+| 計算圖 | Computation graph | 模型的步驟與資料流向 | EDGE06 |
+| 運算融合 | Operator fusion | 把相鄰步驟併成一步 | EDGE06 |
+| 靜態量化 | Static quantization | 中間值的範圍事先量好 | EDGE07 |
+| 動態量化 | Dynamic quantization | 中間值的範圍執行時才量 | EDGE07 |
+| 節點 | Node | 模型檔裡的一個運算步驟 | EDGE07 |
+| 離群值 | Outlier | 離大多數很遠的值 | EDGE08 |
+| 百分位數校準 | Percentile calibration | 丟掉最極端的一小部分再定範圍 | EDGE08 |
+| 通道 | Channel | 卷積核各自產生的一路輸出 | EDGE09 |
+| per-tensor / per-channel | Per-tensor / per-channel | 整層一個刻度／每通道一個刻度 | EDGE09 |
+| 門檻 | Threshold | 事先訂好的及格線 | EDGE10 |
+| 量化感知訓練 | Quantization-aware training (QAT) | 訓練時就模擬量化 | EDGE11 |
+| 直通估計 | Straight-through estimator | 算坡度時假裝沒有四捨五入 | EDGE11 |
+| 剪枝 | Pruning | 把不重要的權重拿掉 | EDGE12 |
+| 知識蒸餾 | Knowledge distillation | 小模型模仿大模型的輸出 | EDGE13 |
+| 深度可分離卷積 | Depthwise separable convolution | 通道各自卷積再混合 | EDGE14 |
 | 容許誤差 | Tolerance | 差多少以內算一樣 | DEP01 |
 | 黃金測資 | Golden data | 事先存好的輸入與標準答案 | DEP01 |
 | 回歸測試 | Regression test | 改版後重跑，確認沒變差 | DEP01 |
