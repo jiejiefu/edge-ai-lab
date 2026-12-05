@@ -26,18 +26,25 @@ tracks:
     path: curriculum/00_foundations/FND05_vectors_matrices_dot_product.ipynb
   - id: FND06
     title: 三角函數與波
+    path: curriculum/00_foundations/FND06_trigonometry_and_waves.ipynb
   - id: FND07
     title: 微分與梯度
+    path: curriculum/00_foundations/FND07_derivatives_and_gradients.ipynb
   - id: FND08
     title: 積分：累積與面積
+    path: curriculum/00_foundations/FND08_integrals_and_area.ipynb
   - id: FND09
     title: 機率與常見分布
+    path: curriculum/00_foundations/FND09_probability_and_distributions.ipynb
   - id: FND10
     title: 最大似然與損失
+    path: curriculum/00_foundations/FND10_maximum_likelihood_and_loss.ipynb
   - id: FND11
     title: 傅立葉轉換的數學直覺
+    path: curriculum/00_foundations/FND11_fourier_intuition.ipynb
   - id: FND12
     title: 浮點數與數值誤差
+    path: curriculum/00_foundations/FND12_floating_point.ipynb
 - key: '2'
   title: 第 2 章 機器學習基本功
   code: ML
