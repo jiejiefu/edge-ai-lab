@@ -19,6 +19,10 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DL08_learning_rate_schedules](curriculum/03_deep_learning/DL08_learning_rate_schedules.ipynb) | 學習率排程 |
 | [DL09_weight_initialization](curriculum/03_deep_learning/DL09_weight_initialization.ipynb) | 權重初始化 |
 | [DL10_normalization_layers](curriculum/03_deep_learning/DL10_normalization_layers.ipynb) | 正規化層 |
+| [DL11_residual_connections](curriculum/03_deep_learning/DL11_residual_connections.ipynb) | 殘差連接 |
+| [DL12_transfer_learning](curriculum/03_deep_learning/DL12_transfer_learning.ipynb) | 遷移學習 |
+| [DL13_autoencoder](curriculum/03_deep_learning/DL13_autoencoder.ipynb) | Autoencoder |
+| [DL14_attention_intuition](curriculum/03_deep_learning/DL14_attention_intuition.ipynb) | Attention 直覺 |
 | [DL15_pytorch_vs_tensorflow_loop](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) | PyTorch 與 TensorFlow 訓練迴圈對照 |
 
 ## 系統 Systems

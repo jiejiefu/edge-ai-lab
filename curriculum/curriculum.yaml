@@ -138,12 +138,16 @@ tracks:
     path: curriculum/03_deep_learning/DL10_normalization_layers.ipynb
   - id: DL11
     title: 殘差連接
+    path: curriculum/03_deep_learning/DL11_residual_connections.ipynb
   - id: DL12
     title: 遷移學習
+    path: curriculum/03_deep_learning/DL12_transfer_learning.ipynb
   - id: DL13
     title: Autoencoder
+    path: curriculum/03_deep_learning/DL13_autoencoder.ipynb
   - id: DL14
     title: Attention 直覺
+    path: curriculum/03_deep_learning/DL14_attention_intuition.ipynb
 - code: EDGE
   title: 模型最佳化：量化與壓縮
   priority: P1
