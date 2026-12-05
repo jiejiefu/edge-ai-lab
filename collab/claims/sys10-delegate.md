@@ -1,0 +1,5 @@
+- 作者：助理
+- 分支：claude/sys10-delegate
+- 單元：SYS10
+- 會改的既有檔案：curriculum/curriculum.yaml, ROADMAP.md, GLOSSARY.md, SYS09 結尾的下一步連結
+- 開始日期：2026-12-05
