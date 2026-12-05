@@ -16,8 +16,9 @@ for t in data["tracks"]:
         if "path" in u and not (ROOT / u["path"]).is_file():
             errors.append(f"missing file {u['path']}")
         units[u["id"]] = u
-    if len(t["units"]) < 10:
-        errors.append(f"track {t['code']} has fewer than 10 units")
+    nums = [int(u["id"][len(t["code"]):]) for u in t["units"]]
+    if nums != list(range(nums[0], nums[0] + len(nums))):
+        errors.append(f"{t['title']}: unit numbers must be consecutive")
 listed = {u.get("path") for u in units.values()}
 for nb in ROOT.glob("curriculum/*/*.ipynb"):
     if nb.relative_to(ROOT).as_posix() not in listed:
@@ -34,13 +35,11 @@ def link(i):
 done = sum("path" in u for u in units.values())
 out = ["# 學習地圖 Roadmap", "",
        "> 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。",
-       "> 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。", "",
-       f"共 {len(data['tracks'])} 個主題、{len(units)} 個單元，已完成 {done}。✅ 可閱讀　⬜ 規劃中",
-       "P1 優先製作，P2 其次，P3 之後。", "", "## 建議閱讀路徑", ""]
-out += [f"- **{p['name']}**：" + " → ".join(link(i) for i in p["units"]) for p in data["paths"]]
+       "> 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。", "",
+       f"共 {len(units)} 個單元，已完成 {done}。✅ 可閱讀　⬜ 規劃中"]
 for t in data["tracks"]:
     n = sum("path" in u for u in t["units"])
-    out += ["", f"## {t['code']}｜{t['title']}（{t['priority']}，{n}/{len(t['units'])}）", "",
+    out += ["", f"## {t['title']}（{n}/{len(t['units'])}）", "", t["note"], "",
             "| 狀態 | ID | 主題 |", "|---|---|---|"]
     out += [f"| {'✅' if 'path' in u else '⬜'} | {link(u['id'])} | {u['title']} |" for u in t["units"]]
 text = "\n".join(out) + "\n"
