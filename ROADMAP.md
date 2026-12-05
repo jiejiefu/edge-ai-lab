@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 66。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 73。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -16,20 +16,20 @@
 | ✅ | [FND03](curriculum/00_foundations/FND03_vectorization_and_speed.ipynb) | 向量化與效能 |
 | ✅ | [FND04](curriculum/00_foundations/FND04_matplotlib_basics.ipynb) | Matplotlib 看懂資料 |
 
-## 第 1 章 數學工具箱（1/8）
+## 第 1 章 數學工具箱（8/8）
 
 看懂後面會用到的公式
 
 | 狀態 | ID | 主題 |
 |---|---|---|
 | ✅ | [FND05](curriculum/00_foundations/FND05_vectors_matrices_dot_product.ipynb) | 向量、矩陣與內積 |
-| ⬜ | FND06 | 三角函數與波 |
-| ⬜ | FND07 | 微分與梯度 |
-| ⬜ | FND08 | 積分：累積與面積 |
-| ⬜ | FND09 | 機率與常見分布 |
-| ⬜ | FND10 | 最大似然與損失 |
-| ⬜ | FND11 | 傅立葉轉換的數學直覺 |
-| ⬜ | FND12 | 浮點數與數值誤差 |
+| ✅ | [FND06](curriculum/00_foundations/FND06_trigonometry_and_waves.ipynb) | 三角函數與波 |
+| ✅ | [FND07](curriculum/00_foundations/FND07_derivatives_and_gradients.ipynb) | 微分與梯度 |
+| ✅ | [FND08](curriculum/00_foundations/FND08_integrals_and_area.ipynb) | 積分：累積與面積 |
+| ✅ | [FND09](curriculum/00_foundations/FND09_probability_and_distributions.ipynb) | 機率與常見分布 |
+| ✅ | [FND10](curriculum/00_foundations/FND10_maximum_likelihood_and_loss.ipynb) | 最大似然與損失 |
+| ✅ | [FND11](curriculum/00_foundations/FND11_fourier_intuition.ipynb) | 傅立葉轉換的數學直覺 |
+| ✅ | [FND12](curriculum/00_foundations/FND12_floating_point.ipynb) | 浮點數與數值誤差 |
 
 ## 第 2 章 機器學習基本功（0/5）
 
