@@ -13,6 +13,9 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DL02_backprop_xor](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) | 反向傳播解 XOR |
 | [DL03_pytorch_training_overfitting](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) | PyTorch 訓練與過擬合 |
 | [DL04_cnn_as_learned_filters](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) | CNN：會學習的濾波器 |
+| [DL05_activation_functions](curriculum/03_deep_learning/DL05_activation_functions.ipynb) | 激活函數 |
+| [DL06_loss_and_softmax](curriculum/03_deep_learning/DL06_loss_and_softmax.ipynb) | 損失函數與 softmax |
+| [DL07_optimizers](curriculum/03_deep_learning/DL07_optimizers.ipynb) | 優化器 |
 | [DL15_pytorch_vs_tensorflow_loop](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) | PyTorch 與 TensorFlow 訓練迴圈對照 |
 
 ## 系統 Systems
