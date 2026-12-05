@@ -36,6 +36,14 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 
 章節設計理由與新舊編號對照見 [ARCHITECTURE](ARCHITECTURE.md)。
 
+## 第 7 章 畢業專題
+
+| Notebook | 主題 |
+|---|---|
+| [PRJ01_digits_to_edge](curriculum/07_projects/PRJ01_digits_to_edge.ipynb) | 手寫數字上邊緣 |
+| [PRJ02_vibration_end_to_end](curriculum/07_projects/PRJ02_vibration_end_to_end.ipynb) | 振動異常分類端到端 |
+| [PRJ05_model_regression_ci](curriculum/07_projects/PRJ05_model_regression_ci.ipynb) | 模型回歸 CI |
+
 ## 訊號處理延伸資料
 
 - [基礎篇導讀](curriculum/01_dsp_basics/README.md)與[進階篇導讀](curriculum/02_dsp_advanced/README.md)

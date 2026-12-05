@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 81。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 84。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -117,17 +117,17 @@
 | ✅ | [SYS08](curriculum/06_systems/SYS08_npu_and_delegate.ipynb) | NPU 與 delegate |
 | ⬜ | SYS09 | Android 部署 |
 
-## 第 7 章 畢業專題（0/5）
+## 第 7 章 畢業專題（3/5）
 
 端到端做完一個可展示的作品
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | PRJ01 | 手寫數字上邊緣 |
-| ⬜ | PRJ02 | 振動異常分類端到端 |
+| ✅ | [PRJ01](curriculum/07_projects/PRJ01_digits_to_edge.ipynb) | 手寫數字上邊緣 |
+| ✅ | [PRJ02](curriculum/07_projects/PRJ02_vibration_end_to_end.ipynb) | 振動異常分類端到端 |
 | ⬜ | PRJ03 | Raspberry Pi benchmark |
 | ⬜ | PRJ04 | Android 分類 App |
-| ⬜ | PRJ05 | 模型回歸 CI |
+| ✅ | [PRJ05](curriculum/07_projects/PRJ05_model_regression_ci.ipynb) | 模型回歸 CI |
 
 ## 選修 A：訊號處理（16/16）
 

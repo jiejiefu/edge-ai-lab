@@ -244,8 +244,10 @@ tracks:
   units:
   - id: PRJ01
     title: 手寫數字上邊緣
+    path: curriculum/07_projects/PRJ01_digits_to_edge.ipynb
   - id: PRJ02
     title: 振動異常分類端到端
+    path: curriculum/07_projects/PRJ02_vibration_end_to_end.ipynb
     source: 'edge_deploy_mini: train.py, run_all.sh'
   - id: PRJ03
     title: Raspberry Pi benchmark
@@ -253,6 +255,7 @@ tracks:
     title: Android 分類 App
   - id: PRJ05
     title: 模型回歸 CI
+    path: curriculum/07_projects/PRJ05_model_regression_ci.ipynb
 - key: A1
   title: 選修 A：訊號處理
   code: DSP
