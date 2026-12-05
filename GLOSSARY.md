@@ -26,6 +26,12 @@
 | 迴歸 | Regression | 預測一個數字 | DL06 |
 | 優化器 | Optimizer | 決定每一步怎麼走的規則 | DL07 |
 | 動量 | Momentum | 保留部分上一步的速度 | DL07 |
+| 學習率排程 | Learning rate schedule | 訓練途中照計畫調整步伐大小 | DL08 |
+| 暖身 | Warmup | 一開始步伐由小慢慢加大 | DL08 |
+| 權重初始化 | Weight initialization | 訓練前怎麼給權重起始值 | DL09 |
+| Xavier / He 初始化 | Xavier / He initialization | 依每層輸入數量決定起始值大小 | DL09 |
+| 批次正規化 | Batch Normalization | 依同一批資料調整每個特徵 | DL10 |
+| 層正規化 | Layer Normalization | 依每一筆資料自己調整 | DL10 |
 | 通道 | Channel | 圖片或中間結果的一層數字表格 | SYS01 |
 | 張量 | Tensor | 裝數字的多維表格 | SYS01 |
 | 掛鉤 | Hook | 資料流過時順便呼叫的函式 | SYS01 |
