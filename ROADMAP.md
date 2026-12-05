@@ -3,24 +3,24 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 61。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 66。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
 
 - **Edge AI 部署（建議主線）**：[DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [EDGE01](curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb) → [DEP01](curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb) → [DEP02](curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb) → [DEP03](curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb) → [EDGE02](curriculum/04_edge_ai/EDGE02_quantization.ipynb) → [EDGE05](curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb) → [EDGE03](curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb) → [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) → [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) → [SYS01](curriculum/06_systems/SYS01_params_and_macs.ipynb) → [SYS04](curriculum/06_systems/SYS04_cpp_int8_convolution.ipynb) → PRJ02
-- **Deep Learning 入門**：FND02 → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL05](curriculum/03_deep_learning/DL05_activation_functions.ipynb) → [DL06](curriculum/03_deep_learning/DL06_loss_and_softmax.ipynb) → [DL07](curriculum/03_deep_learning/DL07_optimizers.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [DL10](curriculum/03_deep_learning/DL10_normalization_layers.ipynb) → [DL11](curriculum/03_deep_learning/DL11_residual_connections.ipynb) → [DL12](curriculum/03_deep_learning/DL12_transfer_learning.ipynb)
+- **Deep Learning 入門**：[FND02](curriculum/00_foundations/FND02_numpy_arrays_and_broadcasting.ipynb) → FND06 → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL02](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) → [DL05](curriculum/03_deep_learning/DL05_activation_functions.ipynb) → [DL06](curriculum/03_deep_learning/DL06_loss_and_softmax.ipynb) → [DL07](curriculum/03_deep_learning/DL07_optimizers.ipynb) → [DL03](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) → [DL15](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → [DL10](curriculum/03_deep_learning/DL10_normalization_layers.ipynb) → [DL11](curriculum/03_deep_learning/DL11_residual_connections.ipynb) → [DL12](curriculum/03_deep_learning/DL12_transfer_learning.ipynb)
 - **從訊號到 AI**：[DSP00](curriculum/01_dsp_basics/00_hello_signal.ipynb) → [DSP01](curriculum/01_dsp_basics/01_sampling_and_aliasing.ipynb) → [DSP02](curriculum/01_dsp_basics/02_fft_intuition.ipynb) → [DSP04](curriculum/01_dsp_basics/04_filtering_basics.ipynb) → [DSP05](curriculum/01_dsp_basics/05_stft_spectrogram.ipynb) → [DL01](curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb) → [DL04](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) → SEQ06 → PRJ04
 
-## FND｜基礎工具：Python、NumPy、數學（P2，0/10）
+## FND｜基礎工具：Python、NumPy、數學（P2，5/10）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | FND01 | Colab 與 Notebook 上手 |
-| ⬜ | FND02 | NumPy 陣列與廣播 |
-| ⬜ | FND03 | 向量化與效能 |
-| ⬜ | FND04 | Matplotlib 看懂資料 |
-| ⬜ | FND05 | 向量、矩陣與內積 |
+| ✅ | [FND01](curriculum/00_foundations/FND01_colab_and_notebooks.ipynb) | Colab 與 Notebook 上手 |
+| ✅ | [FND02](curriculum/00_foundations/FND02_numpy_arrays_and_broadcasting.ipynb) | NumPy 陣列與廣播 |
+| ✅ | [FND03](curriculum/00_foundations/FND03_vectorization_and_speed.ipynb) | 向量化與效能 |
+| ✅ | [FND04](curriculum/00_foundations/FND04_matplotlib_basics.ipynb) | Matplotlib 看懂資料 |
+| ✅ | [FND05](curriculum/00_foundations/FND05_vectors_matrices_dot_product.ipynb) | 向量、矩陣與內積 |
 | ⬜ | FND06 | 微分與梯度 |
 | ⬜ | FND07 | 機率與常見分布 |
 | ⬜ | FND08 | 最大似然與損失 |

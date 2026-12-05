@@ -4,6 +4,12 @@
 
 | 中文 | English | 白話 | 單元 |
 |---|---|---|---|
+| 核心 | Kernel | 背後執行程式、記住變數的 Python | FND01 |
+| 形狀 | Shape | 陣列每個方向有幾格 | FND02 |
+| 廣播 | Broadcasting | 小陣列自動展開配合大陣列 | FND02 |
+| 向量化 | Vectorization | 整批一起下指令，少寫迴圈 | FND03 |
+| 直方圖 | Histogram | 看數值分布的圖 | FND04 |
+| 內積 | Dot product | 對應相乘再相加 | FND05 |
 | 神經元 | Neuron | 輸入乘權重、加偏差 | DL01 |
 | 權重／偏差 | Weight / Bias | 模型裡可調整的數字 | DL01 |
 | 損失 | Loss | 猜得多差的分數，越小越好 | DL01 |
