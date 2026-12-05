@@ -182,12 +182,16 @@ tracks:
     source: 'edge_deploy_mini: sensitivity.py'
   - id: EDGE09
     title: 量化感知訓練
+    path: curriculum/04_edge_ai/EDGE09_quantization_aware_training.ipynb
   - id: EDGE10
     title: 剪枝
+    path: curriculum/04_edge_ai/EDGE10_pruning.ipynb
   - id: EDGE11
     title: 知識蒸餾
+    path: curriculum/04_edge_ai/EDGE11_knowledge_distillation.ipynb
   - id: EDGE12
     title: 輕量卷積
+    path: curriculum/04_edge_ai/EDGE12_efficient_convolutions.ipynb
 - code: DEP
   title: 推論 Runtime 與部署
   priority: P1

@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 53。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 57。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
@@ -83,7 +83,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ✅ | [DL13](curriculum/03_deep_learning/DL13_autoencoder.ipynb) | Autoencoder |
 | ✅ | [DL14](curriculum/03_deep_learning/DL14_attention_intuition.ipynb) | Attention 直覺 |
 
-## EDGE｜模型最佳化：量化與壓縮（P1，8/12）
+## EDGE｜模型最佳化：量化與壓縮（P1，12/12）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
@@ -95,10 +95,10 @@ P1 優先製作，P2 其次，P3 之後。
 | ✅ | [EDGE06](curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb) | 校準方法 |
 | ✅ | [EDGE07](curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb) | per-tensor 與 per-channel |
 | ✅ | [EDGE08](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
-| ⬜ | EDGE09 | 量化感知訓練 |
-| ⬜ | EDGE10 | 剪枝 |
-| ⬜ | EDGE11 | 知識蒸餾 |
-| ⬜ | EDGE12 | 輕量卷積 |
+| ✅ | [EDGE09](curriculum/04_edge_ai/EDGE09_quantization_aware_training.ipynb) | 量化感知訓練 |
+| ✅ | [EDGE10](curriculum/04_edge_ai/EDGE10_pruning.ipynb) | 剪枝 |
+| ✅ | [EDGE11](curriculum/04_edge_ai/EDGE11_knowledge_distillation.ipynb) | 知識蒸餾 |
+| ✅ | [EDGE12](curriculum/04_edge_ai/EDGE12_efficient_convolutions.ipynb) | 輕量卷積 |
 
 ## DEP｜推論 Runtime 與部署（P1，8/11）
 

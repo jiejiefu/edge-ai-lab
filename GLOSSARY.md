@@ -82,6 +82,11 @@
 | 通道 | Channel | 卷積核各自產生的一路輸出 | EDGE07 |
 | per-tensor / per-channel | Per-tensor / per-channel | 整層一個刻度／每通道一個刻度 | EDGE07 |
 | 門檻 | Threshold | 事先訂好的及格線 | EDGE08 |
+| 量化感知訓練 | Quantization-aware training (QAT) | 訓練時就模擬量化 | EDGE09 |
+| 直通估計 | Straight-through estimator | 算坡度時假裝沒有四捨五入 | EDGE09 |
+| 剪枝 | Pruning | 把不重要的權重拿掉 | EDGE10 |
+| 知識蒸餾 | Knowledge distillation | 小模型模仿大模型的輸出 | EDGE11 |
+| 深度可分離卷積 | Depthwise separable convolution | 通道各自卷積再混合 | EDGE12 |
 | 容許誤差 | Tolerance | 差多少以內算一樣 | DEP01 |
 | 黃金測資 | Golden data | 事先存好的輸入與標準答案 | DEP01 |
 | 回歸測試 | Regression test | 改版後重跑，確認沒變差 | DEP01 |
