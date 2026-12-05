@@ -1,0 +1,5 @@
+# 只有產生網站（tools/build_pages.py）需要
+markdown-it-py>=3.0,<5
+mdit-py-plugins>=0.4,<1
+Pygments>=2.17,<3
+PyYAML>=6.0

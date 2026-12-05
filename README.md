@@ -3,6 +3,8 @@
 可執行的 Jupyter Notebook 教材：訊號處理直覺 → Deep Learning → Edge AI 部署。
 Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (Traditional Chinese).
 
+🌐 **[線上閱讀網站](https://jiejiefu.github.io/edge-ai-lab/)**（全部章節、程式與輸出，免安裝）
+
 📍 **[完整學習地圖與閱讀路徑](ROADMAP.md)**　｜　[擴充規則](CONTRIBUTING.md)　｜　[名詞表](GLOSSARY.md)
 
 課程分成**主線**（第 0～7 章，照順序讀）和**選修**。完整清單見 [ROADMAP](ROADMAP.md)。
