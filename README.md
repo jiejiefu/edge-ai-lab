@@ -16,6 +16,9 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DL05_activation_functions](curriculum/03_deep_learning/DL05_activation_functions.ipynb) | 激活函數 |
 | [DL06_loss_and_softmax](curriculum/03_deep_learning/DL06_loss_and_softmax.ipynb) | 損失函數與 softmax |
 | [DL07_optimizers](curriculum/03_deep_learning/DL07_optimizers.ipynb) | 優化器 |
+| [DL08_learning_rate_schedules](curriculum/03_deep_learning/DL08_learning_rate_schedules.ipynb) | 學習率排程 |
+| [DL09_weight_initialization](curriculum/03_deep_learning/DL09_weight_initialization.ipynb) | 權重初始化 |
+| [DL10_normalization_layers](curriculum/03_deep_learning/DL10_normalization_layers.ipynb) | 正規化層 |
 | [DL15_pytorch_vs_tensorflow_loop](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) | PyTorch 與 TensorFlow 訓練迴圈對照 |
 
 ## 系統 Systems
