@@ -157,3 +157,8 @@
 | 自訂運算子 | Custom operator | 自己定義、別人不認得的步驟 | DEP11 |
 | 驗收條件 | Acceptance criteria | 事先定好、用來判斷合格的清單 | PRJ01 |
 | 回歸測試 | Regression test | 檢查改版後有沒有退步 | PRJ05 |
+| 95 百分位延遲 | p95 latency | 偏慢情況的時間 | PRJ03 |
+| 通道 | Channel | 一種顏色的那張表 | CV01 |
+| 中值濾波 | Median filter | 取鄰居排序後中間值 | CV02 |
+| 資料增強 | Data augmentation | 製造合理的變化版本 | CV03 |
+| 混淆矩陣 | Confusion matrix | 真實對預測的表 | CV04 |

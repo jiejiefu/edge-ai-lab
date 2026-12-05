@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 84。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 89。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -117,7 +117,7 @@
 | ✅ | [SYS08](curriculum/06_systems/SYS08_npu_and_delegate.ipynb) | NPU 與 delegate |
 | ⬜ | SYS09 | Android 部署 |
 
-## 第 7 章 畢業專題（3/5）
+## 第 7 章 畢業專題（4/5）
 
 端到端做完一個可展示的作品
 
@@ -125,7 +125,7 @@
 |---|---|---|
 | ✅ | [PRJ01](curriculum/07_projects/PRJ01_digits_to_edge.ipynb) | 手寫數字上邊緣 |
 | ✅ | [PRJ02](curriculum/07_projects/PRJ02_vibration_end_to_end.ipynb) | 振動異常分類端到端 |
-| ⬜ | PRJ03 | Raspberry Pi benchmark |
+| ✅ | [PRJ03](curriculum/07_projects/PRJ03_raspberry_pi_benchmark.ipynb) | Raspberry Pi benchmark |
 | ⬜ | PRJ04 | Android 分類 App |
 | ✅ | [PRJ05](curriculum/07_projects/PRJ05_model_regression_ci.ipynb) | 模型回歸 CI |
 
@@ -172,16 +172,16 @@
 | ⬜ | SEQ12 | 關鍵字喚醒 |
 | ⬜ | SEQ13 | 感測器異常監控 |
 
-## 選修 B：電腦視覺（0/12）
+## 選修 B：電腦視覺（4/12）
 
 建議先讀完第 3 章
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | CV01 | 影像與色彩 |
-| ⬜ | CV02 | 傳統濾波與邊緣 |
-| ⬜ | CV03 | 資料增強 |
-| ⬜ | CV04 | 影像分類 |
+| ✅ | [CV01](curriculum/09_vision/CV01_images_and_color.ipynb) | 影像與色彩 |
+| ✅ | [CV02](curriculum/09_vision/CV02_filters_and_edges.ipynb) | 傳統濾波與邊緣 |
+| ✅ | [CV03](curriculum/09_vision/CV03_data_augmentation.ipynb) | 資料增強 |
+| ✅ | [CV04](curriculum/09_vision/CV04_image_classification.ipynb) | 影像分類 |
 | ⬜ | CV05 | MobileNet |
 | ⬜ | CV06 | 物件偵測與 IoU |
 | ⬜ | CV07 | NMS 與 mAP |
