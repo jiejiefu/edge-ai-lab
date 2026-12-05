@@ -82,6 +82,11 @@
 | Intrinsics | Intrinsics | 直接指定特定指令的內建函式 | SYS09 |
 | 交叉編譯 | Cross-compile | 在甲機器做出給乙機器的程式 | SYS09 |
 | 模擬器 | Emulator | 假裝成另一種機器 | SYS09 |
+| NPU | Neural Processing Unit | 專做神經網路運算的晶片 | SYS10 |
+| Delegate | Delegate | 把部分工作交給加速器的外掛 | SYS10 |
+| 退回 | Fallback | 加速器不支援，改由 CPU 做 | SYS10 |
+| 圖切割 | Graph partitioning | 把模型分成交給不同裝置的幾塊 | SYS10 |
+| 損益平衡點 | Break-even point | 開始划算的那個大小 | SYS10 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |

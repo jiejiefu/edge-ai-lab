@@ -270,6 +270,7 @@ tracks:
     path: curriculum/06_systems/SYS09_arm_and_simd.ipynb
   - id: SYS10
     title: NPU 與 delegate
+    path: curriculum/06_systems/SYS10_npu_and_delegate.ipynb
   - id: SYS11
     title: Android 部署
 - code: CV
