@@ -1,0 +1,5 @@
+- 作者：助理
+- 分支：claude/sys08-profiling
+- 單元：SYS08
+- 會改的既有檔案：curriculum/curriculum.yaml, ROADMAP.md, GLOSSARY.md, SYS07 結尾的下一步連結
+- 開始日期：2026-12-05
