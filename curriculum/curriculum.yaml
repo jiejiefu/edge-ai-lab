@@ -1,31 +1,259 @@
 tracks:
-- code: FND
-  title: 基礎工具：Python、NumPy、數學
-  priority: P2
+- key: '0'
+  title: 第 0 章 起步
+  code: FND
+  note: 能打開筆記、算陣列、畫圖
   units:
   - id: FND01
     title: Colab 與 Notebook 上手
+    path: curriculum/00_foundations/FND01_colab_and_notebooks.ipynb
   - id: FND02
     title: NumPy 陣列與廣播
+    path: curriculum/00_foundations/FND02_numpy_arrays_and_broadcasting.ipynb
   - id: FND03
     title: 向量化與效能
+    path: curriculum/00_foundations/FND03_vectorization_and_speed.ipynb
   - id: FND04
     title: Matplotlib 看懂資料
+    path: curriculum/00_foundations/FND04_matplotlib_basics.ipynb
+- key: '1'
+  title: 第 1 章 數學工具箱
+  code: FND
+  note: 看懂後面會用到的公式
+  units:
   - id: FND05
     title: 向量、矩陣與內積
+    path: curriculum/00_foundations/FND05_vectors_matrices_dot_product.ipynb
   - id: FND06
-    title: 微分與梯度
+    title: 三角函數與波
+    path: curriculum/00_foundations/FND06_trigonometry_and_waves.ipynb
   - id: FND07
-    title: 機率與常見分布
+    title: 微分與梯度
+    path: curriculum/00_foundations/FND07_derivatives_and_gradients.ipynb
   - id: FND08
-    title: 最大似然與損失
+    title: 積分：累積與面積
+    path: curriculum/00_foundations/FND08_integrals_and_area.ipynb
   - id: FND09
-    title: 浮點數與數值誤差
+    title: 機率與常見分布
+    path: curriculum/00_foundations/FND09_probability_and_distributions.ipynb
   - id: FND10
+    title: 最大似然與損失
+    path: curriculum/00_foundations/FND10_maximum_likelihood_and_loss.ipynb
+  - id: FND11
+    title: 傅立葉轉換的數學直覺
+    path: curriculum/00_foundations/FND11_fourier_intuition.ipynb
+  - id: FND12
+    title: 浮點數與數值誤差
+    path: curriculum/00_foundations/FND12_floating_point.ipynb
+- key: '2'
+  title: 第 2 章 機器學習基本功
+  code: ML
+  note: 會切資料、訓練、評估，不被分數騙
+  units:
+  - id: ML01
+    title: 線性迴歸
+    path: curriculum/02_ml/ML01_linear_regression.ipynb
+  - id: ML02
+    title: 邏輯迴歸
+    path: curriculum/02_ml/ML02_logistic_regression.ipynb
+  - id: ML03
+    title: 資料切分與洩漏
+    path: curriculum/02_ml/ML03_data_splitting_and_leakage.ipynb
+  - id: ML04
+    title: 評估指標與 PR/ROC
+    path: curriculum/02_ml/ML04_metrics_pr_roc.ipynb
+  - id: ML05
     title: 可重現實驗與亂數種子
-- code: DSP
-  title: 訊號處理直覺
-  priority: P3
+    path: curriculum/02_ml/ML05_reproducibility_and_seeds.ipynb
+- key: '3'
+  title: 第 3 章 神經網路
+  code: DL
+  note: 自己訓練一個分類模型
+  units:
+  - id: DL01
+    title: 神經元與梯度下降
+    path: curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb
+  - id: DL02
+    title: 反向傳播解 XOR
+    path: curriculum/03_deep_learning/DL02_backprop_xor.ipynb
+  - id: DL03
+    title: 激活函數
+    path: curriculum/03_deep_learning/DL03_activation_functions.ipynb
+  - id: DL04
+    title: 損失函數與 softmax
+    path: curriculum/03_deep_learning/DL04_loss_and_softmax.ipynb
+  - id: DL05
+    title: 優化器
+    path: curriculum/03_deep_learning/DL05_optimizers.ipynb
+  - id: DL06
+    title: 學習率排程
+    path: curriculum/03_deep_learning/DL06_learning_rate_schedules.ipynb
+  - id: DL07
+    title: 權重初始化
+    path: curriculum/03_deep_learning/DL07_weight_initialization.ipynb
+  - id: DL08
+    title: 訓練迴圈與過擬合
+    path: curriculum/03_deep_learning/DL08_pytorch_training_overfitting.ipynb
+  - id: DL09
+    title: PyTorch 與 TensorFlow 對照
+    path: curriculum/03_deep_learning/DL09_pytorch_vs_tensorflow_loop.ipynb
+  - id: DL10
+    title: CNN 與可學習濾波器
+    path: curriculum/03_deep_learning/DL10_cnn_as_learned_filters.ipynb
+  - id: DL11
+    title: 正規化層
+    path: curriculum/03_deep_learning/DL11_normalization_layers.ipynb
+  - id: DL12
+    title: 殘差連接
+    path: curriculum/03_deep_learning/DL12_residual_connections.ipynb
+- key: '4'
+  title: 第 4 章 讓模型變小變快
+  code: EDGE
+  note: 量出成本，把模型匯出並壓縮
+  units:
+  - id: EDGE01
+    title: 參數量與 MACs
+    path: curriculum/04_edge_ai/EDGE01_params_and_macs.ipynb
+  - id: EDGE02
+    title: 記憶體峰值與 activation
+    path: curriculum/04_edge_ai/EDGE02_memory_peak.ipynb
+  - id: EDGE03
+    title: ONNX 匯出與延遲
+    path: curriculum/04_edge_ai/EDGE03_onnx_export_and_latency.ipynb
+  - id: EDGE04
+    title: int8 量化
+    path: curriculum/04_edge_ai/EDGE04_quantization.ipynb
+  - id: EDGE05
+    title: 逐層敏感度
+    path: curriculum/04_edge_ai/EDGE05_per_layer_sensitivity.ipynb
+  - id: EDGE06
+    title: 圖最佳化與運算融合
+    source: 'edge_deploy_mini: inspect_graph.py'
+    path: curriculum/04_edge_ai/EDGE06_graph_optimization_and_fusion.ipynb
+  - id: EDGE07
+    title: 靜態與動態量化
+    source: 'edge_deploy_mini: quantize.py'
+    path: curriculum/04_edge_ai/EDGE07_static_vs_dynamic_quantization.ipynb
+  - id: EDGE08
+    title: 校準方法
+    path: curriculum/04_edge_ai/EDGE08_calibration_methods.ipynb
+  - id: EDGE09
+    title: per-tensor 與 per-channel
+    source: 'edge_deploy_mini: quantize.py'
+    path: curriculum/04_edge_ai/EDGE09_per_tensor_vs_per_channel.ipynb
+  - id: EDGE10
+    title: 混合精度掃描
+    source: 'edge_deploy_mini: sensitivity.py'
+    path: curriculum/04_edge_ai/EDGE10_mixed_precision_sweep.ipynb
+  - id: EDGE11
+    title: 量化感知訓練
+    path: curriculum/04_edge_ai/EDGE11_quantization_aware_training.ipynb
+  - id: EDGE12
+    title: 剪枝
+    path: curriculum/04_edge_ai/EDGE12_pruning.ipynb
+  - id: EDGE13
+    title: 知識蒸餾
+    path: curriculum/04_edge_ai/EDGE13_knowledge_distillation.ipynb
+  - id: EDGE14
+    title: 輕量卷積
+    path: curriculum/04_edge_ai/EDGE14_efficient_convolutions.ipynb
+- key: '5'
+  title: 第 5 章 部署
+  code: DEP
+  note: 用 Runtime 跑起來，並證明結果沒錯
+  units:
+  - id: DEP01
+    title: 部署流程總覽與數值驗證
+    source: 'edge_deploy_mini: export_onnx.py'
+    path: curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb
+  - id: DEP02
+    title: 前處理一致性
+    source: 'edge_deploy_mini: common.py'
+    path: curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb
+  - id: DEP03
+    title: 可信的 benchmark
+    source: 'edge_deploy_mini: benchmark.py'
+    path: curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb
+  - id: DEP04
+    title: ONNX Runtime 執行設定
+    path: curriculum/05_deployment/DEP04_onnxruntime_session_options.ipynb
+  - id: DEP05
+    title: 計算圖檢查
+    source: 'edge_deploy_mini: inspect_graph.py'
+    path: curriculum/05_deployment/DEP05_inspect_the_graph.ipynb
+  - id: DEP06
+    title: LiteRT 轉換
+    source: 'edge_deploy_mini: convert_litert.py'
+    path: curriculum/05_deployment/DEP06_litert_conversion.ipynb
+  - id: DEP07
+    title: LiteRT 全整數量化
+    source: 'edge_deploy_mini: convert_litert.py'
+    path: curriculum/05_deployment/DEP07_litert_full_integer.ipynb
+  - id: DEP08
+    title: ONNX Runtime 與 LiteRT 比較
+    source: 'edge_deploy_mini: benchmark.py'
+    path: curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb
+  - id: DEP09
+    title: 執行緒、batch 與吞吐
+  - id: DEP10
+    title: 模型版本與回歸測試
+  - id: DEP11
+    title: 不支援的運算子與 fallback
+- key: '6'
+  title: 第 6 章 上裝置
+  code: SYS
+  note: 理解 C++、記憶體、硬體限制
+  units:
+  - id: SYS01
+    title: roofline 與記憶體頻寬
+    path: curriculum/06_systems/SYS01_roofline.ipynb
+  - id: SYS02
+    title: C++ 手寫 int8 卷積
+    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
+    path: curriculum/06_systems/SYS02_cpp_int8_convolution.ipynb
+  - id: SYS03
+    title: 記憶體所有權與 RAII
+    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
+    path: curriculum/06_systems/SYS03_memory_ownership_and_raii.ipynb
+  - id: SYS04
+    title: Sanitizer 抓記憶體錯誤
+    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
+    path: curriculum/06_systems/SYS04_sanitizers.ipynb
+  - id: SYS05
+    title: ONNX Runtime C++ API
+    source: 'edge_deploy_mini: cpp/infer_ort.cpp'
+    path: curriculum/06_systems/SYS05_onnxruntime_cpp.ipynb
+  - id: SYS06
+    title: Linux 效能分析
+    path: curriculum/06_systems/SYS06_linux_profiling.ipynb
+  - id: SYS07
+    title: ARM 與 SIMD
+    path: curriculum/06_systems/SYS07_arm_and_simd.ipynb
+  - id: SYS08
+    title: NPU 與 delegate
+    path: curriculum/06_systems/SYS08_npu_and_delegate.ipynb
+  - id: SYS09
+    title: Android 部署
+- key: '7'
+  title: 第 7 章 畢業專題
+  code: PRJ
+  note: 端到端做完一個可展示的作品
+  units:
+  - id: PRJ01
+    title: 手寫數字上邊緣
+  - id: PRJ02
+    title: 振動異常分類端到端
+    source: 'edge_deploy_mini: train.py, run_all.sh'
+  - id: PRJ03
+    title: Raspberry Pi benchmark
+  - id: PRJ04
+    title: Android 分類 App
+  - id: PRJ05
+    title: 模型回歸 CI
+- key: A1
+  title: 選修 A：訊號處理
+  code: DSP
+  note: 建議先讀完第 3 章
   units:
   - id: DSP00
     title: 訊號是什麼
@@ -75,231 +303,10 @@ tracks:
   - id: DSP15
     title: 多速率處理
     path: curriculum/02_dsp_advanced/15_multirate_dsp.ipynb
-- code: ML
-  title: 機器學習基礎
-  priority: P2
-  units:
-  - id: ML01
-    title: 線性迴歸
-  - id: ML02
-    title: 邏輯迴歸
-  - id: ML03
-    title: 資料切分與洩漏
-  - id: ML04
-    title: 偏差與變異
-  - id: ML05
-    title: 評估指標與 PR/ROC
-  - id: ML06
-    title: 決策樹與隨機森林
-  - id: ML07
-    title: 梯度提升
-  - id: ML08
-    title: K-means 與 PCA
-  - id: ML09
-    title: 特徵工程
-  - id: ML10
-    title: 類別不平衡與門檻
-- code: DL
-  title: Deep Learning
-  priority: P1
-  units:
-  - id: DL01
-    title: 神經元與梯度下降
-    path: curriculum/03_deep_learning/DL01_neuron_and_gradient_descent.ipynb
-  - id: DL02
-    title: 反向傳播解 XOR
-    path: curriculum/03_deep_learning/DL02_backprop_xor.ipynb
-  - id: DL03
-    title: 訓練迴圈與過擬合
-    path: curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb
-  - id: DL15
-    title: PyTorch 與 TensorFlow 對照
-    path: curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb
-  - id: DL04
-    title: CNN 與可學習濾波器
-    path: curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb
-  - id: DL05
-    title: 激活函數
-    path: curriculum/03_deep_learning/DL05_activation_functions.ipynb
-  - id: DL06
-    title: 損失函數與 softmax
-    path: curriculum/03_deep_learning/DL06_loss_and_softmax.ipynb
-  - id: DL07
-    title: 優化器
-    path: curriculum/03_deep_learning/DL07_optimizers.ipynb
-  - id: DL08
-    title: 學習率排程
-    path: curriculum/03_deep_learning/DL08_learning_rate_schedules.ipynb
-  - id: DL09
-    title: 權重初始化
-    path: curriculum/03_deep_learning/DL09_weight_initialization.ipynb
-  - id: DL10
-    title: 正規化層
-    path: curriculum/03_deep_learning/DL10_normalization_layers.ipynb
-  - id: DL11
-    title: 殘差連接
-    path: curriculum/03_deep_learning/DL11_residual_connections.ipynb
-  - id: DL12
-    title: 遷移學習
-    path: curriculum/03_deep_learning/DL12_transfer_learning.ipynb
-  - id: DL13
-    title: Autoencoder
-    path: curriculum/03_deep_learning/DL13_autoencoder.ipynb
-  - id: DL14
-    title: Attention 直覺
-    path: curriculum/03_deep_learning/DL14_attention_intuition.ipynb
-- code: EDGE
-  title: 模型最佳化：量化與壓縮
-  priority: P1
-  units:
-  - id: EDGE01
-    title: ONNX 匯出與延遲
-    path: curriculum/04_edge_ai/EDGE01_onnx_export_and_latency.ipynb
-  - id: EDGE02
-    title: int8 量化
-    path: curriculum/04_edge_ai/EDGE02_quantization.ipynb
-  - id: EDGE03
-    title: 逐層敏感度
-    path: curriculum/04_edge_ai/EDGE03_per_layer_sensitivity.ipynb
-  - id: EDGE04
-    title: 圖最佳化與運算融合
-    path: curriculum/04_edge_ai/EDGE04_graph_optimization_and_fusion.ipynb
-    source: 'edge_deploy_mini: inspect_graph.py'
-  - id: EDGE05
-    title: 靜態與動態量化
-    path: curriculum/04_edge_ai/EDGE05_static_vs_dynamic_quantization.ipynb
-    source: 'edge_deploy_mini: quantize.py'
-  - id: EDGE06
-    title: 校準方法
-    path: curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb
-  - id: EDGE07
-    title: per-tensor 與 per-channel
-    path: curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb
-    source: 'edge_deploy_mini: quantize.py'
-  - id: EDGE08
-    title: 混合精度掃描
-    path: curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb
-    source: 'edge_deploy_mini: sensitivity.py'
-  - id: EDGE09
-    title: 量化感知訓練
-    path: curriculum/04_edge_ai/EDGE09_quantization_aware_training.ipynb
-  - id: EDGE10
-    title: 剪枝
-    path: curriculum/04_edge_ai/EDGE10_pruning.ipynb
-  - id: EDGE11
-    title: 知識蒸餾
-    path: curriculum/04_edge_ai/EDGE11_knowledge_distillation.ipynb
-  - id: EDGE12
-    title: 輕量卷積
-    path: curriculum/04_edge_ai/EDGE12_efficient_convolutions.ipynb
-- code: DEP
-  title: 推論 Runtime 與部署
-  priority: P1
-  units:
-  - id: DEP01
-    title: 部署流程總覽與數值驗證
-    path: curriculum/05_deployment/DEP01_deployment_flow_and_verification.ipynb
-    source: 'edge_deploy_mini: export_onnx.py'
-  - id: DEP02
-    title: 前處理一致性
-    path: curriculum/05_deployment/DEP02_preprocessing_consistency.ipynb
-    source: 'edge_deploy_mini: common.py'
-  - id: DEP03
-    title: 可信的 benchmark
-    path: curriculum/05_deployment/DEP03_trustworthy_benchmark.ipynb
-    source: 'edge_deploy_mini: benchmark.py'
-  - id: DEP04
-    title: ONNX Runtime 執行設定
-    path: curriculum/05_deployment/DEP04_onnxruntime_session_options.ipynb
-  - id: DEP05
-    title: 計算圖檢查
-    path: curriculum/05_deployment/DEP05_inspect_the_graph.ipynb
-    source: 'edge_deploy_mini: inspect_graph.py'
-  - id: DEP06
-    title: LiteRT 轉換
-    path: curriculum/05_deployment/DEP06_litert_conversion.ipynb
-    source: 'edge_deploy_mini: convert_litert.py'
-  - id: DEP07
-    title: LiteRT 全整數量化
-    path: curriculum/05_deployment/DEP07_litert_full_integer.ipynb
-    source: 'edge_deploy_mini: convert_litert.py'
-  - id: DEP08
-    title: ONNX Runtime 與 LiteRT 比較
-    path: curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb
-    source: 'edge_deploy_mini: benchmark.py'
-  - id: DEP09
-    title: 執行緒、batch 與吞吐
-  - id: DEP10
-    title: 模型版本與回歸測試
-  - id: DEP11
-    title: 不支援的運算子與 fallback
-- code: SYS
-  title: 系統：C++、記憶體、硬體
-  priority: P2
-  units:
-  - id: SYS01
-    title: 參數量與 MACs
-    path: curriculum/06_systems/SYS01_params_and_macs.ipynb
-  - id: SYS02
-    title: 記憶體峰值與 activation
-    path: curriculum/06_systems/SYS02_memory_peak.ipynb
-  - id: SYS03
-    title: roofline 與記憶體頻寬
-    path: curriculum/06_systems/SYS03_roofline.ipynb
-  - id: SYS04
-    title: C++ 手寫 int8 卷積
-    path: curriculum/06_systems/SYS04_cpp_int8_convolution.ipynb
-    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
-  - id: SYS05
-    title: 記憶體所有權與 RAII
-    path: curriculum/06_systems/SYS05_memory_ownership_and_raii.ipynb
-    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
-  - id: SYS06
-    title: Sanitizer 抓記憶體錯誤
-    path: curriculum/06_systems/SYS06_sanitizers.ipynb
-    source: 'edge_deploy_mini: cpp/quant_demo.cpp'
-  - id: SYS07
-    title: ONNX Runtime C++ API
-    path: curriculum/06_systems/SYS07_onnxruntime_cpp.ipynb
-    source: 'edge_deploy_mini: cpp/infer_ort.cpp'
-  - id: SYS08
-    title: Linux 效能分析
-    path: curriculum/06_systems/SYS08_linux_profiling.ipynb
-  - id: SYS09
-    title: ARM 與 SIMD
-    path: curriculum/06_systems/SYS09_arm_and_simd.ipynb
-  - id: SYS10
-    title: NPU 與 delegate
-    path: curriculum/06_systems/SYS10_npu_and_delegate.ipynb
-  - id: SYS11
-    title: Android 部署
-- code: CV
-  title: 電腦視覺
-  priority: P2
-  units:
-  - id: CV01
-    title: 影像與色彩
-  - id: CV02
-    title: 傳統濾波與邊緣
-  - id: CV03
-    title: 資料增強
-  - id: CV04
-    title: 影像分類
-  - id: CV05
-    title: MobileNet
-  - id: CV06
-    title: 物件偵測與 IoU
-  - id: CV07
-    title: NMS 與 mAP
-  - id: CV08
-    title: 語意分割
-  - id: CV09
-    title: 視覺模型量化
-  - id: CV10
-    title: Vision Transformer
-- code: SEQ
-  title: 時間序列與異常偵測
-  priority: P3
+- key: A2
+  title: 選修 A：時間序列
+  code: SEQ
+  note: 建議先讀完第 3 章
   units:
   - id: SEQ01
     title: 時間序列切窗
@@ -321,98 +328,160 @@ tracks:
     title: 告警門檻與誤報
   - id: SEQ10
     title: 串流推論
-- code: LLM
-  title: LLM 與端側生成
-  priority: P3
+  - id: SEQ11
+    title: ECG 分類
+  - id: SEQ12
+    title: 關鍵字喚醒
+  - id: SEQ13
+    title: 感測器異常監控
+- key: B
+  title: 選修 B：電腦視覺
+  code: CV
+  note: 建議先讀完第 3 章
+  units:
+  - id: CV01
+    title: 影像與色彩
+  - id: CV02
+    title: 傳統濾波與邊緣
+  - id: CV03
+    title: 資料增強
+  - id: CV04
+    title: 影像分類
+  - id: CV05
+    title: MobileNet
+  - id: CV06
+    title: 物件偵測與 IoU
+  - id: CV07
+    title: NMS 與 mAP
+  - id: CV08
+    title: 語意分割
+  - id: CV09
+    title: 視覺模型量化
+  - id: CV10
+    title: Vision Transformer
+  - id: CV11
+    title: 影像瑕疵偵測
+  - id: CV12
+    title: 相機即時偵測
+- key: C
+  title: 選修 C：端側生成式 AI
+  code: LLM
+  note: 建議先讀完第 5 章
   units:
   - id: LLM01
-    title: Tokenization
+    title: Attention 直覺
+    path: curriculum/10_llm/LLM01_attention_intuition.ipynb
   - id: LLM02
-    title: Embedding
+    title: Tokenization
   - id: LLM03
-    title: Self-attention
+    title: Embedding
   - id: LLM04
-    title: 手寫小型 Transformer
+    title: Self-attention
   - id: LLM05
-    title: 取樣與解碼
+    title: 手寫小型 Transformer
   - id: LLM06
-    title: KV cache
+    title: 取樣與解碼
   - id: LLM07
-    title: LoRA
+    title: KV cache
   - id: LLM08
-    title: LLM 量化
+    title: LoRA
   - id: LLM09
-    title: 檢索增強 RAG
+    title: LLM 量化
   - id: LLM10
+    title: 檢索增強 RAG
+  - id: LLM11
     title: 端側 LLM 記憶體估算
-- code: PRJ
-  title: 實戰專題
-  priority: P2
+- key: D
+  title: 選修 D：延伸機器學習
+  code: ADV
+  note: 建議先讀完第 2、3 章
   units:
-  - id: PRJ01
-    title: 手寫數字上邊緣
-  - id: PRJ02
-    title: 振動異常分類端到端
-    source: 'edge_deploy_mini: train.py, run_all.sh'
-  - id: PRJ03
-    title: ECG 分類
-  - id: PRJ04
-    title: 關鍵字喚醒
-  - id: PRJ05
-    title: 影像瑕疵偵測
-  - id: PRJ06
-    title: 相機即時偵測
-  - id: PRJ07
-    title: 感測器異常監控
-  - id: PRJ08
-    title: Raspberry Pi benchmark
-  - id: PRJ09
-    title: Android 分類 App
-  - id: PRJ10
-    title: 模型回歸 CI
+  - id: ADV01
+    title: 偏差與變異
+  - id: ADV02
+    title: 決策樹與隨機森林
+  - id: ADV03
+    title: 梯度提升
+  - id: ADV04
+    title: K-means 與 PCA
+  - id: ADV05
+    title: 特徵工程
+  - id: ADV06
+    title: 類別不平衡與門檻
+  - id: ADV07
+    title: 遷移學習
+    path: curriculum/11_advanced/ADV07_transfer_learning.ipynb
+  - id: ADV08
+    title: Autoencoder
+    path: curriculum/11_advanced/ADV08_autoencoder.ipynb
 paths:
-- name: Edge AI 部署（建議主線）
+- name: 主線（第 0～7 章）
   units:
+  - FND01
+  - FND02
+  - FND03
+  - FND04
+  - FND05
+  - FND06
+  - FND07
+  - FND08
+  - FND09
+  - FND10
+  - FND11
+  - FND12
+  - ML01
+  - ML02
+  - ML03
+  - ML04
+  - ML05
   - DL01
   - DL02
   - DL03
-  - DL15
   - DL04
-  - EDGE01
-  - DEP01
-  - DEP02
-  - DEP03
-  - EDGE02
-  - EDGE05
-  - EDGE03
-  - EDGE08
-  - DEP06
-  - SYS01
-  - SYS04
-  - PRJ02
-- name: Deep Learning 入門
-  units:
-  - FND02
-  - FND06
-  - DL01
-  - DL02
   - DL05
   - DL06
   - DL07
-  - DL03
-  - DL15
-  - DL04
+  - DL08
+  - DL09
   - DL10
   - DL11
   - DL12
-- name: 從訊號到 AI
-  units:
-  - DSP00
-  - DSP01
-  - DSP02
-  - DSP04
-  - DSP05
-  - DL01
-  - DL04
-  - SEQ06
+  - EDGE01
+  - EDGE02
+  - EDGE03
+  - EDGE04
+  - EDGE05
+  - EDGE06
+  - EDGE07
+  - EDGE08
+  - EDGE09
+  - EDGE10
+  - EDGE11
+  - EDGE12
+  - EDGE13
+  - EDGE14
+  - DEP01
+  - DEP02
+  - DEP03
+  - DEP04
+  - DEP05
+  - DEP06
+  - DEP07
+  - DEP08
+  - DEP09
+  - DEP10
+  - DEP11
+  - SYS01
+  - SYS02
+  - SYS03
+  - SYS04
+  - SYS05
+  - SYS06
+  - SYS07
+  - SYS08
+  - SYS09
+  - PRJ01
+  - PRJ02
+  - PRJ03
   - PRJ04
+  - PRJ05
