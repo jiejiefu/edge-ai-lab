@@ -168,3 +168,9 @@
 | 語意分割 | Semantic segmentation | 每個像素分類 | CV08 |
 | 逐通道量化 | Per-channel quantization | 每個通道各用一把尺 | CV09 |
 | 圖塊 | Patch | 圖的小方塊 | CV10 |
+| 丟幀 | Frame dropping | 跳過來不及處理的畫面 | CV12 |
+| 詞元 | Token | 模型看到的一塊文字 | LLM02 |
+| 嵌入向量 | Embedding | 代表詞的一組數字 | LLM03 |
+| 因果遮罩 | Causal mask | 不准看未來 | LLM04 |
+| 自迴歸 | Autoregression | 用自己的輸出繼續猜 | LLM05 |
+| 溫度 | Sampling temperature | 控制抽樣機率尖或平 | LLM06 |
