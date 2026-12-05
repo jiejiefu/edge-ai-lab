@@ -120,10 +120,13 @@ tracks:
     path: curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb
   - id: DL05
     title: 激活函數
+    path: curriculum/03_deep_learning/DL05_activation_functions.ipynb
   - id: DL06
     title: 損失函數與 softmax
+    path: curriculum/03_deep_learning/DL06_loss_and_softmax.ipynb
   - id: DL07
     title: 優化器
+    path: curriculum/03_deep_learning/DL07_optimizers.ipynb
   - id: DL08
     title: 學習率排程
   - id: DL09
