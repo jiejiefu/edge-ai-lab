@@ -195,10 +195,13 @@ tracks:
     path: curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb
   - id: DEP09
     title: 執行緒、batch 與吞吐
+    path: curriculum/05_deployment/DEP09_threads_batch_throughput.ipynb
   - id: DEP10
     title: 模型版本與回歸測試
+    path: curriculum/05_deployment/DEP10_model_versioning_and_regression.ipynb
   - id: DEP11
     title: 不支援的運算子與 fallback
+    path: curriculum/05_deployment/DEP11_unsupported_operators.ipynb
 - key: '6'
   title: 第 6 章 上裝置
   code: SYS
