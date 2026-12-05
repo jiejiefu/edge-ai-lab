@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 擴充規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-共 11 個主題、125 個單元，已完成 60。✅ 可閱讀　⬜ 規劃中
+共 11 個主題、125 個單元，已完成 61。✅ 可閱讀　⬜ 規劃中
 P1 優先製作，P2 其次，P3 之後。
 
 ## 建議閱讀路徑
@@ -116,7 +116,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ⬜ | DEP10 | 模型版本與回歸測試 |
 | ⬜ | DEP11 | 不支援的運算子與 fallback |
 
-## SYS｜系統：C++、記憶體、硬體（P2，9/11）
+## SYS｜系統：C++、記憶體、硬體（P2，10/11）
 
 | 狀態 | ID | 主題 |
 |---|---|---|
@@ -129,7 +129,7 @@ P1 優先製作，P2 其次，P3 之後。
 | ✅ | [SYS07](curriculum/06_systems/SYS07_onnxruntime_cpp.ipynb) | ONNX Runtime C++ API |
 | ✅ | [SYS08](curriculum/06_systems/SYS08_linux_profiling.ipynb) | Linux 效能分析 |
 | ✅ | [SYS09](curriculum/06_systems/SYS09_arm_and_simd.ipynb) | ARM 與 SIMD |
-| ⬜ | SYS10 | NPU 與 delegate |
+| ✅ | [SYS10](curriculum/06_systems/SYS10_npu_and_delegate.ipynb) | NPU 與 delegate |
 | ⬜ | SYS11 | Android 部署 |
 
 ## CV｜電腦視覺（P2，0/10）
