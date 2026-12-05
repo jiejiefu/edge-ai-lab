@@ -360,16 +360,22 @@ tracks:
     path: curriculum/09_vision/CV04_image_classification.ipynb
   - id: CV05
     title: MobileNet
+    path: curriculum/09_vision/CV05_mobilenet.ipynb
   - id: CV06
     title: 物件偵測與 IoU
+    path: curriculum/09_vision/CV06_detection_and_iou.ipynb
   - id: CV07
     title: NMS 與 mAP
+    path: curriculum/09_vision/CV07_nms_and_map.ipynb
   - id: CV08
     title: 語意分割
+    path: curriculum/09_vision/CV08_semantic_segmentation.ipynb
   - id: CV09
     title: 視覺模型量化
+    path: curriculum/09_vision/CV09_quantizing_vision_models.ipynb
   - id: CV10
     title: Vision Transformer
+    path: curriculum/09_vision/CV10_vision_transformer.ipynb
   - id: CV11
     title: 影像瑕疵偵測
   - id: CV12
