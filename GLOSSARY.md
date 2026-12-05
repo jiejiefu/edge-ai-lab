@@ -147,3 +147,11 @@
 | 量化器 | Quantizer | 「要怎麼量化」的設定 | DEP07 |
 | 刻度 | Scale | 整數的一格代表多少 | DEP07 |
 | 零點 | Zero point | 代表 0 的那個整數 | DEP07 |
+| Batch | Batch | 一次一起處理的一批 | DEP09 |
+| 並行請求 | Concurrent requests | 同一段時間內一起處理的多個請求 | DEP09 |
+| 雜湊值 | Hash | 由檔案內容算出的指紋 | DEP10 |
+| 模型身分證 | Model card | 記錄版本、輸入格式、資料來源的說明 | DEP10 |
+| 上線關卡 | Release gate | 沒達標就不准上線的自動規則 | DEP10 |
+| 版本退回 | Rollback | 換回上一個可用的版本 | DEP10 |
+| 運算子 | Operator | 模型裡的一種計算步驟 | DEP11 |
+| 自訂運算子 | Custom operator | 自己定義、別人不認得的步驟 | DEP11 |
