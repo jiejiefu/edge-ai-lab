@@ -29,7 +29,7 @@ python tools/collab.py     # 抓遠端，列出留言、未合併分支、認領
 ```markdown
 - 作者：
 - 分支：
-- 單元：SYS01, SYS02
+- 單元：EDGE01, EDGE02
 - 會改的既有檔案：
 - 開始日期：
 ```
