@@ -129,10 +129,13 @@ tracks:
     path: curriculum/03_deep_learning/DL07_optimizers.ipynb
   - id: DL08
     title: 學習率排程
+    path: curriculum/03_deep_learning/DL08_learning_rate_schedules.ipynb
   - id: DL09
     title: 權重初始化
+    path: curriculum/03_deep_learning/DL09_weight_initialization.ipynb
   - id: DL10
     title: 正規化層
+    path: curriculum/03_deep_learning/DL10_normalization_layers.ipynb
   - id: DL11
     title: 殘差連接
   - id: DL12
