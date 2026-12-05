@@ -189,3 +189,8 @@
 | 誤報 | False alarm | 沒事卻告警 | SEQ09 |
 | 環形緩衝區 | Ring buffer | 固定大小、新蓋舊 | SEQ10 |
 | 關鍵字喚醒 | Keyword spotting | 聽到特定詞才啟動 | SEQ12 |
+| 偏差與變異 | Bias and variance | 偏得多遠、晃得多大 | ADV01 |
+| 隨機森林 | Random forest | 很多樹投票 | ADV02 |
+| 梯度提升 | Gradient boosting | 一棵棵修正殘差 | ADV03 |
+| 主成分分析 | PCA | 找變化最大的方向 | ADV04 |
+| 特徵工程 | Feature engineering | 把資料換成好用的說法 | ADV05 |

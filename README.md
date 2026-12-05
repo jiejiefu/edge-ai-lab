@@ -96,6 +96,19 @@ Hands-on notebooks (Traditional Chinese) from Python and DSP basics to deep lear
 | [LLM10_rag](curriculum/10_llm/LLM10_rag.ipynb) | 檢索增強 RAG |
 | [LLM11_memory_budget](curriculum/10_llm/LLM11_memory_budget.ipynb) | 端側 LLM 記憶體估算 |
 
+## 選修 D：延伸機器學習
+
+| Notebook | 主題 |
+|---|---|
+| [ADV01_bias_variance](curriculum/11_advanced/ADV01_bias_variance.ipynb) | 偏差與變異 |
+| [ADV02_trees_and_forests](curriculum/11_advanced/ADV02_trees_and_forests.ipynb) | 決策樹與隨機森林 |
+| [ADV03_gradient_boosting](curriculum/11_advanced/ADV03_gradient_boosting.ipynb) | 梯度提升 |
+| [ADV04_kmeans_and_pca](curriculum/11_advanced/ADV04_kmeans_and_pca.ipynb) | K-means 與 PCA |
+| [ADV05_feature_engineering](curriculum/11_advanced/ADV05_feature_engineering.ipynb) | 特徵工程 |
+| [ADV06_imbalance_and_threshold](curriculum/11_advanced/ADV06_imbalance_and_threshold.ipynb) | 類別不平衡與門檻 |
+| [ADV07_transfer_learning](curriculum/11_advanced/ADV07_transfer_learning.ipynb) | 遷移學習 |
+| [ADV08_autoencoder](curriculum/11_advanced/ADV08_autoencoder.ipynb) | Autoencoder |
+
 ## 訊號處理延伸資料
 
 - [基礎篇導讀](curriculum/01_dsp_basics/README.md)與[進階篇導讀](curriculum/02_dsp_advanced/README.md)

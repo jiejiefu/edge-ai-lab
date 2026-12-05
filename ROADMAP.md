@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 120。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 126。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -209,17 +209,17 @@
 | ✅ | [LLM10](curriculum/10_llm/LLM10_rag.ipynb) | 檢索增強 RAG |
 | ✅ | [LLM11](curriculum/10_llm/LLM11_memory_budget.ipynb) | 端側 LLM 記憶體估算 |
 
-## 選修 D：延伸機器學習（2/8）
+## 選修 D：延伸機器學習（8/8）
 
 建議先讀完第 2、3 章
 
 | 狀態 | ID | 主題 |
 |---|---|---|
-| ⬜ | ADV01 | 偏差與變異 |
-| ⬜ | ADV02 | 決策樹與隨機森林 |
-| ⬜ | ADV03 | 梯度提升 |
-| ⬜ | ADV04 | K-means 與 PCA |
-| ⬜ | ADV05 | 特徵工程 |
-| ⬜ | ADV06 | 類別不平衡與門檻 |
+| ✅ | [ADV01](curriculum/11_advanced/ADV01_bias_variance.ipynb) | 偏差與變異 |
+| ✅ | [ADV02](curriculum/11_advanced/ADV02_trees_and_forests.ipynb) | 決策樹與隨機森林 |
+| ✅ | [ADV03](curriculum/11_advanced/ADV03_gradient_boosting.ipynb) | 梯度提升 |
+| ✅ | [ADV04](curriculum/11_advanced/ADV04_kmeans_and_pca.ipynb) | K-means 與 PCA |
+| ✅ | [ADV05](curriculum/11_advanced/ADV05_feature_engineering.ipynb) | 特徵工程 |
+| ✅ | [ADV06](curriculum/11_advanced/ADV06_imbalance_and_threshold.ipynb) | 類別不平衡與門檻 |
 | ✅ | [ADV07](curriculum/11_advanced/ADV07_transfer_learning.ipynb) | 遷移學習 |
 | ✅ | [ADV08](curriculum/11_advanced/ADV08_autoencoder.ipynb) | Autoencoder |

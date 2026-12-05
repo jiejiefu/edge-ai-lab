@@ -440,16 +440,28 @@ tracks:
   units:
   - id: ADV01
     title: 偏差與變異
+    path: curriculum/11_advanced/ADV01_bias_variance.ipynb
+    path: curriculum/11_advanced/ADV01_bias_variance.ipynb
   - id: ADV02
     title: 決策樹與隨機森林
+    path: curriculum/11_advanced/ADV02_trees_and_forests.ipynb
+    path: curriculum/11_advanced/ADV02_trees_and_forests.ipynb
   - id: ADV03
     title: 梯度提升
+    path: curriculum/11_advanced/ADV03_gradient_boosting.ipynb
+    path: curriculum/11_advanced/ADV03_gradient_boosting.ipynb
   - id: ADV04
     title: K-means 與 PCA
+    path: curriculum/11_advanced/ADV04_kmeans_and_pca.ipynb
+    path: curriculum/11_advanced/ADV04_kmeans_and_pca.ipynb
   - id: ADV05
     title: 特徵工程
+    path: curriculum/11_advanced/ADV05_feature_engineering.ipynb
+    path: curriculum/11_advanced/ADV05_feature_engineering.ipynb
   - id: ADV06
     title: 類別不平衡與門檻
+    path: curriculum/11_advanced/ADV06_imbalance_and_threshold.ipynb
+    path: curriculum/11_advanced/ADV06_imbalance_and_threshold.ipynb
   - id: ADV07
     title: 遷移學習
     path: curriculum/11_advanced/ADV07_transfer_learning.ipynb
