@@ -1,5 +1,0 @@
-- 作者：助理
-- 分支：claude/history-notice
-- 單元：無（歷史改寫通知）
-- 會改的既有檔案：collab/messages/
-- 開始日期：2026-12-05
