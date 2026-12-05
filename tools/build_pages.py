@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import html
+import io
 import json
 import posixpath
 import re
@@ -19,6 +20,7 @@ from urllib.parse import quote, unquote
 import yaml
 from markdown_it import MarkdownIt
 from mdit_py_plugins.dollarmath import dollarmath_plugin
+from PIL import Image
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import TextLexer, get_lexer_by_name
@@ -35,6 +37,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 manifest = yaml.safe_load((ROOT / "curriculum/curriculum.yaml").read_text(encoding="utf-8"))
 TRACKS = manifest["tracks"]
 PAGES: dict[str, str] = {}  # repo 路徑 -> 網站路徑
+THUMBS: dict[str, str] = {}  # repo 路徑 -> 縮圖的網站路徑
 errors: list[str] = []
 
 
@@ -117,6 +120,45 @@ def plain(label: str) -> str:
     for name, symbol in (("alpha", "α"), ("beta", "β"), ("mu", "μ"), ("sigma", "σ"), ("Delta", "Δ"), ("omega", "ω")):
         label = re.sub(rf"\\{name}(?![a-zA-Z])", symbol, label)
     return re.sub(r"[`*$\\]", "", label)
+
+
+def save_thumbnail(data: bytes, name: str) -> str:
+    """縮成小圖（透明底補白），回傳網站路徑。"""
+    image = Image.open(io.BytesIO(data)).convert("RGBA")
+    image.thumbnail((360, 240))
+    canvas = Image.new("RGBA", image.size, "white")
+    canvas.alpha_composite(image)
+    out = SITE / "thumb" / f"{name}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    canvas.convert("RGB").save(out, optimize=True)
+    return f"thumb/{name}.png"
+
+
+def notebook_image(path: Path) -> bytes | None:
+    """筆記裡第一張程式輸出圖。"""
+    for cell in json.loads(path.read_text(encoding="utf-8"))["cells"]:
+        for out in cell.get("outputs", []):
+            for mime in ("image/png", "image/jpeg"):
+                if mime in out.get("data", {}):
+                    return base64.b64decode(text_of(out["data"][mime]))
+    return None
+
+
+def build_thumbnails() -> None:
+    for track in TRACKS:
+        for unit in track["units"]:
+            if "path" in unit:
+                data = notebook_image(ROOT / unit["path"])
+                if data:
+                    THUMBS[unit["path"]] = save_thumbnail(data, stem_of(unit))
+
+
+def thumb(source: str | None, label: str, page: str) -> str:
+    """有圖就用圖；沒有圖的單元用代號色塊，版面才會對齊。"""
+    if source in THUMBS:
+        return f'<img class="thumb" src="{relative(THUMBS[source], page)}" alt="" loading="lazy">'
+    letters = re.sub(r"\d+", "", label) or label
+    return f'<span class="thumb empty" aria-hidden="true">{html.escape(letters)}</span>'
 
 
 def render_markdown(text: str, source: str, page: str, headings: list) -> str:
@@ -239,16 +281,17 @@ def build_notebook(track: dict, unit: dict, previous: dict | None, following: di
     pager = '<nav class="pager">'
     for other, label, side in ((previous, "← 上一單元", "prev"), (following, "下一單元 →", "next")):
         if other:
-            pager += f'<a class="{side}" href="{stem_of(other)}.html"><small>{label}</small>{other["id"]}　{html.escape(other["title"])}</a>'
+            pager += (f'<a class="{side}" href="{stem_of(other)}.html">{thumb(other["path"], other["id"], page)}'
+                      f'<span><small>{label}</small>{other["id"]}　{html.escape(other["title"])}</span></a>')
     pager += "</nav>"
     items = []
     for other in track["units"]:
-        text = f'<b>{other["id"]}</b> {html.escape(other["title"])}'
+        text = f'{thumb(other.get("path"), other["id"], page)}<span><b>{other["id"]}</b> {html.escape(other["title"])}</span>'
         if "path" not in other:
-            items.append(f'<span class="planned">{text}</span>')
+            items.append(f'<span class="item planned">{text}</span>')
         else:
             mark = ' aria-current="page"' if other is unit else ""
-            items.append(f'<a href="{stem_of(other)}.html"{mark}>{text}</a>')
+            items.append(f'<a class="item" href="{stem_of(other)}.html"{mark}>{text}</a>')
     side = f'<p><a href="index.html#ch-{track["key"]}">{html.escape(track["title"])}</a></p>' + "".join(items)
     page_html(page, f'{unit["id"]} {unit["title"]}', actions + "".join(cells) + pager, "curriculum", side, toc_html(headings))
     return headings
@@ -262,6 +305,7 @@ def build_curriculum() -> list:
         following = ready[index + 1][1] if index + 1 < len(ready) else None
         headings = build_notebook(track, unit, previous, following)
         search.append({"id": unit["id"], "title": unit["title"], "url": PAGES[unit["path"]],
+                       "thumb": THUMBS.get(unit["path"], ""),
                        "text": " ".join(label for _, _, label in headings)})
     body = ('<h1>全部章節</h1><p class="muted">灰色單元仍在規劃中。</p>'
             '<input id="filter" type="search" placeholder="篩選單元：輸入編號或關鍵字" aria-label="篩選單元">')
@@ -270,7 +314,8 @@ def build_curriculum() -> list:
         body += (f'<section class="chapter" id="ch-{track["key"]}"><h2>{html.escape(track["title"])} '
                  f'<span class="count">{done}/{len(track["units"])}</span></h2><p class="muted">{html.escape(track["note"])}</p><div class="units">')
         for unit in track["units"]:
-            inner = f'<b>{unit["id"]}</b><span>{html.escape(unit["title"])}</span>'
+            inner = (f'{thumb(unit.get("path"), unit["id"], "curriculum/index.html")}'
+                     f'<span><b>{unit["id"]}</b>{html.escape(unit["title"])}</span>')
             if "path" in unit:
                 body += f'<a class="unit" href="{stem_of(unit)}.html">{inner}</a>'
             else:
@@ -298,7 +343,13 @@ def build_documents(folder: str, out: str, current: str, title: str, intro: str)
         if script.is_file():
             body += f"<details><summary>完整示範腳本 {script.name}</summary>{code_block(script.read_text(encoding='utf-8'), 'python')}</details>"
         page_html(page, name, f'<article class="prose">{body}</article>', current, toc=toc_html(headings))
-        entries.append(f'<a class="unit" href="{path.stem}.html"><b>{path.name[:2]}</b><span>{html.escape(name)}</span></a>')
+        for found in re.findall(r'<img[^>]*?src="([^"]+)"', body):
+            image = SITE / posixpath.normpath(posixpath.join(out, unquote(found)))
+            if image.suffix.lower() in {".png", ".jpg", ".jpeg"} and image.is_file():
+                THUMBS[source] = save_thumbnail(image.read_bytes(), f"{out}-{path.stem}")
+                break
+        entries.append(f'<a class="unit" href="{path.stem}.html">{thumb(source, path.name[:2], f"{out}/index.html")}'
+                       f'<span><b>{path.name[:2]}</b>{html.escape(name)}</span></a>')
     page_html(f"{out}/index.html", title,
               f'<h1>{title}</h1><p class="muted">{intro}</p><div class="units">{"".join(entries)}</div>', current)
     return len(entries)
@@ -362,6 +413,7 @@ def main() -> None:
     with (SITE / "static/style.css").open("a", encoding="utf-8") as style:
         style.write("\n" + HtmlFormatter(style="github-dark").get_style_defs(".hl"))
     shutil.copytree(ROOT / "docs/interactive", SITE / "interactive")
+    build_thumbnails()
     search = build_curriculum()
     (SITE / "static/search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     solutions = build_documents("solutions", "solutions", "solutions", "練習解答", "訊號處理系列的練習題解與示範程式。")

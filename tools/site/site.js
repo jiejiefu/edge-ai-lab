@@ -66,7 +66,15 @@ if (search) {
       ...found.map((u) => {
         const link = document.createElement("a");
         link.href = base + u.url;
-        link.textContent = `${u.id}　${u.title}`;
+        const picture = document.createElement(u.thumb ? "img" : "span");
+        picture.className = u.thumb ? "thumb" : "thumb empty";
+        if (u.thumb) {
+          picture.src = base + u.thumb;
+          picture.alt = "";
+        } else {
+          picture.textContent = u.id.replace(/\d+/g, "");
+        }
+        link.append(picture, `${u.id}　${u.title}`);
         return link;
       })
     );
