@@ -1,5 +1,0 @@
-- 作者：助理
-- 分支：claude/sys-readthrough
-- 單元：SYS01–SYS10（零基礎通讀修訂）
-- 會改的既有檔案：curriculum/06_systems/*.ipynb, GLOSSARY.md
-- 開始日期：2026-12-05
