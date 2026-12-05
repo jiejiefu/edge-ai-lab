@@ -1,6 +1,46 @@
 # 參考資料備份
 
-`chatgpt/` 是用 ChatGPT 產生的教學題材，轉成純文字備份，**尚未整理、查證或測試**，不屬於本課程內容。
+`chatgpt/` 是用 ChatGPT 產生的教學題材，**尚未查證或測試**，不屬於本課程內容。
 
-- 只保留文字，圖片沒有收錄；排版可能走樣。
+- 已整理成 Markdown（標題、清單、表格、程式碼區塊由原始排版推斷，可能有誤判）。
+- 圖片沒有收錄。
 - 課程單元寫完後再決定是否刪除。
+
+## 入門與 Agent（01～04）
+
+- [01 影像處理入門：從像素、雜訊到邊緣偵測](chatgpt/01%20%E5%BD%B1%E5%83%8F%E8%99%95%E7%90%86%E5%85%A5%E9%96%80%EF%BC%9A%E5%BE%9E%E5%83%8F%E7%B4%A0%E3%80%81%E9%9B%9C%E8%A8%8A%E5%88%B0%E9%82%8A%E7%B7%A3%E5%81%B5%E6%B8%AC.md)
+- [02 聲音處理入門：從取樣、FFT 到時頻分析](chatgpt/02%20%E8%81%B2%E9%9F%B3%E8%99%95%E7%90%86%E5%85%A5%E9%96%80%EF%BC%9A%E5%BE%9E%E5%8F%96%E6%A8%A3%E3%80%81FFT%20%E5%88%B0%E6%99%82%E9%A0%BB%E5%88%86%E6%9E%90.md)
+- [03 自然語言處理入門：從 Tokenization、TF-IDF 到文字分類器](chatgpt/03%20%E8%87%AA%E7%84%B6%E8%AA%9E%E8%A8%80%E8%99%95%E7%90%86%E5%85%A5%E9%96%80%EF%BC%9A%E5%BE%9E%20Tokenization%E3%80%81TF-IDF%20%E5%88%B0%E6%96%87%E5%AD%97%E5%88%86%E9%A1%9E%E5%99%A8.md)
+- [04 從 LLM 到 AI Agent：親手建立能呼叫 Python 工具的智慧代理](chatgpt/04%20%E5%BE%9E%20LLM%20%E5%88%B0%20AI%20Agent%EF%BC%9A%E8%A6%AA%E6%89%8B%E5%BB%BA%E7%AB%8B%E8%83%BD%E5%91%BC%E5%8F%AB%20Python%20%E5%B7%A5%E5%85%B7%E7%9A%84%E6%99%BA%E6%85%A7%E4%BB%A3%E7%90%86.md)
+
+## 電腦視覺（05、13～20）
+
+- [05 電腦視覺進階：OpenCV 瑕疵偵測、輪廓分析與 YOLO 物件偵測](chatgpt/05%20%E9%9B%BB%E8%85%A6%E8%A6%96%E8%A6%BA%E9%80%B2%E9%9A%8E%EF%BC%9AOpenCV%20%E7%91%95%E7%96%B5%E5%81%B5%E6%B8%AC%E3%80%81%E8%BC%AA%E5%BB%93%E5%88%86%E6%9E%90%E8%88%87%20YOLO%20%E7%89%A9%E4%BB%B6%E5%81%B5%E6%B8%AC.md)
+- [13 從像素、色彩空間到影像濾波，建立 Computer Vision 的工程基礎](chatgpt/13%20%E5%BE%9E%E5%83%8F%E7%B4%A0%E3%80%81%E8%89%B2%E5%BD%A9%E7%A9%BA%E9%96%93%E5%88%B0%E5%BD%B1%E5%83%8F%E6%BF%BE%E6%B3%A2%EF%BC%8C%E5%BB%BA%E7%AB%8B%20Computer%20Vision%20%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%9F%BA%E7%A4%8E.md)
+- [14 從影像二值化到形態學運算，打造工業瑕疵檢測的前處理 Pipeline](chatgpt/14%20%E5%BE%9E%E5%BD%B1%E5%83%8F%E4%BA%8C%E5%80%BC%E5%8C%96%E5%88%B0%E5%BD%A2%E6%85%8B%E5%AD%B8%E9%81%8B%E7%AE%97%EF%BC%8C%E6%89%93%E9%80%A0%E5%B7%A5%E6%A5%AD%E7%91%95%E7%96%B5%E6%AA%A2%E6%B8%AC%E7%9A%84%E5%89%8D%E8%99%95%E7%90%86%20Pipeline.md)
+- [15 從邊緣偵測到物件輪廓分析，讓電腦理解影像中的幾何形狀](chatgpt/15%20%E5%BE%9E%E9%82%8A%E7%B7%A3%E5%81%B5%E6%B8%AC%E5%88%B0%E7%89%A9%E4%BB%B6%E8%BC%AA%E5%BB%93%E5%88%86%E6%9E%90%EF%BC%8C%E8%AE%93%E9%9B%BB%E8%85%A6%E7%90%86%E8%A7%A3%E5%BD%B1%E5%83%8F%E4%B8%AD%E7%9A%84%E5%B9%BE%E4%BD%95%E5%BD%A2%E7%8B%80.md)
+- [16 從特徵點偵測到影像匹配，讓電腦在不同角度、尺度與位置下找到同一個物件](chatgpt/16%20%E5%BE%9E%E7%89%B9%E5%BE%B5%E9%BB%9E%E5%81%B5%E6%B8%AC%E5%88%B0%E5%BD%B1%E5%83%8F%E5%8C%B9%E9%85%8D%EF%BC%8C%E8%AE%93%E9%9B%BB%E8%85%A6%E5%9C%A8%E4%B8%8D%E5%90%8C%E8%A7%92%E5%BA%A6%E3%80%81%E5%B0%BA%E5%BA%A6%E8%88%87%E4%BD%8D%E7%BD%AE%E4%B8%8B%E6%89%BE%E5%88%B0%E5%90%8C%E4%B8%80%E5%80%8B%E7%89%A9%E4%BB%B6.md)
+- [17 從零理解卷積神經網路，親手建立第一個影像分類模型](chatgpt/17%20%E5%BE%9E%E9%9B%B6%E7%90%86%E8%A7%A3%E5%8D%B7%E7%A9%8D%E7%A5%9E%E7%B6%93%E7%B6%B2%E8%B7%AF%EF%BC%8C%E8%A6%AA%E6%89%8B%E5%BB%BA%E7%AB%8B%E7%AC%AC%E4%B8%80%E5%80%8B%E5%BD%B1%E5%83%8F%E5%88%86%E9%A1%9E%E6%A8%A1%E5%9E%8B.md)
+- [18 從影像分類到物件定位：完整理解 YOLO、Bounding Box、IoU、NMS 與 mAP](chatgpt/18%20%E5%BE%9E%E5%BD%B1%E5%83%8F%E5%88%86%E9%A1%9E%E5%88%B0%E7%89%A9%E4%BB%B6%E5%AE%9A%E4%BD%8D%EF%BC%9A%E5%AE%8C%E6%95%B4%E7%90%86%E8%A7%A3%20YOLO%E3%80%81Bounding%20Box%E3%80%81IoU%E3%80%81NMS%20%E8%88%87%20mAP.md)
+- [19 從物件定位進階到像素級理解：U-Net、Mask R-CNN、YOLO26-Seg 與 Segment Anything Model](chatgpt/19%20%E5%BE%9E%E7%89%A9%E4%BB%B6%E5%AE%9A%E4%BD%8D%E9%80%B2%E9%9A%8E%E5%88%B0%E5%83%8F%E7%B4%A0%E7%B4%9A%E7%90%86%E8%A7%A3%EF%BC%9AU-Net%E3%80%81Mask%20R-CNN%E3%80%81YOLO26-Seg%20%E8%88%87%20Segment%20Anything%20Model.md)
+- [20 從影像模型到真正可部署的工業瑕疵檢測系統](chatgpt/20%20%E5%BE%9E%E5%BD%B1%E5%83%8F%E6%A8%A1%E5%9E%8B%E5%88%B0%E7%9C%9F%E6%AD%A3%E5%8F%AF%E9%83%A8%E7%BD%B2%E7%9A%84%E5%B7%A5%E6%A5%AD%E7%91%95%E7%96%B5%E6%AA%A2%E6%B8%AC%E7%B3%BB%E7%B5%B1.md)
+
+## 音訊、NLP 與 RAG（06～12）
+
+- [06 音訊與語音處理：從 STFT、Mel Spectrogram 到 Whisper 語音辨識](chatgpt/06%20%E9%9F%B3%E8%A8%8A%E8%88%87%E8%AA%9E%E9%9F%B3%E8%99%95%E7%90%86%EF%BC%9A%E5%BE%9E%20STFT%E3%80%81Mel%20Spectrogram%20%E5%88%B0%20Whisper%20%E8%AA%9E%E9%9F%B3%E8%BE%A8%E8%AD%98.md)
+- [07 自然語言處理：從 Tokenization、Word Embeddings 到 Transformer Attention](chatgpt/07%20%E8%87%AA%E7%84%B6%E8%AA%9E%E8%A8%80%E8%99%95%E7%90%86%EF%BC%9A%E5%BE%9E%20Tokenization%E3%80%81Word%20Embeddings%20%E5%88%B0%20Transformer%20Attention.md)
+- [08 自然語言處理進階：從 TF-IDF、Cosine Similarity 到 Sentence Embeddings 與語意搜尋](chatgpt/08%20%E8%87%AA%E7%84%B6%E8%AA%9E%E8%A8%80%E8%99%95%E7%90%86%E9%80%B2%E9%9A%8E%EF%BC%9A%E5%BE%9E%20TF-IDF%E3%80%81Cosine%20Similarity%20%E5%88%B0%20Sentence%20Embeddings%20%E8%88%87%E8%AA%9E%E6%84%8F%E6%90%9C%E5%B0%8B.md)
+- [09 從零打造 RAG：讓 LLM 根據文件回答問題](chatgpt/09%20%E5%BE%9E%E9%9B%B6%E6%89%93%E9%80%A0%20RAG%EF%BC%9A%E8%AE%93%20LLM%20%E6%A0%B9%E6%93%9A%E6%96%87%E4%BB%B6%E5%9B%9E%E7%AD%94%E5%95%8F%E9%A1%8C.md)
+- [10 RAG 品質工程：用 Recall@K、MRR 與 Reranking 找出檢索問題](chatgpt/10%20RAG%20%E5%93%81%E8%B3%AA%E5%B7%A5%E7%A8%8B%EF%BC%9A%E7%94%A8%20Recall%40K%E3%80%81MRR%20%E8%88%87%20Reranking%20%E6%89%BE%E5%87%BA%E6%AA%A2%E7%B4%A2%E5%95%8F%E9%A1%8C.md)
+- [11 Hybrid Search：結合關鍵字搜尋與語意搜尋，打造更可靠的 RAG](chatgpt/11%20Hybrid%20Search%EF%BC%9A%E7%B5%90%E5%90%88%E9%97%9C%E9%8D%B5%E5%AD%97%E6%90%9C%E5%B0%8B%E8%88%87%E8%AA%9E%E6%84%8F%E6%90%9C%E5%B0%8B%EF%BC%8C%E6%89%93%E9%80%A0%E6%9B%B4%E5%8F%AF%E9%9D%A0%E7%9A%84%20RAG.md)
+- [12 Cross-Encoder Reranking](chatgpt/12%20Cross-Encoder%20Reranking.md)
+
+## AI Agent
+
+- [OpenAI SDK 原生開發教學：從零打造 AI Agent](chatgpt/OpenAI%20SDK%20%E5%8E%9F%E7%94%9F%E9%96%8B%E7%99%BC%E6%95%99%E5%AD%B8%EF%BC%9A%E5%BE%9E%E9%9B%B6%E6%89%93%E9%80%A0%20AI%20Agent.md)
+
+## 語音辨識實作
+
+- [語音辨識-即時麥克風](chatgpt/%E8%AA%9E%E9%9F%B3%E8%BE%A8%E8%AD%98-%E5%8D%B3%E6%99%82%E9%BA%A5%E5%85%8B%E9%A2%A8.md)
+- [語音辨識Breeze-ASR-25](chatgpt/%E8%AA%9E%E9%9F%B3%E8%BE%A8%E8%AD%98Breeze-ASR-25.md)
+- [語音辨識Gemini 2.5 Flash AI 潤稿](chatgpt/%E8%AA%9E%E9%9F%B3%E8%BE%A8%E8%AD%98Gemini%202.5%20Flash%20AI%20%E6%BD%A4%E7%A8%BF.md)
