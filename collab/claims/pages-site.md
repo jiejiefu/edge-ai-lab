@@ -1,5 +1,0 @@
-- 作者：助理
-- 分支：claude/pages-site
-- 單元：無（GitHub Pages 網站，擁有者要求）
-- 會改的既有檔案：tools/build_pages.py, .github/workflows/pages.yml, docs/（移除已提交的產生檔、首頁）, README.md（網站連結）, .gitignore
-- 開始日期：2026-12-05
