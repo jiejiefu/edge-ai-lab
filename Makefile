@@ -30,3 +30,6 @@ build:
 
 clean:
 	rm -rf build/
+
+site:
+	python tools/build_pages.py
