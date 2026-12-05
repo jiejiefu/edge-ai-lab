@@ -26,5 +26,5 @@
 ```bash
 make solutions
 # 或單獨執行
-/Users/jiejiefu/Documents/Visual_Studio_Code/.venv/bin/python solutions/01_solutions_demo.py
+python3 solutions/01_solutions_demo.py
 ```

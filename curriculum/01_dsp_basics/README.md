@@ -3,12 +3,12 @@
 這套教學專為**剛接觸訊號處理、或覺得原論文版文章太艱深**的學習者設計。
 每一份 Notebook 都遵循「**生活直覺 → 視覺化圖表 → 動手改參數 → 常見迷思 → 小挑戰**」的節奏，先建立物理與圖形直覺，再於文末銜接 [articles/](../../docs/math_notes/) 的嚴謹理論與數學推導。
 
-## 環境設定（Python `.venv`）
+## 環境設定
 
-本專案預設使用 `/Users/jiejiefu/Documents/Visual_Studio_Code/.venv`，已於 [.vscode/settings.json](../.vscode/settings.json) 設定好直譯器路徑：
+安裝方式見[主 README 的「在自己電腦執行」](../../README.md)。裝好後：
 
-1. 用 VS Code 開啟任一 `.ipynb` 檔案。
-2. 若右上角尚未顯示該環境，點擊 **Select Kernel → Python Environments → `/Users/jiejiefu/Documents/Visual_Studio_Code/.venv/bin/python`**。
+1. 用 VS Code 或 Jupyter 開啟任一 `.ipynb` 檔案。
+2. 在 VS Code 點右上角 **Select Kernel**，選你建立的虛擬環境（`.venv`）。
 3. 依序執行每個 Cell，並試著修改裡面的頻率、取樣率或濾波參數觀察圖表變化。
 
 ## 學習路線圖

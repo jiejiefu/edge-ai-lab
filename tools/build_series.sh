@@ -200,7 +200,7 @@ fi
 # reading the repository but wrong in the output, where the built page is .html.
 # This pass fixes them in the generated HTML only.
 echo
-VENV_PYTHON="/Users/jiejiefu/Documents/Visual_Studio_Code/.venv/bin/python"
+VENV_PYTHON="$ROOT_DIR/.venv/bin/python"
 if [ -n "${PYTHON_BIN:-}" ]; then
   PY_CMD="$PYTHON_BIN"
 elif [ -x "$VENV_PYTHON" ]; then
