@@ -19,6 +19,13 @@
 | 正則化 | Regularization | 限制模型亂背的方法 | DL03 |
 | 卷積／卷積核 | Convolution / Kernel | 小表格在圖上滑動相乘相加 | DL04 |
 | 參數量／MACs | Parameters / MACs | 存幾個數字／做幾次乘加 | DL04 |
+| 梯度消失 | Vanishing gradient | 坡度連乘後小到學不動 | DL05 |
+| ReLU / Sigmoid / Tanh | — | 常見的三種激活函數 | DL05 |
+| 原始分數 | Logits | 還沒換成機率的分數 | DL06 |
+| softmax | Softmax | 分數變成加起來是 1 的機率 | DL06 |
+| 迴歸 | Regression | 預測一個數字 | DL06 |
+| 優化器 | Optimizer | 決定每一步怎麼走的規則 | DL07 |
+| 動量 | Momentum | 保留部分上一步的速度 | DL07 |
 | 通道 | Channel | 圖片或中間結果的一層數字表格 | SYS01 |
 | 張量 | Tensor | 裝數字的多維表格 | SYS01 |
 | 掛鉤 | Hook | 資料流過時順便呼叫的函式 | SYS01 |
