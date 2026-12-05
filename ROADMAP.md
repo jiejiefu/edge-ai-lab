@@ -3,7 +3,7 @@
 > 由 `python tools/curriculum.py` 自動產生，請改 `curriculum/curriculum.yaml`，不要手改本檔。
 > 架構說明見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-共 128 個單元，已完成 78。✅ 可閱讀　⬜ 規劃中
+共 128 個單元，已完成 81。✅ 可閱讀　⬜ 規劃中
 
 ## 第 0 章 起步（4/4）
 
@@ -83,7 +83,7 @@
 | ✅ | [EDGE13](curriculum/04_edge_ai/EDGE13_knowledge_distillation.ipynb) | 知識蒸餾 |
 | ✅ | [EDGE14](curriculum/04_edge_ai/EDGE14_efficient_convolutions.ipynb) | 輕量卷積 |
 
-## 第 5 章 部署（8/11）
+## 第 5 章 部署（11/11）
 
 用 Runtime 跑起來，並證明結果沒錯
 
@@ -97,9 +97,9 @@
 | ✅ | [DEP06](curriculum/05_deployment/DEP06_litert_conversion.ipynb) | LiteRT 轉換 |
 | ✅ | [DEP07](curriculum/05_deployment/DEP07_litert_full_integer.ipynb) | LiteRT 全整數量化 |
 | ✅ | [DEP08](curriculum/05_deployment/DEP08_onnxruntime_vs_litert.ipynb) | ONNX Runtime 與 LiteRT 比較 |
-| ⬜ | DEP09 | 執行緒、batch 與吞吐 |
-| ⬜ | DEP10 | 模型版本與回歸測試 |
-| ⬜ | DEP11 | 不支援的運算子與 fallback |
+| ✅ | [DEP09](curriculum/05_deployment/DEP09_threads_batch_throughput.ipynb) | 執行緒、batch 與吞吐 |
+| ✅ | [DEP10](curriculum/05_deployment/DEP10_model_versioning_and_regression.ipynb) | 模型版本與回歸測試 |
+| ✅ | [DEP11](curriculum/05_deployment/DEP11_unsupported_operators.ipynb) | 不支援的運算子與 fallback |
 
 ## 第 6 章 上裝置（8/9）
 
