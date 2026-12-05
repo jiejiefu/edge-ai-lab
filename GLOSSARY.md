@@ -32,6 +32,12 @@
 | Xavier / He 初始化 | Xavier / He initialization | 依每層輸入數量決定起始值大小 | DL09 |
 | 批次正規化 | Batch Normalization | 依同一批資料調整每個特徵 | DL10 |
 | 層正規化 | Layer Normalization | 依每一筆資料自己調整 | DL10 |
+| 殘差連接 | Residual connection | 原本的輸入直接加到輸出上 | DL11 |
+| 遷移學習 | Transfer learning | 舊任務學到的東西拿來做新任務 | DL12 |
+| 微調 | Fine-tuning | 用舊權重當起點繼續訓練 | DL12 |
+| 自編碼器 | Autoencoder | 壓縮再還原的網路 | DL13 |
+| 異常偵測 | Anomaly detection | 找出和平常不一樣的資料 | DL13 |
+| 注意力 | Attention | 依相似度做加權平均 | DL14 |
 | 通道 | Channel | 圖片或中間結果的一層數字表格 | SYS01 |
 | 張量 | Tensor | 裝數字的多維表格 | SYS01 |
 | 掛鉤 | Hook | 資料流過時順便呼叫的函式 | SYS01 |
