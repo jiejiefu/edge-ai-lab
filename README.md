@@ -13,6 +13,16 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [DL02_backprop_xor](curriculum/03_deep_learning/DL02_backprop_xor.ipynb) | 反向傳播解 XOR |
 | [DL03_pytorch_training_overfitting](curriculum/03_deep_learning/DL03_pytorch_training_overfitting.ipynb) | PyTorch 訓練與過擬合 |
 | [DL04_cnn_as_learned_filters](curriculum/03_deep_learning/DL04_cnn_as_learned_filters.ipynb) | CNN：會學習的濾波器 |
+| [DL05_activation_functions](curriculum/03_deep_learning/DL05_activation_functions.ipynb) | 激活函數 |
+| [DL06_loss_and_softmax](curriculum/03_deep_learning/DL06_loss_and_softmax.ipynb) | 損失函數與 softmax |
+| [DL07_optimizers](curriculum/03_deep_learning/DL07_optimizers.ipynb) | 優化器 |
+| [DL08_learning_rate_schedules](curriculum/03_deep_learning/DL08_learning_rate_schedules.ipynb) | 學習率排程 |
+| [DL09_weight_initialization](curriculum/03_deep_learning/DL09_weight_initialization.ipynb) | 權重初始化 |
+| [DL10_normalization_layers](curriculum/03_deep_learning/DL10_normalization_layers.ipynb) | 正規化層 |
+| [DL11_residual_connections](curriculum/03_deep_learning/DL11_residual_connections.ipynb) | 殘差連接 |
+| [DL12_transfer_learning](curriculum/03_deep_learning/DL12_transfer_learning.ipynb) | 遷移學習 |
+| [DL13_autoencoder](curriculum/03_deep_learning/DL13_autoencoder.ipynb) | Autoencoder |
+| [DL14_attention_intuition](curriculum/03_deep_learning/DL14_attention_intuition.ipynb) | Attention 直覺 |
 | [DL15_pytorch_vs_tensorflow_loop](curriculum/03_deep_learning/DL15_pytorch_vs_tensorflow_loop.ipynb) | PyTorch 與 TensorFlow 訓練迴圈對照 |
 
 ## 系統 Systems
@@ -36,6 +46,10 @@ Hands-on notebooks from DSP intuition to Deep Learning and Edge AI deployment (T
 | [EDGE06_calibration_methods](curriculum/04_edge_ai/EDGE06_calibration_methods.ipynb) | 校準方法 |
 | [EDGE07_per_tensor_vs_per_channel](curriculum/04_edge_ai/EDGE07_per_tensor_vs_per_channel.ipynb) | per-tensor 與 per-channel |
 | [EDGE08_mixed_precision_sweep](curriculum/04_edge_ai/EDGE08_mixed_precision_sweep.ipynb) | 混合精度掃描 |
+| [EDGE09_quantization_aware_training](curriculum/04_edge_ai/EDGE09_quantization_aware_training.ipynb) | 量化感知訓練 |
+| [EDGE10_pruning](curriculum/04_edge_ai/EDGE10_pruning.ipynb) | 剪枝 |
+| [EDGE11_knowledge_distillation](curriculum/04_edge_ai/EDGE11_knowledge_distillation.ipynb) | 知識蒸餾 |
+| [EDGE12_efficient_convolutions](curriculum/04_edge_ai/EDGE12_efficient_convolutions.ipynb) | 輕量卷積 |
 
 每本上方有 Colab 按鈕。本機執行建議使用獨立 venv：`pip install -r requirements.txt -r requirements-dl.txt jupyter`（DL15 另需 `-r requirements-tf.txt`，`make verify-notebooks` 也需要）。DEP06～DEP08 請另開 venv 安裝 `-r requirements-litert.txt`
 

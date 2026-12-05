@@ -19,6 +19,25 @@
 | 正則化 | Regularization | 限制模型亂背的方法 | DL03 |
 | 卷積／卷積核 | Convolution / Kernel | 小表格在圖上滑動相乘相加 | DL04 |
 | 參數量／MACs | Parameters / MACs | 存幾個數字／做幾次乘加 | DL04 |
+| 梯度消失 | Vanishing gradient | 坡度連乘後小到學不動 | DL05 |
+| ReLU / Sigmoid / Tanh | — | 常見的三種激活函數 | DL05 |
+| 原始分數 | Logits | 還沒換成機率的分數 | DL06 |
+| softmax | Softmax | 分數變成加起來是 1 的機率 | DL06 |
+| 迴歸 | Regression | 預測一個數字 | DL06 |
+| 優化器 | Optimizer | 決定每一步怎麼走的規則 | DL07 |
+| 動量 | Momentum | 保留部分上一步的速度 | DL07 |
+| 學習率排程 | Learning rate schedule | 訓練途中照計畫調整步伐大小 | DL08 |
+| 暖身 | Warmup | 一開始步伐由小慢慢加大 | DL08 |
+| 權重初始化 | Weight initialization | 訓練前怎麼給權重起始值 | DL09 |
+| Xavier / He 初始化 | Xavier / He initialization | 依每層輸入數量決定起始值大小 | DL09 |
+| 批次正規化 | Batch Normalization | 依同一批資料調整每個特徵 | DL10 |
+| 層正規化 | Layer Normalization | 依每一筆資料自己調整 | DL10 |
+| 殘差連接 | Residual connection | 原本的輸入直接加到輸出上 | DL11 |
+| 遷移學習 | Transfer learning | 舊任務學到的東西拿來做新任務 | DL12 |
+| 微調 | Fine-tuning | 用舊權重當起點繼續訓練 | DL12 |
+| 自編碼器 | Autoencoder | 壓縮再還原的網路 | DL13 |
+| 異常偵測 | Anomaly detection | 找出和平常不一樣的資料 | DL13 |
+| 注意力 | Attention | 依相似度做加權平均 | DL14 |
 | 通道 | Channel | 圖片或中間結果的一層數字表格 | SYS01 |
 | 張量 | Tensor | 裝數字的多維表格 | SYS01 |
 | 掛鉤 | Hook | 資料流過時順便呼叫的函式 | SYS01 |
@@ -67,6 +86,11 @@
 | 通道 | Channel | 卷積核各自產生的一路輸出 | EDGE07 |
 | per-tensor / per-channel | Per-tensor / per-channel | 整層一個刻度／每通道一個刻度 | EDGE07 |
 | 門檻 | Threshold | 事先訂好的及格線 | EDGE08 |
+| 量化感知訓練 | Quantization-aware training (QAT) | 訓練時就模擬量化 | EDGE09 |
+| 直通估計 | Straight-through estimator | 算坡度時假裝沒有四捨五入 | EDGE09 |
+| 剪枝 | Pruning | 把不重要的權重拿掉 | EDGE10 |
+| 知識蒸餾 | Knowledge distillation | 小模型模仿大模型的輸出 | EDGE11 |
+| 深度可分離卷積 | Depthwise separable convolution | 通道各自卷積再混合 | EDGE12 |
 | 容許誤差 | Tolerance | 差多少以內算一樣 | DEP01 |
 | 黃金測資 | Golden data | 事先存好的輸入與標準答案 | DEP01 |
 | 回歸測試 | Regression test | 改版後重跑，確認沒變差 | DEP01 |
