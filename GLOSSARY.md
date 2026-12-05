@@ -66,6 +66,10 @@
 | 重複釋放 | Double free | 同一塊還兩次 | SYS06 |
 | 未定義行為 | Undefined behavior | C++ 不保證結果的操作 | SYS06 |
 | 邊界情況 | Edge case | 容易出錯的特殊輸入 | SYS06 |
+| API | Application Programming Interface | 開放給你呼叫的一組功能 | SYS07 |
+| 標頭檔 | Header | 功能的菜單，寫著有哪些函式 | SYS07 |
+| 函式庫 | Library | 真正做事的現成程式 | SYS07 |
+| 連結 | Link | 編譯時把程式接上函式庫 | SYS07 |
 | 推論 | Inference | 用訓練好的模型回答問題 | EDGE01 |
 | 延遲 | Latency | 一次回答花的時間 | EDGE01 |
 | 量化 | Quantization | 用較少位元存數字 | EDGE02 |
