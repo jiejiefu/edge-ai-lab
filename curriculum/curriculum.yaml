@@ -52,14 +52,19 @@ tracks:
   units:
   - id: ML01
     title: 線性迴歸
+    path: curriculum/02_ml/ML01_linear_regression.ipynb
   - id: ML02
     title: 邏輯迴歸
+    path: curriculum/02_ml/ML02_logistic_regression.ipynb
   - id: ML03
     title: 資料切分與洩漏
+    path: curriculum/02_ml/ML03_data_splitting_and_leakage.ipynb
   - id: ML04
     title: 評估指標與 PR/ROC
+    path: curriculum/02_ml/ML04_metrics_pr_roc.ipynb
   - id: ML05
     title: 可重現實驗與亂數種子
+    path: curriculum/02_ml/ML05_reproducibility_and_seeds.ipynb
 - key: '3'
   title: 第 3 章 神經網路
   code: DL
